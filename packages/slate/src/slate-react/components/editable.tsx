@@ -375,8 +375,17 @@ export const Editable = (props: EditableProps) => {
       // Otherwise the DOM selection is out of sync, so update it.
       state.isUpdatingSelection = true
 
-      const newDomRange: DOMRange | null =
-        selection && ReactEditor.toDOMRange(editor, selection)
+      let newDomRange: DOMRange | null = null
+      if (selection) {
+        try {
+          newDomRange = ReactEditor.toDOMRange(editor, selection)
+        } catch {
+          // StrictMode replays this effect before the leaves have registered their DOM nodes again; the next
+          // update puts the selection back.
+          state.isUpdatingSelection = false
+          return null
+        }
+      }
 
       if (newDomRange) {
         if (Range.isBackward(selection!)) {
