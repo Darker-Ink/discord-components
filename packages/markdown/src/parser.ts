@@ -265,17 +265,29 @@ const allRules = once(() =>
   mergeRules([messageRules(), { highlightWord: MARKDOWN_PRESETS.autoModerationMessage.rules().highlightWord }]),
 );
 
+// Rules turned off whose nodes have a fallback output of their own (plain characters, the link's text).
+const FALLBACK_OUTPUT_RULES = new Set(['emoji', 'link']);
+
+/**
+ * Stops a rule from matching. Other rules can still produce its nodes (a role mention is a `mention` node, a
+ * channel link a `channelMention`), so it keeps its output.
+ */
+const turnOff = (rules: MarkdownRules, name: string) => {
+  if (FALLBACK_OUTPUT_RULES.has(name)) delete rules[name];
+  else if (rules[name] != null) rules[name] = { ...rules[name], match: () => null };
+};
+
 /** The rules a preset parses with, after the toggles. */
 export const getMarkdownRules = (preset: MarkdownPreset, toggles?: MarkdownRuleToggles): MarkdownRules => {
   let rules = MARKDOWN_PRESETS[preset].rules();
   if (toggles != null) {
+    rules = { ...rules };
     if (Array.isArray(toggles)) {
       const keep = new Set<string>([...(toggles as readonly string[]), 'text']);
-      rules = Object.fromEntries(Object.entries(rules).filter(([name]) => keep.has(name)));
+      for (const name of Object.keys(rules)) if (!keep.has(name)) turnOff(rules, name);
     } else {
-      rules = { ...rules };
       for (const [name, enabled] of Object.entries(toggles as Record<string, boolean | undefined>)) {
-        if (enabled === false && name !== 'text') delete rules[name];
+        if (enabled === false && name !== 'text') turnOff(rules, name);
         else if (enabled === true && rules[name]?.match == null && allRules()[name] != null)
           rules[name] = allRules()[name];
       }
