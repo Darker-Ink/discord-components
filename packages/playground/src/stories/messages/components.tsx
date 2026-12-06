@@ -120,7 +120,7 @@ const ComponentsMessage = ({ components, v2 = false }: { components: APIMessageT
   };
   return (
     <MediaViewerProvider>
-      <div style={{ width: 640 }}>
+      <div style={{ width: '100%', maxWidth: 640 }}>
         <ChatList>
           <MessageListItem message={message}>
             <Message
@@ -256,6 +256,14 @@ SelectsStory.displayName = 'SelectsStory';
 
 const MEDIA = `${ASSETS}/attachments`;
 
+// The File component's file, so its link opens what its name says.
+const RELEASE_NOTES = (() => {
+  const blob = new Blob(['Release notes\n\nA new dashboard, faster reminders and fewer bugs.\n'], {
+    type: 'text/plain',
+  });
+  return { url: URL.createObjectURL(blob), size: blob.size };
+})();
+
 const ComponentsV2Story = ({
   accentColor,
   spoiler,
@@ -332,7 +340,7 @@ const ComponentsV2Story = ({
               },
             ],
           },
-          { type: 13, file: { url: `${ASSETS}/audio.mp3` }, name: 'release-notes.txt', size: 12345 },
+          { type: 13, file: { url: RELEASE_NOTES.url }, name: 'release-notes.txt', size: RELEASE_NOTES.size },
           {
             type: 24,
             items: [
