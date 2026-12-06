@@ -172,44 +172,50 @@ const MessageStory = ({
   const [interaction, setInteraction] = useState<APIMessageComponentInteractionData | null>(null);
   // A recent id, so the "thinking" message hasn't timed out yet.
   const [now] = useState(() => Date.now());
+  // Controls hidden for the other choices keep their values; only the combinations a message can have apply.
+  const thinking = bot && loading;
+  const isEphemeral = bot && ephemeral;
+  const isReply = reply && !thinking && !isEphemeral;
   const message: APIMessage = {
     ...BASE_MESSAGE,
-    id: loading ? `${(BigInt(now - 1420070400000) << 22n).toString()}` : BASE_MESSAGE.id,
-    type: reply ? MessageType.Reply : loading ? MessageType.ChatInputCommand : MessageType.Default,
-    content: loading ? '' : content,
+    id: thinking ? `${(BigInt(now - 1420070400000) << 22n).toString()}` : BASE_MESSAGE.id,
+    type: isReply ? MessageType.Reply : thinking ? MessageType.ChatInputCommand : MessageType.Default,
+    content: thinking ? '' : content,
     timestamp: new Date(now).toISOString(),
-    edited_timestamp: edited ? new Date(now).toISOString() : null,
-    author: bot || loading ? APP : avatarDecoration ? DECORATED_AUTHOR : AUTHOR,
+    edited_timestamp: edited && !thinking ? new Date(now).toISOString() : null,
+    author: bot ? APP : avatarDecoration ? DECORATED_AUTHOR : AUTHOR,
     flags:
-      (ephemeral ? MessageFlags.Ephemeral : 0) |
-      (loading ? MessageFlags.Loading : 0) |
-      (silent ? MessageFlags.SuppressNotifications : 0),
-    interaction: loading || ephemeral ? { id: '1', type: 2, name: 'ping', user: AUTHOR } : undefined,
-    message_reference: reply ? { message_id: '1299999999999999999', channel_id: BASE_MESSAGE.channel_id } : undefined,
-    referenced_message: reply
+      (isEphemeral ? MessageFlags.Ephemeral : 0) |
+      (thinking ? MessageFlags.Loading : 0) |
+      (silent && !thinking && !isEphemeral ? MessageFlags.SuppressNotifications : 0),
+    interaction: thinking || isEphemeral ? { id: '1', type: 2, name: 'ping', user: AUTHOR } : undefined,
+    message_reference: isReply ? { message_id: '1299999999999999999', channel_id: BASE_MESSAGE.channel_id } : undefined,
+    referenced_message: isReply
       ? { ...BASE_MESSAGE, id: '1299999999999999999', content: 'The message being replied to', author: APP }
       : undefined,
-    reactions: reactions
-      ? [
-          { emoji: { id: null, name: '👍' }, count: 3, count_details: { burst: 0, normal: 3 }, me: true },
-          { emoji: { id: null, name: '🎉' }, count: 1, count_details: { burst: 0, normal: 1 }, me: false },
-        ]
-      : [],
-    components: withButtons
-      ? [
-          {
-            type: 1,
-            components: [
-              { type: 2, style: 1, label: 'Accept', custom_id: 'accept' },
-              { type: 2, style: 2, label: 'Later', custom_id: 'later' },
-              { type: 2, style: 5, label: 'Docs', url: 'https://discord.com/developers/docs' },
-            ],
-          },
-        ]
-      : [],
+    reactions:
+      reactions && !thinking && !isEphemeral
+        ? [
+            { emoji: { id: null, name: '👍' }, count: 3, count_details: { burst: 0, normal: 3 }, me: true },
+            { emoji: { id: null, name: '🎉' }, count: 1, count_details: { burst: 0, normal: 1 }, me: false },
+          ]
+        : [],
+    components:
+      withButtons && bot && !thinking
+        ? [
+            {
+              type: 1,
+              components: [
+                { type: 2, style: 1, label: 'Accept', custom_id: 'accept' },
+                { type: 2, style: 2, label: 'Later', custom_id: 'later' },
+                { type: 2, style: 5, label: 'Docs', url: 'https://discord.com/developers/docs' },
+              ],
+            },
+          ]
+        : [],
   };
   return (
-    <div style={{ width: 640 }}>
+    <div style={{ width: '100%', maxWidth: 640 }}>
       <ChatList>
         <MessageListItem message={message}>
           <Message
@@ -243,17 +249,63 @@ const message: StoryGroup = {
           label: 'Content',
           type: 'text',
           defaultValue: 'Hello from the **message** renderer! It speaks `markdown`, ||spoilers|| and :tada:',
+          isVisible: ({ bot, loading }) => !(bot && loading),
         },
-        markdown: { label: 'Markdown', type: 'boolean', defaultValue: true },
+        markdown: {
+          label: 'Markdown',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ bot, loading }) => !(bot && loading),
+        },
         bot: { label: 'Sent by an app', type: 'boolean', defaultValue: true },
-        avatarDecoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: false },
-        edited: { label: 'Edited', type: 'boolean', defaultValue: false },
-        reply: { label: 'Reply', type: 'boolean', defaultValue: false },
-        withButtons: { label: 'Buttons', type: 'boolean', defaultValue: true },
-        reactions: { label: 'Reactions', type: 'boolean', defaultValue: false },
-        ephemeral: { label: 'Ephemeral', type: 'boolean', defaultValue: false },
-        loading: { label: 'Loading (thinking)', type: 'boolean', defaultValue: false },
-        silent: { label: 'Silent (@silent)', type: 'boolean', defaultValue: false },
+        loading: {
+          label: 'Loading (thinking)',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot }) => bot === true,
+        },
+        ephemeral: {
+          label: 'Ephemeral',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot }) => bot === true,
+        },
+        avatarDecoration: {
+          label: 'Avatar decoration',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot }) => bot !== true,
+        },
+        withButtons: {
+          label: 'Buttons',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ bot, loading }) => bot === true && loading !== true,
+        },
+        edited: {
+          label: 'Edited',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot, loading }) => !(bot && loading),
+        },
+        reply: {
+          label: 'Reply',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot, loading, ephemeral }) => !(bot && (loading || ephemeral)),
+        },
+        reactions: {
+          label: 'Reactions',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot, loading, ephemeral }) => !(bot && (loading || ephemeral)),
+        },
+        silent: {
+          label: 'Silent (@silent)',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bot, loading, ephemeral }) => !(bot && (loading || ephemeral)),
+        },
       },
     },
     {
