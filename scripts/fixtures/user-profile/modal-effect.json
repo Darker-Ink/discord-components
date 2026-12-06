@@ -136,9 +136,6 @@
     "emoji_names": {
       "🔥": "fire"
     },
-    "connection_icons": {
-      "github": "http://localhost:5176/assets/1cc92a6d139af44d.png"
-    },
     "profile_effect": {
       "sku_id": "1200000000000000100",
       "title": "Sunset",
@@ -175,6 +172,7 @@
           "zIndex": 200
         }
       ]
-    }
+    },
+    "pick_first": true
   }
 }

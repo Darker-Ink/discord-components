@@ -1,0 +1,284 @@
+{
+  "story": "user-modal-fixture",
+  "data": {
+    "user": {
+      "id": "300000000000000001",
+      "username": "wumpus",
+      "global_name": "Wumpus",
+      "discriminator": "0",
+      "avatar": null,
+      "avatar_url": "{{assets}}/avatar.png",
+      "public_flags": 576,
+      "primary_guild": {
+        "identity_guild_id": "1100000000000000000",
+        "identity_enabled": true,
+        "tag": "WUMP",
+        "badge": "7060786766c9c840eb3019e725d2b358"
+      }
+    },
+    "profile": {
+      "user_profile": {
+        "bio": "Hello **world**, I am _Wumpus_.\nSecond line with a link https://discord.com",
+        "pronouns": "they/them",
+        "accent_color": 5793266
+      },
+      "badges": [
+        {
+          "id": "hypesquad_house_1",
+          "description": "HypeSquad Bravery",
+          "icon": "8a88d63823d8a71cd5e390baa45efa02",
+          "link": "https://discord.com/settings/hypesquad-online"
+        },
+        {
+          "id": "early_supporter",
+          "description": "Early Supporter",
+          "icon": "7060786766c9c840eb3019e725d2b358",
+          "link": "https://discord.com/settings/premium"
+        }
+      ],
+      "connected_accounts": [
+        {
+          "type": "github",
+          "id": "1",
+          "name": "wumpus",
+          "verified": true
+        }
+      ],
+      "premium_type": 0,
+      "mutual_guilds": [
+        {
+          "id": "1100000000000000000",
+          "nick": "Wumpy"
+        },
+        {
+          "id": "1100000000000000100",
+          "nick": null
+        },
+        {
+          "id": "1100000000000000200",
+          "nick": "Nick 1"
+        },
+        {
+          "id": "1100000000000000300",
+          "nick": null
+        },
+        {
+          "id": "1100000000000000400",
+          "nick": "Nick 3"
+        },
+        {
+          "id": "1100000000000000500",
+          "nick": null
+        },
+        {
+          "id": "1100000000000000600",
+          "nick": "Nick 5"
+        },
+        {
+          "id": "1100000000000000700",
+          "nick": null
+        },
+        {
+          "id": "1100000000000000800",
+          "nick": "Nick 7"
+        },
+        {
+          "id": "1100000000000000900",
+          "nick": null
+        },
+        {
+          "id": "1100000000000001000",
+          "nick": "Nick 9"
+        },
+        {
+          "id": "1100000000000001100",
+          "nick": null
+        },
+        {
+          "id": "1100000000000001200",
+          "nick": "Nick 11"
+        },
+        {
+          "id": "1100000000000001300",
+          "nick": null
+        },
+        {
+          "id": "1100000000000001400",
+          "nick": "Nick 13"
+        },
+        {
+          "id": "1100000000000001500",
+          "nick": null
+        }
+      ],
+      "mutual_friends_count": 0,
+      "guild_member": {
+        "user": {
+          "id": "300000000000000001"
+        },
+        "nick": "Wumpy",
+        "roles": ["1100000000000000010", "1100000000000000011"],
+        "joined_at": "2021-05-01T00:00:00.000Z",
+        "avatar": null,
+        "banner": null,
+        "bio": null,
+        "flags": 0,
+        "mute": false,
+        "deaf": false
+      }
+    },
+    "presence": {
+      "status": "online",
+      "client_status": {
+        "desktop": "online"
+      },
+      "activities": [
+        {
+          "id": "custom",
+          "type": 4,
+          "name": "Custom Status",
+          "state": "Building things",
+          "emoji": {
+            "name": "🔥"
+          }
+        }
+      ]
+    },
+    "guild": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "roles": [
+        {
+          "id": "1100000000000000000",
+          "name": "@everyone",
+          "color": 0,
+          "position": 0,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000010",
+          "name": "Moderator",
+          "color": 3447003,
+          "position": 2,
+          "permissions": "0",
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000011",
+          "name": "Member",
+          "color": 15277667,
+          "position": 1,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        }
+      ]
+    },
+    "variant": "modal",
+    "emoji_urls": {
+      "🔥": "http://localhost:5176/assets/a7bd71d6389d0dfe.svg"
+    },
+    "emoji_names": {
+      "🔥": "fire"
+    },
+    "tab": "MUTUAL_GUILDS",
+    "guilds": [
+      {
+        "id": "1100000000000000100",
+        "name": "Server Amber",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000200",
+        "name": "Server Basil",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000300",
+        "name": "Server Cedar",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000400",
+        "name": "Server Dune",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000500",
+        "name": "Server Ember",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000600",
+        "name": "Server Fern",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000700",
+        "name": "Server Glade",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000800",
+        "name": "Server Haze",
+        "roles": []
+      },
+      {
+        "id": "1100000000000000900",
+        "name": "Server Iris",
+        "roles": []
+      },
+      {
+        "id": "1100000000000001000",
+        "name": "Server Juniper",
+        "roles": []
+      },
+      {
+        "id": "1100000000000001100",
+        "name": "Server Kelp",
+        "roles": []
+      },
+      {
+        "id": "1100000000000001200",
+        "name": "Server Lark",
+        "roles": []
+      },
+      {
+        "id": "1100000000000001300",
+        "name": "Server Moss",
+        "roles": []
+      },
+      {
+        "id": "1100000000000001400",
+        "name": "Server Nova",
+        "roles": []
+      },
+      {
+        "id": "1100000000000001500",
+        "name": "Server Opal",
+        "roles": []
+      }
+    ],
+    "pick_first": true
+  },
+  "actions": [
+    {
+      "hover": "[role=tabpanel] [role=button]"
+    },
+    {
+      "wheel": [0, 2000]
+    },
+    {
+      "wait": 500
+    }
+  ]
+}

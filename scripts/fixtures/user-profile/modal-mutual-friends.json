@@ -1,0 +1,272 @@
+{
+  "story": "user-modal-fixture",
+  "data": {
+    "user": {
+      "id": "300000000000000001",
+      "username": "wumpus",
+      "global_name": "Wumpus",
+      "discriminator": "0",
+      "avatar": null,
+      "avatar_url": "{{assets}}/avatar.png",
+      "public_flags": 576,
+      "primary_guild": {
+        "identity_guild_id": "1100000000000000000",
+        "identity_enabled": true,
+        "tag": "WUMP",
+        "badge": "7060786766c9c840eb3019e725d2b358"
+      }
+    },
+    "profile": {
+      "user_profile": {
+        "bio": "Hello **world**, I am _Wumpus_.\nSecond line with a link https://discord.com",
+        "pronouns": "they/them",
+        "accent_color": 5793266
+      },
+      "badges": [
+        {
+          "id": "hypesquad_house_1",
+          "description": "HypeSquad Bravery",
+          "icon": "8a88d63823d8a71cd5e390baa45efa02",
+          "link": "https://discord.com/settings/hypesquad-online"
+        },
+        {
+          "id": "early_supporter",
+          "description": "Early Supporter",
+          "icon": "7060786766c9c840eb3019e725d2b358",
+          "link": "https://discord.com/settings/premium"
+        }
+      ],
+      "connected_accounts": [
+        {
+          "type": "github",
+          "id": "1",
+          "name": "wumpus",
+          "verified": true
+        }
+      ],
+      "premium_type": 0,
+      "mutual_guilds": [
+        {
+          "id": "1100000000000000000",
+          "nick": null
+        }
+      ],
+      "guild_member": {
+        "user": {
+          "id": "300000000000000001"
+        },
+        "nick": "Wumpy",
+        "roles": ["1100000000000000010", "1100000000000000011"],
+        "joined_at": "2021-05-01T00:00:00.000Z",
+        "avatar": null,
+        "banner": null,
+        "bio": null,
+        "flags": 0,
+        "mute": false,
+        "deaf": false
+      },
+      "mutual_friends": [
+        {
+          "id": "300000000000000010",
+          "username": "aurora",
+          "global_name": "Aurora",
+          "discriminator": "0",
+          "avatar": null,
+          "public_flags": 0,
+          "primary_guild": {
+            "identity_guild_id": "1100000000000000000",
+            "identity_enabled": true,
+            "tag": "WUMP",
+            "badge": "7060786766c9c840eb3019e725d2b358"
+          }
+        },
+        {
+          "id": "300000000000000011",
+          "username": "breeze",
+          "global_name": "Breeze",
+          "discriminator": "0",
+          "avatar": null,
+          "public_flags": 0
+        },
+        {
+          "id": "300000000000000012",
+          "username": "cosmo",
+          "global_name": null,
+          "discriminator": "0",
+          "avatar": null,
+          "public_flags": 0
+        },
+        {
+          "id": "300000000000000013",
+          "username": "delta",
+          "global_name": "Captain Extraordinarily Long Display Name",
+          "discriminator": "0",
+          "avatar": null,
+          "public_flags": 0
+        },
+        {
+          "id": "300000000000000014",
+          "username": "echo",
+          "global_name": "Echo",
+          "discriminator": "0",
+          "avatar": null,
+          "public_flags": 0
+        }
+      ]
+    },
+    "presence": {
+      "status": "online",
+      "client_status": {
+        "desktop": "online"
+      },
+      "activities": [
+        {
+          "id": "custom",
+          "type": 4,
+          "name": "Custom Status",
+          "state": "Building things",
+          "emoji": {
+            "name": "🔥"
+          }
+        }
+      ]
+    },
+    "guild": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "roles": [
+        {
+          "id": "1100000000000000000",
+          "name": "@everyone",
+          "color": 0,
+          "position": 0,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000010",
+          "name": "Moderator",
+          "color": 3447003,
+          "position": 2,
+          "permissions": "0",
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000011",
+          "name": "Member",
+          "color": 15277667,
+          "position": 1,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        }
+      ]
+    },
+    "variant": "modal",
+    "emoji_urls": {
+      "🔥": "http://localhost:5176/assets/a7bd71d6389d0dfe.svg"
+    },
+    "emoji_names": {
+      "🔥": "fire"
+    },
+    "tab": "MUTUAL_FRIENDS",
+    "friend_presences": {
+      "300000000000000010": {
+        "status": "online",
+        "client_status": {
+          "desktop": "online"
+        },
+        "activities": [
+          {
+            "id": "custom",
+            "type": 4,
+            "name": "Custom Status",
+            "state": "Exploring the caves",
+            "emoji": {
+              "name": "🔥"
+            }
+          },
+          {
+            "id": "game",
+            "type": 0,
+            "name": "Block Builder",
+            "application_id": "1200000000000000001",
+            "created_at": 1796552400000
+          }
+        ]
+      },
+      "300000000000000011": {
+        "status": "idle",
+        "client_status": {
+          "mobile": "idle"
+        },
+        "activities": [
+          {
+            "id": "spotify:1",
+            "type": 2,
+            "name": "Spotify",
+            "details": "Midnight City",
+            "state": "M83; Anthony Gonzalez",
+            "party": {
+              "id": "spotify:300000000000000011"
+            },
+            "created_at": 1796552400000
+          },
+          {
+            "id": "game",
+            "type": 0,
+            "name": "Block Builder",
+            "application_id": "1200000000000000001",
+            "created_at": 1796552400000
+          }
+        ]
+      },
+      "300000000000000013": {
+        "status": "dnd",
+        "client_status": {
+          "web": "dnd"
+        },
+        "activities": [
+          {
+            "id": "custom",
+            "type": 4,
+            "name": "Custom Status",
+            "state": "A very long custom status that will not fit in the row at all, no matter what"
+          }
+        ]
+      },
+      "300000000000000014": {
+        "status": "online",
+        "client_status": {
+          "desktop": "online"
+        },
+        "activities": [
+          {
+            "id": "watch",
+            "type": 3,
+            "name": "Wumpus Adventures",
+            "created_at": 1796552400000
+          }
+        ]
+      }
+    },
+    "pick_first": true
+  },
+  "now": "2026-12-06T12:00:00.000Z",
+  "routes": {
+    "^https://cdn\\.discordapp\\.com/embed/avatars/0\\.png": ".cache/build-new/assets/18e336a74a159cfd.png",
+    "^https://cdn\\.discordapp\\.com/embed/avatars/1\\.png": ".cache/build-new/assets/788f05731f8aa02e.png",
+    "^https://cdn\\.discordapp\\.com/embed/avatars/2\\.png": ".cache/build-new/assets/9855d7e3b9780976.png",
+    "^https://cdn\\.discordapp\\.com/embed/avatars/3\\.png": ".cache/build-new/assets/2ccd8ae8b2379360.png",
+    "^https://cdn\\.discordapp\\.com/embed/avatars/4\\.png": ".cache/build-new/assets/411d8a698dd15ddf.png",
+    "^https://cdn\\.discordapp\\.com/embed/avatars/5\\.png": ".cache/build-new/assets/320d5a40d309f942.png"
+  }
+}

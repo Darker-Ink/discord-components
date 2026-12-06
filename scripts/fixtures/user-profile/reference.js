@@ -21,8 +21,11 @@ async (ref, data) => {
     '994500',
     '986630',
     '590180',
+    '711014',
   ]);
   const req = ref.req;
+  // Empty tabs pick their text at random; `pick_first` makes both sides show the first one.
+  if (data.pick_first) req('435558').sample = (items) => items?.[0];
   const h = ref.React.createElement;
   for (const store of ['851767', '290863', '696451', '317525', '71393', '994500', '590180']) req(store);
   const dispatcher = req('73153').h;
@@ -47,23 +50,25 @@ async (ref, data) => {
   };
   addUser(me);
   const user = addUser(data.user);
+  // The client knows its friends: their rows read them from the user store.
+  for (const friend of data.profile?.mutual_friends ?? []) addUser(friend);
   const getUser = UserStore.getUser.bind(UserStore);
   UserStore.getUser = (id) => users.get(id) ?? getUser(id);
   UserStore.getCurrentUser = () => users.get(me.id);
-  if (data.guild != null) {
+  const createGuild = (guild) =>
     dispatch({
       type: 'GUILD_CREATE',
       guild: {
-        id: data.guild.id,
+        id: guild.id,
         dataMode: 'full',
         properties: {
-          id: data.guild.id,
-          name: data.guild.name,
-          icon: data.guild.icon ?? null,
-          owner_id: data.guild.owner_id ?? '100000000000000009',
-          features: data.guild.features ?? [],
+          id: guild.id,
+          name: guild.name,
+          icon: guild.icon ?? null,
+          owner_id: guild.owner_id ?? '100000000000000009',
+          features: guild.features ?? [],
         },
-        roles: { op: 'full_sync', items: data.guild.roles ?? [] },
+        roles: { op: 'full_sync', items: guild.roles ?? [] },
         emojis: { op: 'full_sync', items: [] },
         stickers: { op: 'full_sync', items: [] },
         channels: { op: 'full_sync', items: [] },
@@ -80,7 +85,28 @@ async (ref, data) => {
         premium_subscription_count: 0,
       },
     });
+  if (data.guild != null) createGuild(data.guild);
+  // Other servers the viewer is in (mutual servers).
+  for (const guild of data.guilds ?? []) createGuild(guild);
+  // The guild list's order (the client lists mutual servers in it): the fixture's servers in order.
+  if (data.guilds != null) {
+    const sortedGuilds = req('711014').Ay;
+    const ids = [data.guild?.id, ...data.guilds.map(({ id }) => id)].filter((id) => id != null);
+    sortedGuilds.getFlattenedGuildIds = () => ids;
   }
+  // Mutual friends' statuses: the profile store reads them when the profile arrives.
+  const friendPresences = Object.entries(data.friend_presences ?? {});
+  if (friendPresences.length > 0)
+    dispatch({
+      type: 'PRESENCE_UPDATES',
+      updates: friendPresences.map(([id, presence]) => ({
+        guildId: null,
+        user: { id },
+        status: presence.status,
+        clientStatus: presence.client_status ?? {},
+        activities: presence.activities ?? [],
+      })),
+    });
   if (data.presence != null) {
     dispatch({
       type: 'PRESENCE_UPDATES',
@@ -141,6 +167,35 @@ async (ref, data) => {
     'MUTUAL_FRIENDS_FETCH_FAILURE',
   ]);
   dispatcher.dispatch = (action) => (FETCHES.has(action.type) ? Promise.resolve() : dispatchAction(action));
+  if (data.variant === 'badges') {
+    // The server tag badge presets as the client's guild profile settings draw them (803484).
+    await ref.boot(['803484']);
+    const { J: Badge } = req('803484');
+    const size = data.badge_size ?? 32;
+    return h(
+      'div',
+      { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+      (data.badge_colors ?? [null]).map((colors, row) =>
+        h(
+          'div',
+          { key: row, style: { display: 'flex', flexWrap: 'wrap', gap: 8, width: 21 * (size + 8) } },
+          Array.from({ length: 41 }, (_, badge) =>
+            h(
+              'div',
+              { key: badge, style: { width: size, height: size, lineHeight: 0 } },
+              h(Badge, {
+                badge,
+                width: size,
+                height: size,
+                primaryTintColor: colors?.primary,
+                secondaryTintColor: colors?.secondary,
+              }),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
   if (data.variant === 'modal') {
     const Modal = req(MODAL).default;
     return h(Modal, {

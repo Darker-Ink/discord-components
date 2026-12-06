@@ -174,9 +174,6 @@
     "emoji_names": {
       "🔥": "fire"
     },
-    "connection_icons": {
-      "github": "http://localhost:5176/assets/1cc92a6d139af44d.png"
-    },
     "tab": "ACTIVITY",
     "platform_icons": {
       "spotify": "http://localhost:5176/assets/f6833ce4dd20c1fb.svg"
@@ -185,7 +182,8 @@
       "play": {
         "label": "Connect Spotify"
       }
-    }
+    },
+    "pick_first": true
   },
   "now": "2026-12-06T12:00:00.000Z",
   "routes": {
