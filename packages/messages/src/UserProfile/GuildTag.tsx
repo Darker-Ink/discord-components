@@ -1,6 +1,8 @@
 import { memo, useState, type KeyboardEventHandler, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import clsx from 'clsx';
 import { Clickable, HiddenVisually, Text, type TextColor, type TextVariant } from '@discord-mana/components';
+import type { GuildTagBadgePreset } from './guildTagBadgeData';
+import { getGuildTagBadgePresetURL } from './guildTagBadges';
 import { getPrimaryGuild } from './profile';
 import { useProfileAssets } from './resolvers';
 import type { APIUserPrimaryGuild } from './types';
@@ -9,6 +11,16 @@ import { useUserProfileI18n } from './userProfileI18n';
 import styles from './GuildTag.module.css';
 
 export type GuildTagBadgeSize = 12 | 14 | 16 | 24 | 32 | 36;
+
+/** A preset badge (`GuildTagBadgePresets`) and the server's colors for it. */
+export interface GuildTagBadgeValue {
+  preset: GuildTagBadgePreset;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+}
+
+const isBadgeValue = (badge: unknown): badge is GuildTagBadgeValue =>
+  typeof badge === 'object' && badge != null && 'preset' in badge;
 
 /** A server tag's badge; an empty placeholder when it has none or it fails to load. */
 export const GuildTagBadge = memo(
@@ -33,8 +45,8 @@ GuildTagBadge.displayName = 'GuildTagBadge';
 export interface GuildTagChipProps {
   guildId: string;
   guildTag: string;
-  /** The badge hash, or a node drawn in its place. */
-  guildBadge?: string | ReactNode | null;
+  /** The badge hash, a preset badge, or a node drawn in its place. */
+  guildBadge?: string | GuildTagBadgeValue | ReactNode | null;
   className?: string;
   textClassName?: string;
   badgeClassName?: string;
@@ -74,8 +86,18 @@ export const GuildTagChip = memo(
   }: GuildTagChipProps) => {
     const i18n = useUserProfileI18n();
     const assets = useProfileAssets();
+    const isImage = typeof guildBadge === 'string' || isBadgeValue(guildBadge);
     const badgeSrc =
-      typeof guildBadge === 'string' ? assets.guildTagBadgeURL({ guildId, badge: guildBadge, size: badgeSize }) : null;
+      typeof guildBadge === 'string'
+        ? assets.guildTagBadgeURL({ guildId, badge: guildBadge, size: badgeSize })
+        : isBadgeValue(guildBadge)
+          ? getGuildTagBadgePresetURL({
+              badge: guildBadge.preset,
+              primaryColor: guildBadge.primaryColor,
+              secondaryColor: guildBadge.secondaryColor,
+              size: badgeSize,
+            })
+          : null;
     const content = (
       <Text
         tag="span"
@@ -84,10 +106,10 @@ export const GuildTagChip = memo(
         color={textColor}
         className={clsx(styles.text, textClassName)}
       >
-        {typeof guildBadge === 'string' ? (
+        {isImage ? (
           <GuildTagBadge key={badgeSrc ?? guildId} src={badgeSrc} size={badgeSize} className={badgeClassName} />
         ) : (
-          guildBadge
+          (guildBadge as ReactNode)
         )}
         <HiddenVisually tag="span">{i18n.SERVER_TAG_LABEL(guildTag)}</HiddenVisually>
         <span className={styles.tagText} aria-hidden="true">

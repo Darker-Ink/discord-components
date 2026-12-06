@@ -1,3 +1,5 @@
+import type { GuildTagBadgePreset } from './guildTagBadgeData';
+import type { GuildTagBadgeValue } from './GuildTag';
 import {
   CollectibleTypes,
   type APIAvatarDecorationData,
@@ -92,7 +94,15 @@ export const getPrimaryGuild = (user: Pick<APIProfileUser, 'primary_guild'> | nu
   const primaryGuild: APIUserPrimaryGuild | null | undefined = user?.primary_guild;
   if (primaryGuild == null || primaryGuild.identity_enabled !== true) return null;
   if (primaryGuild.identity_guild_id == null || primaryGuild.tag == null) return null;
-  return { guildId: primaryGuild.identity_guild_id, tag: primaryGuild.tag, badge: primaryGuild.badge };
+  const badge: string | GuildTagBadgeValue | null =
+    primaryGuild.badge_preset != null
+      ? {
+          preset: primaryGuild.badge_preset as GuildTagBadgePreset,
+          primaryColor: primaryGuild.badge_color_primary,
+          secondaryColor: primaryGuild.badge_color_secondary,
+        }
+      : primaryGuild.badge;
+  return { guildId: primaryGuild.identity_guild_id, tag: primaryGuild.tag, badge };
 };
 
 const isExpired = (expiresAt: number | null | undefined) => expiresAt != null && expiresAt * 1000 < Date.now();

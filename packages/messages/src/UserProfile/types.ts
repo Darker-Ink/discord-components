@@ -19,6 +19,15 @@ export interface APIUserPrimaryGuild {
   tag: string | null;
   /** Badge image hash on the CDN (`clan-badges/{guild id}/{badge}.png`). */
   badge: string | null;
+  /**
+   * Not part of the API: one of the client's preset badges (`GuildTagBadgePresets`), drawn from the bundled SVGs
+   * instead of loading `badge` from the CDN.
+   */
+  badge_preset?: number | null;
+  /** Not part of the API: the preset badge's primary color (the server's `badge_color_primary`, e.g. `#ff1c90`). */
+  badge_color_primary?: string | null;
+  /** Not part of the API: the preset badge's secondary color (the server's `badge_color_secondary`). */
+  badge_color_secondary?: string | null;
 }
 
 /** `collectibles.nameplate` of a user or guild member. */
@@ -261,6 +270,8 @@ export interface APIActivity {
   sync_id?: string | null;
   session_id?: string | null;
   platform?: string | null;
+  /** Which field the member list shows: 0 name, 1 state, 2 details. */
+  status_display_type?: 0 | 1 | 2 | null;
 }
 /** A presence (PRESENCE_UPDATE without the user). */
 export interface APIPresence {
