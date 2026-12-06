@@ -29,7 +29,9 @@ export type ComponentName =
   | 'mediaGallery'
   | 'file'
   | 'separator'
-  | 'container';
+  | 'container'
+  | 'collapsible'
+  | 'overflowMenu';
 
 /** Embed properties that can be turned off. */
 export type EmbedPart =
@@ -177,6 +179,8 @@ const TYPE_NAMES: Record<number, ComponentName> = {
   13: 'file',
   14: 'separator',
   17: 'container',
+  24: 'collapsible',
+  25: 'overflowMenu',
 };
 
 /** A component's names, most specific first (`['linkButton', 'button']`). Empty for unknown types. */
@@ -284,6 +288,8 @@ const ALL_NAMES: readonly ComponentName[] = [
   'file',
   'separator',
   'container',
+  'collapsible',
+  'overflowMenu',
 ];
 
 const EMBED_PARTS: readonly EmbedPart[] = [
@@ -404,6 +410,8 @@ const COMPONENT_LABELS: Record<ComponentName, string> = {
   file: 'Files',
   separator: 'Separators',
   container: 'Containers',
+  collapsible: 'Collapsibles',
+  overflowMenu: 'Overflow menus',
 };
 
 export const describeComponentName = (name: ComponentName) => COMPONENT_LABELS[name];
@@ -578,6 +586,14 @@ export const validateRestrictions = (
     }
     children.forEach((child, index) => visit(child, [...path, 'components', index]));
     if (isObject(component.accessory)) visit(component.accessory, [...path, 'accessory']);
+    // A collapsible's items and an overflow menu's groups hold components too.
+    for (const key of component.type === 24 ? ['items'] : component.type === 25 ? ['groups'] : []) {
+      const list = Array.isArray(component[key]) ? component[key] : [];
+      list.forEach((entry, index) => {
+        if (!isObject(entry) || !Array.isArray(entry.components)) return;
+        entry.components.forEach((child, childIndex) => visit(child, [...path, key, index, 'components', childIndex]));
+      });
+    }
   };
   (Array.isArray(data.components) ? data.components : []).forEach((component, index) =>
     visit(component, ['components', index]),

@@ -6,6 +6,7 @@ import type {
   BuilderDocument,
   BuilderMode,
   ButtonNode,
+  CollapsibleNode,
   ContainerChildNode,
   EmbedNode,
   TextDisplayNode,
@@ -85,6 +86,24 @@ const parseLink = (value: string) => {
   return match ? { label: match[1], url: match[2] } : { label: value, url: undefined };
 };
 
+/** Collapsibles opened up: each item's label (in bold) followed by its components. */
+const openCollapsibles = <T extends { type: number }>(nodes: readonly T[]): T[] =>
+  nodes.flatMap((node) =>
+    node.type === 24
+      ? (node as unknown as CollapsibleNode).items.flatMap((item) => [
+          text(`**${item.label}**`) as unknown as T,
+          ...(item.components as unknown as T[]),
+        ])
+      : [node],
+  );
+
+/** An action row without overflow menus (classic messages can't have them), or null when nothing is left. */
+const classicRow = (row: ActionRowNode): ActionRowNode | null => {
+  const components = row.components.filter((child) => child.type !== 25);
+  if (components.length === row.components.length) return row;
+  return components.length > 0 ? { ...row, components } : null;
+};
+
 /** A container as an embed: accent color, text as title/description/footer, first thumbnail and image. */
 const containerToEmbed = (
   container: Extract<TopLevelComponentNode, { type: 17 }>,
@@ -94,7 +113,7 @@ const containerToEmbed = (
   const embed: EmbedNode = { uid: createUid(), fields: [] };
   if (container.accent_color != null) embed.color = container.accent_color;
   const texts: string[] = [];
-  for (const child of container.components) {
+  for (const child of openCollapsibles(container.components)) {
     if (child.type === 10) texts.push((child as TextDisplayNode).content);
     else if (child.type === 9) {
       const section = child as Extract<ContainerChildNode, { type: 9 }>;
@@ -104,7 +123,10 @@ const containerToEmbed = (
     } else if (child.type === 12) {
       const [first] = (child as Extract<ContainerChildNode, { type: 12 }>).items;
       if (first && !embed.image) embed.image = { url: first.media.url };
-    } else if (child.type === 1) rows.push(child as ActionRowNode);
+    } else if (child.type === 1) {
+      const row = classicRow(child as ActionRowNode);
+      if (row) rows.push(row);
+    }
   }
   const lines = texts.join('\n\n').split('\n');
   const author = SUBTEXT.exec(lines[0] ?? '');
@@ -136,11 +158,13 @@ export const convertToClassic = (doc: BuilderDocument): BuilderDocument => {
   const rows: ActionRowNode[] = [];
   const buttons: ButtonNode[] = [];
   if (doc.content.trim()) content.push(doc.content);
-  for (const node of doc.components) {
+  for (const node of openCollapsibles(doc.components)) {
     switch (node.type) {
-      case 1:
-        rows.push(node as ActionRowNode);
+      case 1: {
+        const row = classicRow(node as ActionRowNode);
+        if (row) rows.push(row);
         break;
+      }
       case 10:
         content.push((node as TextDisplayNode).content);
         break;
@@ -181,6 +205,7 @@ const firstLine = (doc: BuilderDocument) => {
     ...doc.embeds.map((embed) => embed.title ?? embed.description ?? ''),
     ...doc.components.flatMap(function collect(node): string[] {
       if (node.type === 10) return [(node as TextDisplayNode).content];
+      if (node.type === 24) return (node as CollapsibleNode).items.flatMap((item) => item.components.flatMap(collect));
       const children = (node as { components?: TopLevelComponentNode[] }).components;
       return Array.isArray(children) ? children.flatMap(collect) : [];
     }),

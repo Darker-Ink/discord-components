@@ -114,8 +114,15 @@ export const sanitize = (doc: BuilderDocument, restrictions: BuilderRestrictions
         continue;
       }
       if (!keep(node as ComponentNode)) {
-        // Keep a disallowed container's or section's content by moving its allowed children up.
+        // Keep a disallowed container's, section's or collapsible's content by moving its allowed children up.
         if (type === 17 || type === 9) result.push(...sanitizeList((node as { components: BuilderNode[] }).components));
+        if (type === 24) {
+          result.push(
+            ...sanitizeList(
+              (node as { items: { components: BuilderNode[] }[] }).items.flatMap((item) => item.components),
+            ),
+          );
+        }
         continue;
       }
       const sanitized = sanitizeChildren(node as ComponentNode);
@@ -143,6 +150,19 @@ export const sanitize = (doc: BuilderDocument, restrictions: BuilderRestrictions
         if (next.length === 0 && children.length > 0) return null;
         set('components', next);
       }
+    }
+    // A collapsible's items keep their place even when they lose their components.
+    if (node.type === 24 && Array.isArray(source.items)) {
+      const items = source.items as Json[];
+      const next = same(
+        items,
+        items.map((item) => {
+          const children = item.components as BuilderNode[];
+          const sanitized = same(children, sanitizeList(children));
+          return sanitized === children ? item : { ...item, components: sanitized };
+        }),
+      );
+      if (next !== items) set('items', next);
     }
     if (capped && capped.key !== 'components' && Array.isArray(source[capped.key])) {
       const list = source[capped.key] as unknown[];
@@ -177,6 +197,18 @@ export const sanitize = (doc: BuilderDocument, restrictions: BuilderRestrictions
             ? node
             : ({ ...source, components: children } as BuilderNode),
         ];
+      }
+      if (source.type === 24 && Array.isArray(source.items)) {
+        const items = source.items as Json[];
+        const next = same(
+          items,
+          items.map((item) => {
+            const children = item.components as BuilderNode[];
+            const unwrapped = same(children, unwrapSections(children));
+            return unwrapped === children ? item : { ...item, components: unwrapped };
+          }),
+        );
+        return [next === items ? node : ({ ...source, items: next } as unknown as BuilderNode)];
       }
       return [node];
     });

@@ -6,6 +6,15 @@ type Json = Record<string, unknown>;
 
 const CHILD_KEYS = ['components', 'accessory'] as const;
 
+/**
+ * Lists of entries that hold components without being components themselves (no `id`): a collapsible's
+ * `items` and an overflow menu's `groups`. A media gallery's `items` have no `components` and are skipped.
+ */
+const ENTRY_KEYS = ['items', 'groups'] as const;
+
+const isEntryWithComponents = (entry: unknown): entry is Json =>
+  typeof entry === 'object' && entry !== null && Array.isArray((entry as Json).components);
+
 const visit = (component: unknown, fn: (component: Json) => void) => {
   if (typeof component !== 'object' || component === null) return;
   fn(component as Json);
@@ -13,6 +22,13 @@ const visit = (component: unknown, fn: (component: Json) => void) => {
     const child = (component as Json)[key];
     if (Array.isArray(child)) child.forEach((item) => visit(item, fn));
     else visit(child, fn);
+  }
+  for (const key of ENTRY_KEYS) {
+    const entries = (component as Json)[key];
+    if (!Array.isArray(entries)) continue;
+    for (const entry of entries) {
+      if (isEntryWithComponents(entry)) (entry.components as unknown[]).forEach((child) => visit(child, fn));
+    }
   }
 };
 
@@ -29,7 +45,7 @@ export const collectComponentIds = (components: readonly unknown[]): Set<number>
 
 /**
  * Fills in missing component ids the way the API does: 1, 2, 3… in document order (depth first, a section's
- * accessory after its text), skipping ids already used. The order is inferred; the docs only say "sequentially".
+ * accessory after its text, a collapsible's and an overflow menu's components after it), skipping ids already used. The order is inferred; the docs only say "sequentially".
  * Returns new objects; the input isn't changed.
  */
 export const assignComponentIds = <T extends APIMessageTopLevelComponent | Json>(components: readonly T[]): T[] => {
@@ -49,6 +65,13 @@ export const assignComponentIds = <T extends APIMessageTopLevelComponent | Json>
       const child = source[key];
       if (Array.isArray(child)) copy[key] = child.map(assign);
       else if (child !== undefined) copy[key] = assign(child);
+    }
+    for (const key of ENTRY_KEYS) {
+      const entries = source[key];
+      if (!Array.isArray(entries)) continue;
+      copy[key] = entries.map((entry) =>
+        isEntryWithComponents(entry) ? { ...entry, components: (entry.components as unknown[]).map(assign) } : entry,
+      );
     }
     return copy;
   };

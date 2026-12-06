@@ -70,6 +70,7 @@ describe('insert', () => {
       'file',
       'separator',
       'container',
+      'collapsible',
     ]);
     expect(allowedTemplates(createDocument('cv2'), { parentId: null, slot: 'embeds' })).toEqual([]);
   });
@@ -94,6 +95,7 @@ describe('insert', () => {
       'role-select',
       'mentionable-select',
       'channel-select',
+      'overflow-menu',
     ]);
   });
 

@@ -81,6 +81,8 @@ const issues = validateMessage(payload, { target: 'webhook' });
 
 Every limit is in `limits`, and `limitSources` says where in Discord's docs each one comes from.
 
+Collapsibles and overflow menus aren't in Discord's docs yet. Their rules come from Discord's client and are marked `inferred` in `ruleSources`.
+
 ## Sending to a webhook
 
 ```ts

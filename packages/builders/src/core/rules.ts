@@ -31,7 +31,8 @@ const BUTTON_AND_SELECTS: readonly NodeKind[] = [
   'channelSelect',
 ];
 
-const CONTAINER_CHILDREN: readonly NodeKind[] = [
+/** What both containers and collapsibles' items hold. */
+const LAYOUT_CHILDREN: readonly NodeKind[] = [
   'actionRow',
   'textDisplay',
   'section',
@@ -41,7 +42,17 @@ const CONTAINER_CHILDREN: readonly NodeKind[] = [
   'unknown',
 ];
 
+// Collapsibles and overflow menus aren't documented yet: where they go is inferred from where the client (build
+// 688118) renders them (`ruleSources.collapsibleChildren`, `ruleSources.overflowMenuPlacement`).
+
+/** A collapsible's items hold what a container holds, except other collapsibles. */
+const COLLAPSIBLE_CHILDREN: readonly NodeKind[] = LAYOUT_CHILDREN;
+
+const CONTAINER_CHILDREN: readonly NodeKind[] = [...LAYOUT_CHILDREN, 'collapsible'];
+
 const CV2_TOP_LEVEL: readonly NodeKind[] = [...CONTAINER_CHILDREN, 'container'];
+
+const ACTION_ROW_CV2: readonly NodeKind[] = [...BUTTON_AND_SELECTS, 'overflowMenu'];
 
 /** Kinds allowed in each slot of each parent (the message's top level depends on the mode). */
 export const allowedChildKinds = (parentKind: ParentKind, slot: SlotName, mode: BuilderMode): readonly NodeKind[] => {
@@ -54,13 +65,23 @@ export const allowedChildKinds = (parentKind: ParentKind, slot: SlotName, mode: 
     case 'embed':
       return slot === 'fields' ? ['embedField'] : [];
     case 'actionRow':
-      return slot === 'components' ? BUTTON_AND_SELECTS : [];
+      if (slot !== 'components') return [];
+      return mode === 'cv2' ? ACTION_ROW_CV2 : BUTTON_AND_SELECTS;
     case 'section':
       if (slot === 'components') return ['textDisplay'];
-      if (slot === 'accessory') return ['button', 'thumbnail'];
+      if (slot === 'accessory')
+        return mode === 'cv2' ? ['button', 'thumbnail', 'overflowMenu'] : ['button', 'thumbnail'];
       return [];
     case 'container':
       return slot === 'components' ? CONTAINER_CHILDREN : [];
+    case 'collapsible':
+      return slot === 'items' ? ['collapsibleItem'] : [];
+    case 'collapsibleItem':
+      return slot === 'components' ? COLLAPSIBLE_CHILDREN : [];
+    case 'overflowMenu':
+      return slot === 'groups' ? ['menuGroup'] : [];
+    case 'menuGroup':
+      return slot === 'components' ? ['menuActionItem'] : [];
     case 'stringSelect':
       return slot === 'options' ? ['selectOption'] : [];
     case 'mediaGallery':
@@ -78,19 +99,34 @@ export const inferSlot = (parentKind: ParentKind, childKind: NodeKind): SlotName
     case 'embed':
       return 'fields';
     case 'section':
-      return childKind === 'button' || childKind === 'thumbnail' ? 'accessory' : 'components';
+      return childKind === 'button' || childKind === 'thumbnail' || childKind === 'overflowMenu'
+        ? 'accessory'
+        : 'components';
     case 'stringSelect':
       return 'options';
     case 'mediaGallery':
+    case 'collapsible':
       return 'items';
+    case 'overflowMenu':
+      return 'groups';
     default:
       return 'components';
   }
 };
 
-const NON_COMPONENT_KINDS: ReadonlySet<NodeKind> = new Set(['embed', 'embedField', 'selectOption', 'mediaGalleryItem']);
+const NON_COMPONENT_KINDS: ReadonlySet<NodeKind> = new Set([
+  'embed',
+  'embedField',
+  'selectOption',
+  'mediaGalleryItem',
+  'collapsibleItem',
+  'menuGroup',
+]);
 
-/** Components in a node's subtree, as Discord counts them towards the 40 (options and gallery items don't). */
+/**
+ * Components in a node's subtree, as Discord counts them towards the 40: everything with a component `type`
+ * (options, gallery and collapsible items and menu groups have none, and don't count).
+ */
 export const countNodeComponents = (node: BuilderNode, kind: NodeKind) => {
   let count = 0;
   walkNode(node, kind, (_child, childKind) => {
@@ -131,6 +167,11 @@ const KIND_LABELS: Record<ParentKind, string> = {
   file: 'a file',
   separator: 'a separator',
   container: 'a container',
+  collapsible: 'a collapsible',
+  collapsibleItem: 'a collapsible item',
+  overflowMenu: 'an overflow menu',
+  menuGroup: 'a menu group',
+  menuActionItem: 'a menu item',
   unknown: 'an unknown component',
 };
 
@@ -251,9 +292,15 @@ const check = (
       break;
     case 'actionRow': {
       const kinds = siblings.map((node) => kindInSlot(node, 'components'));
-      if (candidate.kind === 'button') {
-        if (kinds.some((kind) => kind !== 'button')) {
-          result = fail('An action row with a select menu has no room for buttons');
+      // An overflow menu shares a row with buttons and takes one of its 5 places (inferred).
+      const menus = kinds.filter((kind) => kind === 'overflowMenu').length;
+      if (candidate.kind === 'button' || candidate.kind === 'overflowMenu') {
+        if (kinds.some((kind) => kind !== 'button' && kind !== 'overflowMenu')) {
+          result = fail(
+            `An action row with a select menu has no room for ${candidate.kind === 'button' ? 'buttons' : 'an overflow menu'}`,
+          );
+        } else if (candidate.kind === 'overflowMenu' && menus > 0) {
+          result = fail('An action row can have only one overflow menu');
         } else {
           result = full(max('actionRowButtons'), `An action row can have up to ${max('actionRowButtons')} buttons`);
         }

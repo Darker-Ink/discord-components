@@ -16,6 +16,9 @@ const COMPONENT_KINDS: Record<number, NodeKind> = {
   13: 'file',
   14: 'separator',
   17: 'container',
+  24: 'collapsible',
+  25: 'overflowMenu',
+  26: 'menuActionItem',
 };
 
 /** Component type numbers by kind (the inverse of `componentKind`). */
@@ -34,6 +37,9 @@ export const COMPONENT_TYPES = {
   file: 13,
   separator: 14,
   container: 17,
+  collapsible: 24,
+  overflowMenu: 25,
+  menuActionItem: 26,
 } as const satisfies Partial<Record<NodeKind, number>>;
 
 export const componentKind = (type: number): NodeKind => COMPONENT_KINDS[type] ?? 'unknown';
@@ -46,12 +52,18 @@ export const SELECT_KINDS: ReadonlySet<NodeKind> = new Set([
   'channelSelect',
 ]);
 
-/** The kind of a node, given the slot it is in (embeds, fields, options and gallery items have no `type`). */
+/**
+ * The kind of a node, given the slot it is in (embeds, fields, options, gallery and collapsible items and menu
+ * groups have no `type`). Collapsible items are the `items` with a `components` list.
+ */
 export const kindInSlot = (node: object, slot: SlotName): NodeKind => {
   if (slot === 'embeds') return 'embed';
   if (slot === 'fields') return 'embedField';
   if (slot === 'options') return 'selectOption';
-  if (slot === 'items') return 'mediaGalleryItem';
+  if (slot === 'groups') return 'menuGroup';
+  if (slot === 'items') {
+    return Array.isArray((node as { components?: unknown }).components) ? 'collapsibleItem' : 'mediaGalleryItem';
+  }
   return componentKind((node as { type: number }).type);
 };
 
@@ -63,6 +75,10 @@ export const NODE_SLOTS: Partial<Record<NodeKind, readonly SlotName[]>> = {
   container: ['components'],
   stringSelect: ['options'],
   mediaGallery: ['items'],
+  collapsible: ['items'],
+  collapsibleItem: ['components'],
+  overflowMenu: ['groups'],
+  menuGroup: ['components'],
 };
 
 /** The children of `parent` in `slot`, as a list (`accessory` gives zero or one). */

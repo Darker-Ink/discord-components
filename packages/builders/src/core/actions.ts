@@ -65,7 +65,7 @@ export const insertNode = (
 };
 
 /** Keys a patch can't change: the uid, and child lists (edited with insert/move/remove). */
-const PROTECTED_KEYS = new Set(['uid', 'fields', 'components', 'accessory', 'options', 'items']);
+const PROTECTED_KEYS = new Set(['uid', 'fields', 'components', 'accessory', 'options', 'items', 'groups']);
 
 const applyPatch = <T extends object>(node: T, patch: Record<string, unknown>, protectedKeys: ReadonlySet<string>) => {
   const next = { ...node } as Record<string, unknown>;
@@ -104,7 +104,13 @@ export const updateNode = (doc: BuilderDocument, uid: string | null, patch: Reco
   if (!location) return doc;
   let next = applyPatch(location.node, patch, PROTECTED_KEYS);
   if (next === location.node) return doc;
-  if ('type' in patch && location.slot !== 'fields' && location.slot !== 'options' && location.slot !== 'items') {
+  if (
+    'type' in patch &&
+    location.slot !== 'fields' &&
+    location.slot !== 'options' &&
+    location.slot !== 'items' &&
+    location.slot !== 'groups'
+  ) {
     next = reshape(next, location.kind, componentKind((next as { type: number }).type));
   }
   return replaceNode(doc, uid, next);

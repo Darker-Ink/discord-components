@@ -389,7 +389,7 @@ const validateEmbedInto = (ctx: Context, embed: unknown, path: IssuePath) => {
 // ---------------------------------------------------------------------------------------------------------
 // Components
 
-type Placement = 'top' | 'container' | 'section' | 'accessory' | 'actionRow';
+type Placement = 'top' | 'container' | 'section' | 'accessory' | 'actionRow' | 'collapsible' | 'menuGroup';
 
 const COMPONENT_LABELS: Record<number, string> = {
   1: 'action row',
@@ -412,18 +412,25 @@ const COMPONENT_LABELS: Record<number, string> = {
   21: 'radio group',
   22: 'checkbox group',
   23: 'checkbox',
+  24: 'collapsible',
+  25: 'overflow menu',
+  26: 'menu item',
 };
 
 const MODAL_ONLY = new Set([4, 18, 19, 21, 22, 23]);
-const CV2_ONLY = new Set([9, 10, 11, 12, 13, 14, 17]);
+// Collapsibles (24), overflow menus (25) and their items (26) are new and not documented yet: their rules are
+// inferred from the client (ruleSources.collapsible, overflowMenu, menuActionItem and their placements).
+const CV2_ONLY = new Set([9, 10, 11, 12, 13, 14, 17, 24, 25, 26]);
 const SELECT_TYPES = new Set([3, 5, 6, 7, 8]);
 
 const ALLOWED_IN: Record<Placement, ReadonlySet<number>> = {
-  top: new Set([1, 9, 10, 12, 13, 14, 17]),
-  container: new Set([1, 9, 10, 12, 13, 14]),
+  top: new Set([1, 9, 10, 12, 13, 14, 17, 24]),
+  container: new Set([1, 9, 10, 12, 13, 14, 24]),
   section: new Set([10]),
-  accessory: new Set([2, 11]),
-  actionRow: new Set([2, 3, 5, 6, 7, 8]),
+  accessory: new Set([2, 11, 25]),
+  actionRow: new Set([2, 3, 5, 6, 7, 8, 25]),
+  collapsible: new Set([1, 9, 10, 12, 13, 14]),
+  menuGroup: new Set([26]),
 };
 
 const PLACEMENT_LABELS: Record<Placement, string> = {
@@ -432,6 +439,8 @@ const PLACEMENT_LABELS: Record<Placement, string> = {
   section: 'a section',
   accessory: "a section's accessory",
   actionRow: 'an action row',
+  collapsible: "a collapsible's item",
+  menuGroup: 'an overflow menu',
 };
 
 const labelOf = (type: unknown) =>
@@ -715,9 +724,29 @@ const validateComponentInto = (ctx: Context, component: unknown, path: IssuePath
       const list = children('components', 'actionRow');
       const buttons = list.filter((child) => isObject(child) && child.type === 2).length;
       const selects = list.filter((child) => isObject(child) && SELECT_TYPES.has(child.type as number)).length;
+      // An overflow menu goes with buttons, one per row, and takes one of the row's 5 places (inferred).
+      const menus = list.filter((child) => isObject(child) && child.type === 25).length;
       if (list.length === 0)
         report(ctx, [...path, 'components'], 'MIN_ITEMS', 'Action row is empty', 'error', { limit: 1, actual: 0 });
-      else if (selects > 0 && (buttons > 0 || selects > 1)) {
+      else if (selects > 0 && menus > 0) {
+        report(
+          ctx,
+          [...path, 'components'],
+          'ACTION_ROW_MIXED',
+          'An overflow menu goes in a row of buttons, not with a select menu',
+        );
+      } else if (menus > 1) {
+        report(ctx, [...path, 'components'], 'ACTION_ROW_MIXED', 'An action row can have only one overflow menu');
+      } else if (buttons + menus > limits.actionRow.buttons && menus > 0) {
+        report(
+          ctx,
+          [...path, 'components'],
+          'MAX_ITEMS',
+          `Action row has too many components (${buttons + menus}/${limits.actionRow.buttons}; the overflow menu takes a place)`,
+          'error',
+          { limit: limits.actionRow.buttons, actual: buttons + menus },
+        );
+      } else if (selects > 0 && (buttons > 0 || selects > 1)) {
         report(
           ctx,
           [...path, 'components'],
@@ -831,7 +860,118 @@ const validateComponentInto = (ctx: Context, component: unknown, path: IssuePath
       checkBoolean(ctx, [...path, 'spoiler'], component.spoiler, 'spoiler');
       break;
     }
+    case 24:
+      validateCollapsibleInto(ctx, component, path);
+      break;
+    case 25:
+      validateOverflowMenuInto(ctx, component, path);
+      break;
+    case 26:
+      validateMenuActionItemInto(ctx, component, path);
+      break;
   }
+};
+
+// The client throws on a collapsible without `items`, an item or group without `components`, or an overflow
+// menu without `groups`; it shows nothing for an empty collapsible or menu, and drops groups without items.
+
+/** A list the client maps over: anything but an array is an error. */
+const requireList = (ctx: Context, owner: Json, path: IssuePath, key: string, label: string): unknown[] | null => {
+  const list = owner[key];
+  if (Array.isArray(list)) return list;
+  report(
+    ctx,
+    [...path, key],
+    list === undefined || list === null ? 'REQUIRED' : 'INVALID_TYPE',
+    `${label} needs ${key}`,
+  );
+  return null;
+};
+
+const validateCollapsibleInto = (ctx: Context, component: Json, path: IssuePath) => {
+  const items = requireList(ctx, component, path, 'items', 'Collapsible');
+  if (!items) return;
+  if (items.length === 0) {
+    report(ctx, [...path, 'items'], 'MIN_ITEMS', "Collapsible has no items, so it isn't shown", 'warning', {
+      limit: 1,
+      actual: 0,
+    });
+  }
+  items.forEach((item, index) => {
+    const itemPath = [...path, 'items', index];
+    if (!isObject(item)) {
+      report(ctx, itemPath, 'INVALID_TYPE', 'Collapsible item must be an object');
+      return;
+    }
+    checkText(ctx, [...itemPath, 'label'], item.label, 'collapsible item label', { max: Infinity, required: true });
+    checkText(ctx, [...itemPath, 'description'], item.description, 'collapsible item description', {
+      max: Infinity,
+    });
+    checkBoolean(ctx, [...itemPath, 'expanded'], item.expanded, 'expanded');
+    const children = requireList(ctx, item, itemPath, 'components', 'Collapsible item');
+    if (!children) return;
+    if (children.length === 0) {
+      report(ctx, [...itemPath, 'components'], 'MIN_ITEMS', 'Collapsible item is empty', 'warning', {
+        limit: 1,
+        actual: 0,
+      });
+    }
+    children.forEach((child, childIndex) =>
+      validateComponentInto(ctx, child, [...itemPath, 'components', childIndex], 'collapsible'),
+    );
+  });
+};
+
+const validateOverflowMenuInto = (ctx: Context, component: Json, path: IssuePath) => {
+  const groups = requireList(ctx, component, path, 'groups', 'Overflow menu');
+  if (!groups) return;
+  let items = 0;
+  groups.forEach((group, index) => {
+    const groupPath = [...path, 'groups', index];
+    if (!isObject(group)) {
+      report(ctx, groupPath, 'INVALID_TYPE', 'Menu group must be an object');
+      return;
+    }
+    checkText(ctx, [...groupPath, 'label'], group.label, 'menu group label', { max: Infinity });
+    const children = requireList(ctx, group, groupPath, 'components', 'Menu group');
+    if (!children) return;
+    items += children.length;
+    if (children.length === 0) {
+      report(ctx, [...groupPath, 'components'], 'MIN_ITEMS', "Menu group has no items, so it isn't shown", 'warning', {
+        limit: 1,
+        actual: 0,
+      });
+    }
+    children.forEach((child, childIndex) =>
+      validateComponentInto(ctx, child, [...groupPath, 'components', childIndex], 'menuGroup'),
+    );
+  });
+  if (items === 0) {
+    report(ctx, [...path, 'groups'], 'MIN_ITEMS', "Overflow menu has no items, so it isn't shown", 'warning', {
+      limit: 1,
+      actual: 0,
+    });
+  }
+};
+
+const validateMenuActionItemInto = (ctx: Context, item: Json, path: IssuePath) => {
+  const style = item.style;
+  if (!checkInteger(ctx, [...path, 'style'], style, 'menu item style', { min: 1, max: 3, required: true })) return;
+  checkText(ctx, [...path, 'label'], item.label, 'menu item label', { max: Infinity, required: true });
+  checkText(ctx, [...path, 'description'], item.description, 'menu item description', { max: Infinity });
+  checkEmoji(ctx, [...path, 'emoji'], item.emoji);
+  checkBoolean(ctx, [...path, 'disabled'], item.disabled, 'disabled');
+  const forbid = (key: string, message: string) => {
+    if (item[key] !== undefined && item[key] !== null) report(ctx, [...path, key], 'FORBIDDEN_FIELD', message);
+  };
+  if (style === 3) {
+    checkUrl(ctx, [...path, 'url'], item.url, 'menu item URL', ['http', 'discord'], { required: true });
+    forbid('custom_id', "Link menu items can't have a custom ID");
+    return;
+  }
+  checkCustomId(ctx, [...path, 'custom_id'], item.custom_id, 'menu item');
+  forbid('url', 'Only link menu items (style 3) can have a URL');
+  checkWebhookInteractive(ctx, path, 'menu item');
 };
 
 // ---------------------------------------------------------------------------------------------------------
@@ -1281,6 +1421,7 @@ const TEXT_LIMITS: Partial<Record<LimitKind, Record<string, number>>> = {
   },
   embedField: { name: limits.embed.fieldName, value: limits.embed.fieldValue },
   button: { label: limits.button.label, custom_id: limits.components.customId, url: limits.button.url },
+  menuActionItem: { custom_id: limits.components.customId },
   selectOption: {
     label: limits.select.optionLabel,
     value: limits.select.optionValue,
@@ -1377,6 +1518,10 @@ export const getDocumentStats = (doc: BuilderDocument, restrictions?: BuilderRes
         textDisplayCharacters += characterLength(component.content);
       }
       if (Array.isArray(component.components)) countText(component.components);
+      if (component.type === 24 && Array.isArray(component.items)) {
+        for (const item of component.items)
+          if (isObject(item) && Array.isArray(item.components)) countText(item.components);
+      }
     }
   };
   countText(doc.components);

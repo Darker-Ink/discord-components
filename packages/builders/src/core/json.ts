@@ -90,6 +90,10 @@ const toEmbedNode = (embed: unknown): EmbedNode => {
   };
 };
 
+/** The `components` of a collapsible's item or an overflow menu's group, as nodes. */
+const childComponents = (parent: unknown) =>
+  isObject(parent) && Array.isArray(parent.components) ? parent.components.map(toComponentNode) : [];
+
 const toComponentNode = (component: unknown): ComponentNode => {
   const source = isObject(component) ? component : { type: 0 };
   const node = { uid: createUid(), ...source } as Json;
@@ -112,6 +116,12 @@ const toComponentNode = (component: unknown): ComponentNode => {
       break;
     case 'mediaGallery':
       list('items', withUid);
+      break;
+    case 'collapsible':
+      list('items', (item) => ({ ...withUid(item), components: childComponents(item) }));
+      break;
+    case 'overflowMenu':
+      list('groups', (group) => ({ ...withUid(group), components: childComponents(group) }));
       break;
   }
   return node as unknown as ComponentNode;
@@ -221,6 +231,10 @@ const NESTED_REQUIRED: Record<string, readonly string[]> = {
 /** Kept whenever present: an empty `parse` means "no mentions", which differs from leaving it out. */
 const KEEP_IF_PRESENT = new Set(['parse']);
 
+const MENU_ACTION_ITEM_REQUIRED: Record<number, readonly string[]> = {
+  3: ['type', 'style', 'label', 'url'],
+};
+
 const BUTTON_REQUIRED: Record<number, readonly string[]> = {
   5: ['type', 'style', 'url'],
   6: ['type', 'style', 'sku_id'],
@@ -258,6 +272,16 @@ const requiredKeys = (node: Json, kind: NodeKind): readonly string[] => {
       return ['type', 'media'];
     case 'file':
       return ['type', 'file'];
+    case 'collapsible':
+      return ['type', 'items'];
+    case 'collapsibleItem':
+      return ['label', 'components'];
+    case 'overflowMenu':
+      return ['type', 'groups'];
+    case 'menuGroup':
+      return ['components'];
+    case 'menuActionItem':
+      return MENU_ACTION_ITEM_REQUIRED[node.style as number] ?? ['type', 'style', 'label', 'custom_id'];
     default:
       return ['type'];
   }
@@ -294,7 +318,10 @@ const compactObject = (value: Json, required: readonly string[], force: boolean)
       const original = value[key];
       result[key] = isObject(original)
         ? compactObject(original, NESTED_REQUIRED[key] ?? [], true)
-        : (original ?? (key === 'components' || key === 'items' || key === 'options' || key === 'answers' ? [] : ''));
+        : (original ??
+          (key === 'components' || key === 'items' || key === 'options' || key === 'answers' || key === 'groups'
+            ? []
+            : ''));
     }
   }
   return result;

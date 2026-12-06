@@ -6,6 +6,7 @@ import type {
   APIEmbedField,
   APIFileComponent,
   APIMediaGalleryItem,
+  APIMenuActionItemComponent,
   APIMentionableSelectComponent,
   APIMessageComponentEmoji,
   APIMessageReference,
@@ -120,7 +121,8 @@ export type SelectNode = StringSelectNode | UserSelectNode | RoleSelectNode | Me
 export interface ActionRowNode extends WithUid {
   type: 1;
   id?: number;
-  components: (ButtonNode | SelectNode)[];
+  /** Buttons (and in Components v2, an overflow menu after them), or one select. */
+  components: (ButtonNode | SelectNode | OverflowMenuNode)[];
 }
 
 export type TextDisplayNode = APITextDisplayComponent & WithUid;
@@ -133,7 +135,7 @@ export interface SectionNode extends WithUid {
   id?: number;
   components: TextDisplayNode[];
   /** Required by the API; optional here so a section can be built up (validation reports it). */
-  accessory?: ButtonNode | ThumbnailNode;
+  accessory?: ButtonNode | ThumbnailNode | OverflowMenuNode;
 }
 
 export interface MediaGalleryNode extends WithUid {
@@ -142,8 +144,52 @@ export interface MediaGalleryNode extends WithUid {
   items: MediaGalleryItemNode[];
 }
 
-export type ContainerChildNode =
+// Collapsibles and overflow menus are new (client build 688118) and not documented yet; their shapes are the
+// client's.
+
+/** An entry of an overflow menu: a link (`style: 3`, `url`) or an action that sends an interaction (`custom_id`). */
+export type MenuActionItemNode = APIMenuActionItemComponent & WithUid;
+
+/** A group of an overflow menu's items, under an optional heading. */
+export interface MenuGroupNode extends WithUid {
+  label?: string;
+  components: MenuActionItemNode[];
+}
+
+export interface OverflowMenuNode extends WithUid {
+  type: 25;
+  id?: number;
+  groups: MenuGroupNode[];
+}
+
+/** Components in a collapsible's item: what a container can hold, except collapsibles. */
+export type CollapsibleChildNode =
   ActionRowNode | TextDisplayNode | SectionNode | MediaGalleryNode | FileNode | SeparatorNode | UnknownComponentNode;
+
+/** One toggle of a collapsible, with the components it shows when open. */
+export interface CollapsibleItemNode extends WithUid {
+  label: string;
+  description?: string;
+  /** Whether it starts open (the client's default is closed). */
+  expanded?: boolean;
+  components: CollapsibleChildNode[];
+}
+
+export interface CollapsibleNode extends WithUid {
+  type: 24;
+  id?: number;
+  items: CollapsibleItemNode[];
+}
+
+export type ContainerChildNode =
+  | ActionRowNode
+  | TextDisplayNode
+  | SectionNode
+  | MediaGalleryNode
+  | FileNode
+  | SeparatorNode
+  | CollapsibleNode
+  | UnknownComponentNode;
 
 export type ContainerNode = Omit<APIContainerComponent, 'components'> & WithUid & { components: ContainerChildNode[] };
 
@@ -161,11 +207,20 @@ export type TopLevelComponentNode =
   | FileNode
   | SeparatorNode
   | ContainerNode
+  | CollapsibleNode
   | UnknownComponentNode;
 
-export type ComponentNode = TopLevelComponentNode | ButtonNode | SelectNode | ThumbnailNode;
+export type ComponentNode =
+  TopLevelComponentNode | ButtonNode | SelectNode | ThumbnailNode | OverflowMenuNode | MenuActionItemNode;
 
-export type BuilderNode = EmbedNode | EmbedFieldNode | SelectOptionNode | MediaGalleryItemNode | ComponentNode;
+export type BuilderNode =
+  | EmbedNode
+  | EmbedFieldNode
+  | SelectOptionNode
+  | MediaGalleryItemNode
+  | CollapsibleItemNode
+  | MenuGroupNode
+  | ComponentNode;
 
 /** The message itself: every payload field except `embeds`/`components` (children) and the CV2 flag (`mode`). */
 export interface BuilderDocument extends Omit<WebhookMessagePayload, 'content' | 'embeds' | 'components'> {
@@ -181,7 +236,7 @@ export interface BuilderDocument extends Omit<WebhookMessagePayload, 'content' |
 }
 
 /** Where children live: the property of the parent that holds them (`accessory` holds at most one). */
-export type SlotName = 'embeds' | 'components' | 'fields' | 'accessory' | 'items' | 'options';
+export type SlotName = 'embeds' | 'components' | 'fields' | 'accessory' | 'items' | 'options' | 'groups';
 
 export type NodeKind =
   | 'embed'
@@ -202,6 +257,11 @@ export type NodeKind =
   | 'file'
   | 'separator'
   | 'container'
+  | 'collapsible'
+  | 'collapsibleItem'
+  | 'overflowMenu'
+  | 'menuGroup'
+  | 'menuActionItem'
   | 'unknown';
 
 export interface NodeLocation {

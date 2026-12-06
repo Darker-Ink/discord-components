@@ -118,7 +118,10 @@ export const limits = {
 } as const;
 
 export interface LimitSource {
-  /** File in discord-api-docs, under `developers/`. */
+  /**
+   * File in discord-api-docs, under `developers/`; `client` for rules read from Discord's client because the
+   * docs don't cover them yet (the heading then names the client module).
+   */
   file: string;
   heading: string;
   /** Not stated by the docs; inferred from the API's behavior or neighboring rules. */
@@ -130,6 +133,9 @@ const MESSAGE = 'resources/message.mdx';
 const WEBHOOK = 'resources/webhook.mdx';
 const COMPONENTS = 'components/reference.mdx';
 const CHANGELOG = 'change-log.mdx';
+/** Collapsibles and overflow menus are in Discord's client (build 688118) before the docs. */
+const CLIENT = 'client';
+const FROM_CLIENT = 'From the client, build 688118, not yet documented.';
 
 /** Where each value of `limits` comes from, keyed by its dotted path (`embed.title`). */
 export const limitSources: Record<string, LimitSource> = {
@@ -365,6 +371,48 @@ export const ruleSources = {
     note: 'Hosts discord.com, discordapp.com, canary./ptb. subdomains; optional /v{n} after /api.',
   },
   changelogLimits: { file: CHANGELOG, heading: 'Raised Component Limits' },
+  collapsible: {
+    file: CLIENT,
+    heading: 'transformComponent (module 257249), COLLAPSIBLE (type 24)',
+    inferred: true,
+    note:
+      `${FROM_CLIENT} items: [{ label, description?, expanded? (default false), components }]; items open ` +
+      'independently. A collapsible without items shows nothing.',
+  },
+  collapsiblePlacement: {
+    file: CLIENT,
+    heading: 'MessageComponents renderComponents (module 403221)',
+    inferred: true,
+    note:
+      `${FROM_CLIENT} Components v2 only, at the top level and in containers (which give it dividers instead ` +
+      'of its own box). Its items hold what a container holds, except containers and other collapsibles.',
+  },
+  overflowMenu: {
+    file: CLIENT,
+    heading: 'transformComponent (module 257249), OVERFLOW_MENU (type 25)',
+    inferred: true,
+    note:
+      `${FROM_CLIENT} groups: [{ label?, components: menu action items }]. Groups without items are dropped, ` +
+      'and a menu without any shows nothing.',
+  },
+  overflowMenuPlacement: {
+    file: CLIENT,
+    heading: 'Section accessory and renderComponents (module 403221)',
+    inferred: true,
+    note:
+      `${FROM_CLIENT} Components v2 only: a section's accessory (centered like a button), or in an action row ` +
+      'with buttons, one per row, taking one of its 5 places.',
+  },
+  menuActionItem: {
+    file: CLIENT,
+    heading: 'transformComponent (module 257249), MENU_ACTION_ITEM (type 26); MenuActionItemStyle (module 155718)',
+    inferred: true,
+    note:
+      `${FROM_CLIENT} label, description?, emoji?, disabled?, style 1 (default) or 2 (danger) with a custom_id ` +
+      'that sends an interaction like a button, or 3 (link) with a url (http(s) or discord://, as for link ' +
+      "buttons). The client checks no lengths, so none are applied beyond custom_id's. Items have a component " +
+      'type, so they count towards the 40.',
+  },
   characterCounting: {
     file: MESSAGE,
     heading: 'Embed Limits',

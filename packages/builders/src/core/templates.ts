@@ -1,6 +1,16 @@
 import { createUid } from './json';
 import { isComponentAllowed, type BuilderRestrictions } from './restrictions';
-import type { BuilderMode, BuilderNode, ButtonNode, NodeKind, TextDisplayNode, ThumbnailNode } from './types';
+import type {
+  BuilderMode,
+  BuilderNode,
+  ButtonNode,
+  CollapsibleItemNode,
+  MenuActionItemNode,
+  MenuGroupNode,
+  NodeKind,
+  TextDisplayNode,
+  ThumbnailNode,
+} from './types';
 
 export type TemplateType =
   | 'embed'
@@ -22,7 +32,12 @@ export type TemplateType =
   | 'gallery-item'
   | 'file'
   | 'separator'
-  | 'container';
+  | 'container'
+  | 'collapsible'
+  | 'collapsible-item'
+  | 'overflow-menu'
+  | 'menu-group'
+  | 'menu-action-item';
 
 export interface TemplateInfo {
   type: TemplateType;
@@ -39,6 +54,22 @@ export interface TemplateInfo {
 const shortId = () => Math.random().toString(36).slice(2, 8);
 
 const textDisplay = (content = ''): TextDisplayNode => ({ uid: createUid(), type: 10, content });
+
+const collapsibleItem = (label: string, restrictions?: BuilderRestrictions): CollapsibleItemNode => ({
+  uid: createUid(),
+  label,
+  components: isComponentAllowed(restrictions, 'textDisplay') ? [textDisplay()] : [],
+});
+
+const menuActionItem = (): MenuActionItemNode => ({
+  uid: createUid(),
+  type: 26,
+  style: 1,
+  label: 'Action',
+  custom_id: `menu-item-${shortId()}`,
+});
+
+const menuGroup = (): MenuGroupNode => ({ uid: createUid(), components: [menuActionItem()] });
 
 const factories: Record<TemplateType, (restrictions?: BuilderRestrictions) => BuilderNode> = {
   embed: () => ({ uid: createUid(), description: '', fields: [] }),
@@ -83,6 +114,11 @@ const factories: Record<TemplateType, (restrictions?: BuilderRestrictions) => Bu
     type: 17,
     components: isComponentAllowed(restrictions, 'textDisplay') ? [textDisplay()] : [],
   }),
+  collapsible: (restrictions) => ({ uid: createUid(), type: 24, items: [collapsibleItem('Item 1', restrictions)] }),
+  'collapsible-item': (restrictions) => collapsibleItem('Item', restrictions),
+  'overflow-menu': () => ({ uid: createUid(), type: 25, groups: [menuGroup()] }),
+  'menu-group': menuGroup,
+  'menu-action-item': menuActionItem,
 };
 
 /**
@@ -246,6 +282,46 @@ export const TEMPLATES: readonly TemplateInfo[] = [
     description: 'A box with an accent color around components',
     modes: CV2,
     componentCount: 2,
+  },
+  {
+    type: 'collapsible',
+    kind: 'collapsible',
+    label: 'Collapsible',
+    description: 'Items that open to show more components',
+    modes: CV2,
+    componentCount: 2,
+  },
+  {
+    type: 'collapsible-item',
+    kind: 'collapsibleItem',
+    label: 'Collapsible Item',
+    description: 'A title that opens to show components',
+    modes: CV2,
+    componentCount: 1,
+  },
+  {
+    type: 'overflow-menu',
+    kind: 'overflowMenu',
+    label: 'Overflow Menu',
+    description: 'A "more" button with a menu of actions',
+    modes: CV2,
+    componentCount: 2,
+  },
+  {
+    type: 'menu-group',
+    kind: 'menuGroup',
+    label: 'Menu Group',
+    description: 'Overflow menu items under a heading',
+    modes: CV2,
+    componentCount: 1,
+  },
+  {
+    type: 'menu-action-item',
+    kind: 'menuActionItem',
+    label: 'Menu Item',
+    description: 'An action or link in an overflow menu',
+    modes: CV2,
+    componentCount: 1,
   },
 ];
 
