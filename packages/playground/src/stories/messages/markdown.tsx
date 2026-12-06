@@ -166,6 +166,7 @@ const SAMPLE: Omit<MarkdownFixtureData, 'cases'> = {
     { id: '1100000000000000099', name: 'Another Server', icon: null },
   ],
   commands: [{ id: '1300000000000000077', name: 'ping', description: 'Pong!' }],
+  emoji_urls: { '1000000000000000099': `${ASSETS}/icon.png` },
 };
 
 const GALLERY: [title: string, source: string][] = [
@@ -253,7 +254,7 @@ const DEFAULT_SOURCE = [
   'Hey <@1000000000000000001> and <@&1100000000000000010>, **bold**, *italics*, __underline__, ~~strike~~ and ||spoilers||.',
   '> Quotes, `inline code` and <t:1764158400:R> timestamps',
   '- lists',
-  '- with <#1200000000000000000> mentions :tada: \xaf\\_(\u30c4)_/\xaf',
+  '- with <#1200000000000000000> mentions :tada: <:wumpus:1000000000000000099> \xaf\\_(\u30c4)_/\xaf',
   'Links: https://discord.com, <https://example.com>, [masked](https://example.com), <mailto:wumpus@example.com> and <tel:+15555550123>',
   'Jump to https://discord.com/channels/1100000000000000000/1200000000000000000, run </ping:1300000000000000077> or visit <id:browse>',
   '\\*not italics\\* and *loose italics *',
@@ -313,7 +314,8 @@ const PRESET_LABELS: Record<MarkdownPreset, string> = {
 };
 
 // Rules this editor can show: the others need state it doesn't have (search highlights, game mentions, the
-// time picker's input, a server's soundboard), or are the structure every other rule sits in.
+// time picker's input, a server's soundboard), only apply at the start of a message (@silent), or are the
+// structure every other rule sits in.
 const RULE_LABELS: Partial<Record<MarkdownRuleName, string>> = {
   heading: 'Headings',
   strong: 'Bold',
@@ -327,7 +329,6 @@ const RULE_LABELS: Partial<Record<MarkdownRuleName, string>> = {
   blockQuote: 'Block quotes',
   list: 'Lists',
   subtext: 'Subtext',
-  br: 'Line breaks',
   escape: 'Backslash escapes',
   url: 'Links',
   autolink: 'Links in <angle brackets>',
@@ -340,7 +341,6 @@ const RULE_LABELS: Partial<Record<MarkdownRuleName, string>> = {
   roleMention: 'Role mentions',
   channelMention: 'Channel mentions',
   commandMention: 'Command mentions',
-  silentPrefix: '@silent prefix',
   timestamp: 'Timestamps',
   emoji: 'Emoji',
   customEmoji: 'Custom emoji',
