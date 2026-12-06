@@ -217,12 +217,13 @@ export const ComponentStateProvider = <M,>({
   const uploads = controlledUploads ?? localUploads;
   const updateUploads = onUploadsChange ?? setLocalUploads;
   const mounted = useRef(true);
-  useEffect(
-    () => () => {
+  // Set again on mount: StrictMode unmounts and remounts once, and a settled interaction must still clear.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
       mounted.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
   const onInteractionRef = useRef(onInteraction);
   useLayoutEffect(() => {
     onInteractionRef.current = onInteraction;
