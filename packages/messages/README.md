@@ -29,4 +29,6 @@ import { renderEmbedMarkdown, renderMessageMarkdown } from '@discord-mana/markdo
 
 Without `renderMarkdown` the content is shown as plain text. `openInteractionModal` shows a modal from the payload a bot would send and hands back the submitted values in the API's format. `MessageEmbeds`, `MessageAttachments`, `MediaGallery`, `MessagePoll` and `openMediaViewer` are exported on their own too.
 
+`UserPopout` and `UserProfileModal` show a user's profile. Their actions are opt-in, so a button such as Add Friend, Message or Block only shows when you pass its action through `UserProfileActionsContext`, and the message box only shows when you pass `renderMessageInput`.
+
 Wrap your app in `AppRoot` from `@discord-mana/components`. Part of [discord-mana](https://github.com/Darker-Ink/discord-components).

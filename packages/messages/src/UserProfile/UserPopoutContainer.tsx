@@ -3,7 +3,7 @@ import { Popout, type PopoutProps, type PopoutRenderProps } from '@discord-mana/
 import { useMessageResolvers } from '../MessageComponents/resolvers';
 import type { APIProfileUser } from './types';
 import { UserPopout } from './UserPopout';
-import { pickUserProfileDataProps, type UserProfileDataProps } from './useUserProfileData';
+import { omitUserProfileDataProps, pickUserProfileDataProps, type UserProfileDataProps } from './useUserProfileData';
 
 const NOOP = () => {};
 
@@ -23,6 +23,8 @@ export interface UserPopoutContainerProps extends Omit<PopoutProps, 'renderPopou
   guildId?: string | null;
   channelId?: string | null;
   disableUserProfileLink?: boolean;
+  /** Shows the note in the built-in popout and the profile it opens. Defaults to `true`. */
+  showNote?: boolean;
   /** Replaces the built-in `UserPopout`. */
   renderPopout?: (props: PopoutRenderProps) => ReactNode;
 }
@@ -38,32 +40,13 @@ export const UserPopoutContainer = ({
   disableUserProfileLink,
   renderPopout,
   children,
-  profile,
-  presence,
-  activities,
-  relationshipType,
-  note,
-  guild,
-  roles,
-  mutualGuilds,
-  mutualFriends,
-  memberSince,
-  ...props
+  showNote,
+  ...rest
 }: UserPopoutContainerProps) => {
   const resolvers = useMessageResolvers();
-  const dataProps = pickUserProfileDataProps({
-    profile,
-    presence,
-    activities,
-    relationshipType,
-    note,
-    guild,
-    roles,
-    mutualGuilds,
-    mutualFriends,
-    memberSince,
-  });
-  if (renderPopout == null && resolvers.getUserProfile == null && profile === undefined)
+  const dataProps = pickUserProfileDataProps(rest);
+  const props = omitUserProfileDataProps(rest);
+  if (renderPopout == null && resolvers.getUserProfile == null && dataProps.profile === undefined)
     return children(NO_POPOUT_PROPS, NO_POPOUT_STATE);
   return (
     <Popout
@@ -78,6 +61,7 @@ export const UserPopoutContainer = ({
             guildId={guildId}
             channelId={channelId}
             disableUserProfileLink={disableUserProfileLink}
+            showNote={showNote}
             closePopout={closePopout}
           />
         ))

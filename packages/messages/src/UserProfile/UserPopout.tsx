@@ -87,6 +87,8 @@ export interface UserPopoutProps extends UserProfileDataProps {
   disableUserProfileLink?: boolean;
   /** Renders the popout without moving focus into it. */
   disableAutoFocus?: boolean;
+  /** Shows the note: the popout's note button and the full profile's Note section. Defaults to `true`. */
+  showNote?: boolean;
   onClickContainer?: () => void;
   /**
    * The DM input in the footer (e.g. slate's `ChannelTextArea` with the `USER_PROFILE` type); defaults to
@@ -101,6 +103,7 @@ interface PopoutBodyProps {
   isHoveringOrFocusing: boolean;
   onOpenProfile?: (options?: { tabSection?: UserProfileModalTabSection }) => void;
   onClose?: () => void;
+  showNote: boolean;
 }
 
 const NameBlock = ({
@@ -108,6 +111,7 @@ const NameBlock = ({
   isHoveringOrFocusing,
   onOpenProfile,
   onClose,
+  showNote,
   withNote = true,
 }: PopoutBodyProps & { withNote?: boolean }) => {
   const actions = useUserProfileActions();
@@ -123,7 +127,11 @@ const NameBlock = ({
       displayName={data.displayName}
       onClickName={onOpenProfile != null ? () => onOpenProfile() : undefined}
       displayNameTrailing={
-        withNote ? <UserProfileNoteButton note={data.note} isVisible={isHoveringOrFocusing} onClick={openNote} /> : null
+        withNote &&
+        showNote &&
+        (actions.onEditNote != null || actions.onUpdateNote != null || (data.note ?? '') !== '') ? (
+          <UserProfileNoteButton note={data.note} isVisible={isHoveringOrFocusing} onClick={openNote} />
+        ) : null
       }
       pronouns={data.displayProfile?.pronouns}
       trailing={
@@ -374,6 +382,7 @@ export const UserPopout = ({
   closePopout,
   disableUserProfileLink = false,
   disableAutoFocus = false,
+  showNote = true,
   onClickContainer,
   renderMessageInput: renderMessageInputProp,
   ...props
@@ -406,6 +415,7 @@ export const UserPopout = ({
             channelId,
             initialTabSection: options?.tabSection,
             renderMessageInput,
+            showNote,
           });
         };
   const avatarSize = USER_PROFILE_SPECS[THEME_TYPE]!.avatarSize;
@@ -416,7 +426,14 @@ export const UserPopout = ({
     canAnimate: false,
     size: avatarSize,
   });
-  const bodyProps: PopoutBodyProps = { data, isCurrentUser, isHoveringOrFocusing, onOpenProfile, onClose: closePopout };
+  const bodyProps: PopoutBodyProps = {
+    data,
+    isCurrentUser,
+    isHoveringOrFocusing,
+    onOpenProfile,
+    onClose: closePopout,
+    showNote,
+  };
   const Container = disableAutoFocus ? 'div' : Dialog;
   // The webhook popout doesn't nest its headings.
   const Headings = webhook ? Fragment : HeadingLevel;
