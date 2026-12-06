@@ -80,6 +80,31 @@ describe('fromJSON / toJSON', () => {
     expect(toJSON(fromJSON(payload))).toEqual(payload);
   });
 
+  it('keeps the Container of a components embed (a link preview) as it is', () => {
+    const payload = {
+      content: 'https://example.com',
+      embeds: [
+        {
+          type: 'components' as const,
+          url: 'https://example.com',
+          components: [
+            {
+              type: 17,
+              accent_color: 5793266,
+              spoiler: false,
+              components: [
+                { type: 10, content: '## Example' },
+                { type: 14, divider: false },
+                { type: 1, components: [{ type: 2, style: 5, url: 'https://example.com/docs', label: 'Docs' }] },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    expect(toJSON(fromJSON(payload))).toEqual(payload);
+  });
+
   it('drops response-only fields when importing a received message', () => {
     const doc = fromJSON({
       id: '1',
