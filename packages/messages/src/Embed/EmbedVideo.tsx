@@ -357,8 +357,10 @@ const GIFVVideo = ({
   useEffect(() => {
     const video = ref.current;
     if (play) {
+      // A play interrupted by a new load (StrictMode re-attaching the source) isn't an error either.
       video?.play()?.catch((error: unknown) => {
-        if (!(error instanceof DOMException) || error.name !== 'NotAllowedError') throw error;
+        if (!(error instanceof DOMException) || (error.name !== 'NotAllowedError' && error.name !== 'AbortError'))
+          throw error;
       });
     } else {
       video?.pause();
