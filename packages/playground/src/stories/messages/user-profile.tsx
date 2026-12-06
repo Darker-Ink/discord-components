@@ -35,8 +35,9 @@ import {
 import { MessageMarkdownRendererContext } from '@discord-mana/messages';
 import { renderMessageMarkdown } from '@discord-mana/markdown';
 import { ChannelTextArea } from '@discord-mana/slate';
-import type { StoryGroup } from '../../types';
+import type { Controls, StoryGroup } from '../../types';
 import { ChatList } from './message';
+import { useStoryInputButtons } from './text-area';
 
 interface UserProfileFixtureData {
   user: APIProfileUser;
@@ -123,25 +124,29 @@ const createResolvers = (data: UserProfileFixtureData): MessageResolvers => ({
   resolveUser: (id) => (id === data.user.id ? data.user : null),
 });
 
-const renderMessageInput: UserPopoutProps['renderMessageInput'] = ({
-  displayName,
-  guildId,
-  channelId,
-  className,
-  editorClassName,
-}) => (
-  <ChannelTextArea
-    className={className}
-    editorClassName={editorClassName}
-    type="USER_PROFILE"
-    defaultValue=""
-    onSubmit={() => ({ shouldClear: true, shouldRefocus: true })}
-    guildId={guildId ?? undefined}
-    channelId={channelId ?? undefined}
-    placeholder={`Message @${displayName}`}
-    accessibilityLabel={`Message @${displayName}`}
-  />
-);
+type MessageInputProps = Parameters<NonNullable<UserPopoutProps['renderMessageInput']>>[0];
+
+const ProfileMessageInput = ({ displayName, guildId, channelId, className, editorClassName }: MessageInputProps) => {
+  const buttons = useStoryInputButtons('USER_PROFILE');
+  return (
+    <ChannelTextArea
+      {...buttons}
+      className={className}
+      editorClassName={editorClassName}
+      type="USER_PROFILE"
+      defaultValue=""
+      onSubmit={() => ({ shouldClear: true, shouldRefocus: true })}
+      guildId={guildId ?? undefined}
+      channelId={channelId ?? undefined}
+      placeholder={`Message @${displayName}`}
+      accessibilityLabel={`Message @${displayName}`}
+    />
+  );
+};
+
+ProfileMessageInput.displayName = 'ProfileMessageInput';
+
+const renderMessageInput: UserPopoutProps['renderMessageInput'] = (props) => <ProfileMessageInput {...props} />;
 
 const STORY_ACTIONS: UserProfileActions = {
   onAddFriend: () => new Promise((resolve) => setTimeout(resolve, 1000)),
@@ -205,7 +210,7 @@ const GuildTagBadgeGrid = ({
 }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
     {colors.map((pair, row) => (
-      <div key={row} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, width: 21 * (size + 8) }}>
+      <div key={row} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, maxWidth: 21 * (size + 8) }}>
         {Object.values(GuildTagBadgePresets).map((badge) => (
           <div key={badge} style={{ width: size, height: size, lineHeight: 0 }}>
             <img
@@ -362,6 +367,28 @@ const BADGE_CONTROLS = {
   badgeColors: { label: 'Badge colors', type: 'select', defaultValue: '-1', options: badgeColorOptions },
 } as const;
 
+/** Apps and webhooks don't wear a server tag. */
+const canWearServerTag = (variant: unknown) => variant !== 'app' && variant !== 'webhook';
+
+/** The profile variant, its server tag and the tag's badge, which only show while the tag is on. */
+const variantControls = (defaultVariant: string, serverTag: boolean): Controls => ({
+  variant: { label: 'Variant', type: 'select', defaultValue: defaultVariant, options: variantOptions },
+  serverTag: {
+    label: 'Server tag',
+    type: 'boolean',
+    defaultValue: serverTag,
+    isVisible: ({ variant }) => canWearServerTag(variant),
+  },
+  badge: {
+    ...BADGE_CONTROLS.badge,
+    isVisible: ({ variant, serverTag }) => serverTag === true && canWearServerTag(variant),
+  },
+  badgeColors: {
+    ...BADGE_CONTROLS.badgeColors,
+    isVisible: ({ variant, serverTag }) => serverTag === true && canWearServerTag(variant),
+  },
+});
+
 const BADGES = [
   {
     id: 'hypesquad_house_1',
@@ -500,7 +527,6 @@ const VARIANTS = {
   nitro: 'Nitro: banner and theme colors',
   collectibles: 'Avatar decoration',
   app: 'App',
-  clan: 'Server tag',
   offline: 'Offline, no status',
   longBio: 'Long bio',
   activities: 'Activities',
@@ -559,8 +585,8 @@ const STORY_FRIEND_PRESENCES: Record<string, APIPresence> = {
   },
 };
 
-const buildVariant = (variant: Variant, primaryGuild: APIUserPrimaryGuild = PRIMARY_GUILD): UserProfileFixtureData => {
-  const user: APIProfileUser = { ...BASE_USER, primary_guild: variant === 'regular' ? null : primaryGuild };
+const buildVariant = (variant: Variant, primaryGuild: APIUserPrimaryGuild | null): UserProfileFixtureData => {
+  const user: APIProfileUser = { ...BASE_USER, primary_guild: primaryGuild };
   const data: UserProfileFixtureData = {
     user,
     guild: GUILD,
@@ -659,23 +685,83 @@ const buildVariant = (variant: Variant, primaryGuild: APIUserPrimaryGuild = PRIM
 
 const STORY_BANNER = `${ASSETS}/wide.png`;
 
-const useVariantData = (variant: Variant, badge = '6', badgeColors = '-1') =>
-  useMemo(() => buildVariant(variant, storyPrimaryGuild(badge, badgeColors)), [variant, badge, badgeColors]);
+const useVariantData = ({ variant, serverTag, badge, badgeColors }: VariantControlProps) =>
+  useMemo(
+    () => buildVariant(variant, serverTag ? storyPrimaryGuild(badge, badgeColors) : null),
+    [variant, serverTag, badge, badgeColors],
+  );
 
 interface BadgeControlProps {
   badge: string;
   badgeColors: string;
 }
 
+interface VariantControlProps extends BadgeControlProps {
+  variant: Variant;
+  serverTag: boolean;
+}
+
 const NO_ACTIONS: UserProfileActions = {};
+
+const describeArgument = (value: unknown) =>
+  typeof value === 'object' && value != null && 'username' in value
+    ? String(value.username)
+    : typeof value === 'object' && value != null && 'name' in value
+      ? String(value.name)
+      : JSON.stringify(value);
+
+const wait = () => new Promise((resolve) => setTimeout(resolve, 1000));
+
+/** The profile's actions, each writing its call under the story (the slow ones settle after a second). */
+const useLoggedActions = () => {
+  const [log, setLog] = useState<string | null>(null);
+  const actions = useMemo((): UserProfileActions => {
+    const record =
+      (name: string, settle?: () => Promise<unknown>) =>
+      (...args: unknown[]) => {
+        setLog(`${name}(${args.map(describeArgument).join(', ')})`);
+        return settle?.();
+      };
+    return {
+      onAddFriend: record('onAddFriend', wait),
+      onRemoveFriend: record('onRemoveFriend'),
+      onIgnore: record('onIgnore'),
+      onBlock: record('onBlock'),
+      onReactToStatus: record('onReactToStatus'),
+      onReplyToStatus: record('onReplyToStatus'),
+      onSendMessage: record('onSendMessage'),
+      onAddApp: record('onAddApp'),
+      onEditProfile: record('onEditProfile'),
+      onCopyUserId: (user) => {
+        void navigator.clipboard?.writeText(user.id);
+        setLog(`onCopyUserId(${user.username})`);
+      },
+      onUpdateNote: record('onUpdateNote'),
+      onActivityButtonClick: record('onActivityButtonClick'),
+      onWatchStream: record('onWatchStream'),
+      onOpenSpotify: record('onOpenSpotify'),
+      onPlayOnSpotify: record('onPlayOnSpotify', wait),
+      onListenAlong: record('onListenAlong', wait),
+      onReportActivityIssue: record('onReportActivityIssue'),
+      onOpenGuildProfile: record('onOpenGuildProfile'),
+      onOpenMutualGuild: record('onOpenMutualGuild'),
+      renderMessageInput,
+    };
+  }, []);
+  const logElement =
+    log == null ? null : (
+      <pre style={{ color: 'var(--text-muted)', fontSize: 12, margin: 0, whiteSpace: 'pre-wrap' }}>{log}</pre>
+    );
+  return { actions, log: logElement };
+};
 
 const VariantProviders = ({
   data,
-  actions = true,
+  actions,
   children,
 }: {
   data: UserProfileFixtureData;
-  actions?: boolean;
+  actions: UserProfileActions;
   children: ReactNode;
 }) => {
   const resolvers = useMemo(
@@ -690,9 +776,7 @@ const VariantProviders = ({
   return (
     <MessageResolversContext.Provider value={resolvers}>
       <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
-        <UserProfileActionsContext.Provider value={actions ? STORY_ACTIONS : NO_ACTIONS}>
-          {children}
-        </UserProfileActionsContext.Provider>
+        <UserProfileActionsContext.Provider value={actions}>{children}</UserProfileActionsContext.Provider>
       </MessageMarkdownRendererContext.Provider>
     </MessageResolversContext.Provider>
   );
@@ -700,24 +784,35 @@ const VariantProviders = ({
 
 VariantProviders.displayName = 'VariantProviders';
 
+/** The story and, under it, the last action it called. */
+const WithLog = ({ log, children }: { log: ReactNode; children: ReactNode }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+    {children}
+    {log}
+  </div>
+);
+
+WithLog.displayName = 'WithLog';
+
 const UserPopoutStory = ({
-  variant,
   inGuild,
   showNote,
   actions,
-  badge,
-  badgeColors,
-}: { variant: Variant; inGuild: boolean; showNote: boolean; actions: boolean } & BadgeControlProps) => {
-  const data = useVariantData(variant, badge, badgeColors);
+  ...variantProps
+}: { inGuild: boolean; showNote: boolean; actions: boolean } & VariantControlProps) => {
+  const data = useVariantData(variantProps);
+  const logged = useLoggedActions();
   return (
-    <VariantProviders data={data} actions={actions}>
-      <UserPopout
-        user={data.user}
-        currentUser={ME}
-        guildId={inGuild ? GUILD.id : null}
-        showNote={showNote}
-        renderMessageInput={actions ? renderMessageInput : undefined}
-      />
+    <VariantProviders data={data} actions={actions ? logged.actions : NO_ACTIONS}>
+      <WithLog log={logged.log}>
+        <UserPopout
+          user={data.user}
+          currentUser={ME}
+          guildId={inGuild ? GUILD.id : null}
+          showNote={showNote}
+          renderMessageInput={actions ? renderMessageInput : undefined}
+        />
+      </WithLog>
     </VariantProviders>
   );
 };
@@ -725,31 +820,37 @@ const UserPopoutStory = ({
 UserPopoutStory.displayName = 'UserPopoutStory';
 
 const UserModalStory = ({
-  variant,
   tab,
   showNote,
   actions,
-  badge,
-  badgeColors,
+  ...variantProps
 }: {
-  variant: Variant;
   tab: UserProfileModalTabSection;
   showNote: boolean;
   actions: boolean;
-} & BadgeControlProps) => {
-  const data = useVariantData(variant, badge, badgeColors);
+} & VariantControlProps) => {
+  const data = useVariantData(variantProps);
+  const logged = useLoggedActions();
+  // Rendered in place: closing hides it until you bring it back.
+  const [open, setOpen] = useState(true);
   return (
-    <VariantProviders data={data} actions={actions}>
-      <UserProfileModal
-        key={tab}
-        user={data.user}
-        currentUser={ME}
-        guildId={GUILD.id}
-        initialTabSection={tab}
-        showNote={showNote}
-        transitionState={ModalTransitionState.ENTERED}
-        onClose={() => {}}
-      />
+    <VariantProviders data={data} actions={actions ? logged.actions : NO_ACTIONS}>
+      <WithLog log={logged.log}>
+        {open ? (
+          <UserProfileModal
+            key={tab}
+            user={data.user}
+            currentUser={ME}
+            guildId={GUILD.id}
+            initialTabSection={tab}
+            showNote={showNote}
+            transitionState={ModalTransitionState.ENTERED}
+            onClose={() => setOpen(false)}
+          />
+        ) : (
+          <Button text="Show the profile again" onClick={() => setOpen(true)} />
+        )}
+      </WithLog>
     </VariantProviders>
   );
 };
@@ -757,33 +858,36 @@ const UserModalStory = ({
 UserModalStory.displayName = 'UserModalStory';
 
 const PopoutTriggerStory = () => {
-  const data = useVariantData('clan');
+  const data = useVariantData({ variant: 'regular', serverTag: true, badge: '6', badgeColors: '-1' });
   const ref = useRef<HTMLButtonElement>(null);
+  const logged = useLoggedActions();
   return (
-    <VariantProviders data={data}>
-      <Popout
-        targetElementRef={ref}
-        position="right"
-        renderPopout={({ closePopout }) => (
-          <UserPopout
-            user={data.user}
-            currentUser={ME}
-            guildId={GUILD.id}
-            closePopout={closePopout}
-            renderMessageInput={renderMessageInput}
-          />
-        )}
-      >
-        {(props) => <Button {...props} buttonRef={ref} text="Open the popout" />}
-      </Popout>
+    <VariantProviders data={data} actions={logged.actions}>
+      <WithLog log={logged.log}>
+        <Popout
+          targetElementRef={ref}
+          position="right"
+          renderPopout={({ closePopout }) => (
+            <UserPopout
+              user={data.user}
+              currentUser={ME}
+              guildId={GUILD.id}
+              closePopout={closePopout}
+              renderMessageInput={renderMessageInput}
+            />
+          )}
+        >
+          {(props) => <Button {...props} buttonRef={ref} text="Open the popout" />}
+        </Popout>
+      </WithLog>
     </VariantProviders>
   );
 };
 
 PopoutTriggerStory.displayName = 'PopoutTriggerStory';
 
-const MessageAuthorStory = ({ variant, badge, badgeColors }: { variant: Variant } & BadgeControlProps) => {
-  const data = useVariantData(variant, badge, badgeColors);
+const MessageAuthorStory = (props: VariantControlProps) => {
+  const data = useVariantData(props);
   const message = useMemo(
     (): APIMessage => ({
       id: '1400000000000000001',
@@ -800,9 +904,10 @@ const MessageAuthorStory = ({ variant, badge, badgeColors }: { variant: Variant 
     }),
     [data],
   );
+  const logged = useLoggedActions();
   return (
-    <VariantProviders data={data}>
-      <div style={{ width: 640 }}>
+    <VariantProviders data={data} actions={logged.actions}>
+      <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <ChatList>
           <MessageListItem message={message}>
             <Message
@@ -815,6 +920,7 @@ const MessageAuthorStory = ({ variant, badge, badgeColors }: { variant: Variant 
             />
           </MessageListItem>
         </ChatList>
+        {logged.log}
       </div>
     </VariantProviders>
   );
@@ -893,11 +999,12 @@ const DirectPropsStory = ({
     profileEffect: effect ? STORY_EFFECT : null,
     avatarDecoration: decoration ? { asset: 'a_decoration', sku_id: '1144308439720394944' } : null,
   };
+  const logged = useLoggedActions();
   return (
     <MessageResolversContext.Provider value={ASSET_RESOLVERS}>
       <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
-        <UserProfileActionsContext.Provider value={actions ? STORY_ACTIONS : NO_ACTIONS}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+        <UserProfileActionsContext.Provider value={actions ? logged.actions : NO_ACTIONS}>
+          <WithLog log={logged.log}>
             <UserPopout
               {...dataProps}
               user={BASE_USER}
@@ -907,12 +1014,12 @@ const DirectPropsStory = ({
               renderMessageInput={actions ? renderMessageInput : undefined}
             />
             <Button
-              text="openUserProfileModal"
+              text="Open the full profile"
               onClick={() =>
                 openUserProfileModal({ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id, showNote })
               }
             />
-          </div>
+          </WithLog>
         </UserProfileActionsContext.Provider>
       </MessageMarkdownRendererContext.Provider>
     </MessageResolversContext.Provider>
@@ -921,36 +1028,58 @@ const DirectPropsStory = ({
 
 DirectPropsStory.displayName = 'DirectPropsStory';
 
-const GuildTagStory = ({ tag, badge, badgeColors }: { tag: string } & BadgeControlProps) => (
-  <MessageResolversContext.Provider value={{}}>
-    <UserGuildTag primaryGuild={storyPrimaryGuild(badge, badgeColors, tag)} textVariant="body-xs/normal" />
-  </MessageResolversContext.Provider>
-);
+const GuildTagStory = ({ tag, badge, badgeColors }: { tag: string } & BadgeControlProps) => {
+  const logged = useLoggedActions();
+  return (
+    <MessageResolversContext.Provider value={{}}>
+      <UserProfileActionsContext.Provider value={logged.actions}>
+        <WithLog log={logged.log}>
+          <UserGuildTag primaryGuild={storyPrimaryGuild(badge, badgeColors, tag)} textVariant="body-xs/normal" />
+        </WithLog>
+      </UserProfileActionsContext.Provider>
+    </MessageResolversContext.Provider>
+  );
+};
 
 GuildTagStory.displayName = 'GuildTagStory';
 
-const GuildTagBadgesStory = ({ badgeColors, size }: { badgeColors: string; size: string }) => (
-  <MessageResolversContext.Provider value={{}}>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, max-content)', gap: 12 }}>
-        {badgeOptions.map(({ label, value }) => (
-          <div key={value} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <UserGuildTag primaryGuild={storyPrimaryGuild(value, badgeColors, 'WUMP')} textVariant="body-xs/normal" />
-            <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>
-              {value} {label}
-            </span>
+const GuildTagBadgesStory = ({ badgeColors, size }: { badgeColors: string; size: string }) => {
+  const logged = useLoggedActions();
+  return (
+    <MessageResolversContext.Provider value={{}}>
+      <UserProfileActionsContext.Provider value={logged.actions}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {logged.log}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12 }}>
+            {badgeOptions.map(({ label, value }) => (
+              <div key={value} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <UserGuildTag
+                  primaryGuild={storyPrimaryGuild(value, badgeColors, 'WUMP')}
+                  textVariant="body-xs/normal"
+                />
+                <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>
+                  {value} {label}
+                </span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
-      <GuildTagBadgeGrid
-        size={Number(size)}
-        colors={[badgeColors === '-1' ? null : (GUILD_TAG_BADGE_COLOR_PRESETS[Number(badgeColors)] ?? null)]}
-      />
-    </div>
-  </MessageResolversContext.Provider>
-);
+          <GuildTagBadgeGrid
+            size={Number(size)}
+            colors={[badgeColors === '-1' ? null : (GUILD_TAG_BADGE_COLOR_PRESETS[Number(badgeColors)] ?? null)]}
+          />
+        </div>
+      </UserProfileActionsContext.Provider>
+    </MessageResolversContext.Provider>
+  );
+};
 
 GuildTagBadgesStory.displayName = 'GuildTagBadgesStory';
+
+const MODAL_TABS = [
+  { label: 'Activity', value: 'ACTIVITY' },
+  { label: 'Mutual Friends', value: 'MUTUAL_FRIENDS' },
+  { label: 'Mutual Servers', value: 'MUTUAL_GUILDS' },
+];
 
 const fixtureOptions = Object.keys(fixtures).map((name) => ({ label: name, value: name }));
 const variantOptions = Object.entries(VARIANTS).map(([value, label]) => ({ label, value }));
@@ -964,11 +1093,26 @@ const userProfile: StoryGroup = {
       component: UserPopoutStory,
       docs: 'The popout from a user’s name or avatar. Its data comes from the resolvers (getUserProfile, getUserPresence…) and its buttons call the UserProfileActions.',
       controls: {
-        variant: { label: 'Variant', type: 'select', defaultValue: 'regular', options: variantOptions },
-        inGuild: { label: 'In a server', type: 'boolean', defaultValue: true },
-        showNote: { label: 'Note', type: 'boolean', defaultValue: true },
-        actions: { label: 'Actions', type: 'boolean', defaultValue: false },
-        ...BADGE_CONTROLS,
+        ...variantControls('regular', false),
+        // A webhook's popout has no server details, buttons or note.
+        inGuild: {
+          label: 'In a server',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ variant }) => variant !== 'webhook',
+        },
+        actions: {
+          label: 'Actions',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ variant }) => variant !== 'webhook',
+        },
+        showNote: {
+          label: 'Note',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ variant, actions }) => variant !== 'webhook' && actions === true,
+        },
       },
     },
     {
@@ -982,10 +1126,7 @@ const userProfile: StoryGroup = {
       id: 'user-popout-message',
       component: MessageAuthorStory,
       docs: 'A message whose author wears a server tag (the Avatar decoration variant adds a decoration around the avatar). With getUserProfile in the resolvers, clicking the name, the avatar or a mention of the author opens the built-in UserPopout.',
-      controls: {
-        variant: { label: 'Variant', type: 'select', defaultValue: 'clan', options: variantOptions },
-        ...BADGE_CONTROLS,
-      },
+      controls: variantControls('regular', true),
     },
     {
       name: 'User Profile Modal',
@@ -993,20 +1134,23 @@ const userProfile: StoryGroup = {
       component: UserModalStory,
       docs: 'The full profile. Apps open it with openUserProfileModal; it’s rendered in place here.',
       controls: {
-        variant: { label: 'Variant', type: 'select', defaultValue: 'regular', options: variantOptions },
+        ...variantControls('regular', false),
         tab: {
           label: 'Tab',
           type: 'select',
           defaultValue: 'ACTIVITY',
-          options: [
-            { label: 'Activity', value: 'ACTIVITY' },
-            { label: 'Mutual Friends', value: 'MUTUAL_FRIENDS' },
-            { label: 'Mutual Servers', value: 'MUTUAL_GUILDS' },
-          ],
+          options: MODAL_TABS,
+          // Apps and webhooks have no friends tab.
+          getOptions: ({ variant }) =>
+            canWearServerTag(variant) ? MODAL_TABS : MODAL_TABS.filter(({ value }) => value !== 'MUTUAL_FRIENDS'),
         },
-        showNote: { label: 'Note section', type: 'boolean', defaultValue: true },
         actions: { label: 'Actions', type: 'boolean', defaultValue: false },
-        ...BADGE_CONTROLS,
+        showNote: {
+          label: 'Note section',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ actions }) => actions === true,
+        },
       },
     },
     {
@@ -1035,7 +1179,6 @@ const userProfile: StoryGroup = {
             { label: 'Offline', value: 'offline' },
           ],
         },
-        note: { label: 'Note', type: 'text', defaultValue: 'Met at the build contest' },
         relationshipType: {
           label: 'Relationship',
           type: 'select',
@@ -1050,6 +1193,12 @@ const userProfile: StoryGroup = {
         effect: { label: 'Profile effect', type: 'boolean', defaultValue: true },
         decoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: true },
         showNote: { label: 'Note', type: 'boolean', defaultValue: true },
+        note: {
+          label: 'Note text',
+          type: 'text',
+          defaultValue: 'Met at the build contest',
+          isVisible: ({ showNote }) => showNote === true,
+        },
         actions: { label: 'Actions', type: 'boolean', defaultValue: false },
       },
     },
