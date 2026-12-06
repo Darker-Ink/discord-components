@@ -25,6 +25,7 @@ import { useMediaContext } from '../MediaContext';
 import { MediaInteractionContext } from '../MediaInteractionContext';
 import { DownloadLink } from '../DownloadLink/DownloadLink';
 import { MediaBar, MediaBarTypes, type MediaBarHandle, type MediaBarType } from './MediaBar';
+import { origamiSpring } from './origamiSpring';
 import { VolumeButton, type VolumeButtonHandle } from './VolumeButton';
 import { FullscreenButton } from './FullscreenButton';
 import { Video } from './Video';
@@ -51,6 +52,7 @@ export type MediaPlayerType = (typeof MediaPlayerTypes)[keyof typeof MediaPlayer
 const { LayerContainer, LayerProvider } = createLayer('MediaPlayer');
 
 const CONTROLS_SPRING = { friction: 14, tension: 200 };
+const CONTROLS_SPRING_CONFIG = origamiSpring(CONTROLS_SPRING);
 const FULLSCREEN_STYLE: CSSProperties = { width: '100%', height: '100%', backgroundColor: 'black' };
 const MIN_WIDTH = 150;
 const MIN_HEIGHT = 110;
@@ -172,7 +174,7 @@ const Controls = ({
   ref,
 }: ControlsProps) => {
   const { i18n } = useMediaContext();
-  const translateY = useSpringValue(autoPlay ? 1 : 0, { config: CONTROLS_SPRING });
+  const translateY = useSpringValue(autoPlay ? 1 : 0, { config: CONTROLS_SPRING_CONFIG });
   const durationBar = useRef<MediaBarHandle>(null);
   const volumeButton = useRef<VolumeButtonHandle>(null);
   const previousHide = useRef(hide);
@@ -318,7 +320,7 @@ interface PlayPausePopHandle {
 const PlayPausePop = ({ ref }: { ref?: Ref<PlayPausePopHandle> }) => {
   const [play, setPlay] = useState(false);
   const opacity = useSpringValue(0);
-  const scale = useSpringValue(0, { config: { ...CONTROLS_SPRING, friction: 80 } });
+  const scale = useSpringValue(0, { config: origamiSpring({ ...CONTROLS_SPRING, friction: 80 }) });
   useImperativeHandle(ref, () => ({
     pop: (nextPlay) => {
       setPlay(nextPlay);

@@ -2,6 +2,7 @@ import { useCallback, useImperativeHandle, useLayoutEffect, useRef, useState, ty
 import clsx from 'clsx';
 import { animated, useSpringValue } from '@react-spring/web';
 import { formatDuration } from './formatDuration';
+import { origamiSpring } from './origamiSpring';
 import styles from './MediaBar.module.css';
 
 export const MediaBarTypes = {
@@ -11,8 +12,7 @@ export const MediaBarTypes = {
 
 export type MediaBarType = (typeof MediaBarTypes)[keyof typeof MediaBarTypes];
 
-// The client animates the grabber with a React Native style spring (friction 14, tension 200).
-const SPRING_CONFIG = { friction: 14, tension: 200 };
+const SPRING_CONFIG = origamiSpring({ friction: 14, tension: 200 });
 
 export interface MediaBarHandle {
   /** Moves the progress to `value` (0–1), springing to it unless `animate` is false. */
