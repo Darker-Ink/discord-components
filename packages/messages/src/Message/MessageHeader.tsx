@@ -1,6 +1,6 @@
-import { memo, useMemo, type MouseEventHandler, type ReactNode } from 'react';
+import { memo, useMemo, useRef, useState, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import clsx from 'clsx';
-import { Clickable, H, Tooltip } from '@discord-mana/components';
+import { Clickable, H, Tooltip, type PopoutTriggerProps } from '@discord-mana/components';
 import { BellZIcon } from '@discord-mana/icons';
 import {
   createResolver,
@@ -8,6 +8,11 @@ import {
   type APIResolvedUser,
   type Resolver,
 } from '../MessageComponents/resolvers';
+import { MessageGuildTagChip, UserGuildTag } from '../UserProfile/GuildTag';
+import { getAvatarDecoration } from '../UserProfile/profile';
+import { useProfileAssets } from '../UserProfile/resolvers';
+import { useDecorationAnimation } from '../UserProfile/UserProfileAvatar';
+import { UserPopoutContainer } from '../UserProfile/UserPopoutContainer';
 import { BotTag, BotTagTypes } from './BotTag';
 import { useMessageI18n } from './messageI18n';
 import { MessageTimestamp } from './MessageTimestamp';
@@ -63,6 +68,9 @@ export const MessageUsername = ({
   compact = false,
   systemTag,
   badges,
+  guildTag,
+  popoutProps,
+  usernameRef,
   onClick,
   onContextMenu,
   className,
@@ -71,6 +79,11 @@ export const MessageUsername = ({
   compact?: boolean;
   systemTag?: ReactNode;
   badges?: ReactNode[];
+  /** The author's server tag, after the name. */
+  guildTag?: ReactNode;
+  /** The trigger props of the user popout the name opens. */
+  popoutProps?: Omit<PopoutTriggerProps, 'onClick'>;
+  usernameRef?: Ref<HTMLElement>;
   onClick?: MouseEventHandler<HTMLElement>;
   onContextMenu?: MouseEventHandler<HTMLElement>;
   className?: string;
@@ -78,7 +91,10 @@ export const MessageUsername = ({
   <>
     {systemTag != null && compact ? <> {systemTag} </> : null}
     <Clickable
-      className={clsx(styles.username, className)}
+      tag={popoutProps != null ? 'span' : undefined}
+      innerRef={usernameRef}
+      {...popoutProps}
+      className={clsx(styles.username, { [styles.clickable]: popoutProps != null }, className)}
       style={author.colorString != null ? { color: author.colorString } : undefined}
       onClick={onClick}
       onContextMenu={onContextMenu}
@@ -86,6 +102,7 @@ export const MessageUsername = ({
     >
       {author.nick}
     </Clickable>
+    {guildTag}
     {badges != null && badges.length > 0 ? badges : null}
     {systemTag == null || compact ? null : systemTag}
   </>
@@ -119,6 +136,7 @@ export interface MessageHeaderProps {
 }
 
 const AVATAR_SIZE = 80;
+const DECORATION_TO_AVATAR_RATIO = 1.2;
 
 /** The cozy header: avatar, username with its tags and badges, and the timestamp. */
 export const MessageHeader = memo(
@@ -132,9 +150,25 @@ export const MessageHeader = memo(
     onContextMenu,
     className,
   }: MessageHeaderProps) => {
-    const resolver = createResolver(useMessageResolvers(), message.resolved);
+    const resolvers = useMessageResolvers();
+    const resolver = createResolver(resolvers, message.resolved);
     const user = resolver.user(message.author.id) ?? message.author;
     const avatarSrc = useMemo(() => resolver.avatarURL(user, AVATAR_SIZE), [resolver, user]);
+    const assets = useProfileAssets();
+    const [avatarHovered, setAvatarHovered] = useState(false);
+    const canAnimateDecoration = useDecorationAnimation(avatarHovered);
+    const decoration = getAvatarDecoration(
+      user.avatar_decoration_data !== undefined ? user : message.author,
+      message.member ?? resolver.member(message.author.id),
+    );
+    const decorationSrc =
+      decoration != null
+        ? assets.avatarDecorationURL({
+            decoration,
+            canAnimate: canAnimateDecoration,
+            size: AVATAR_SIZE * DECORATION_TO_AVATAR_RATIO,
+          })
+        : null;
     const tagType = getBotTagType(message);
     const systemTag =
       tagType != null ? <BotTag className={clsx(styles.botTagCozy, styles.botTag)} type={tagType} useRemSizes /> : null;
@@ -147,16 +181,43 @@ export const MessageHeader = memo(
     );
     const usernameId = getMessageUsernameId(message);
     const timestampId = getMessageTimestampId(message);
+    const usernameRef = useRef<HTMLElement>(null);
+    const avatarRef = useRef<HTMLImageElement>(null);
+    // The built-in user popout is opt-in: it needs the profile data.
+    const hasPopout = resolvers.getUserProfile != null;
+    const popoutProps = {
+      user,
+      guildId: message.guild_id ?? null,
+      channelId: message.channel_id,
+      position: 'right' as const,
+      clickTrap: true,
+    };
     return (
       <>
-        <img
-          onClick={onClickAvatar}
-          onContextMenu={onContextMenu}
-          src={avatarSrc}
-          aria-hidden
-          className={clsx(styles.avatar, { [styles.clickable]: onClickAvatar != null })}
-          alt=" "
-        />
+        <UserPopoutContainer {...popoutProps} targetElementRef={avatarRef}>
+          {({ onClick: togglePopout, ...triggerProps }) => (
+            <img
+              ref={avatarRef}
+              {...(hasPopout ? triggerProps : null)}
+              onClick={
+                hasPopout
+                  ? (event) => {
+                      onClickAvatar?.(event);
+                      togglePopout(event);
+                    }
+                  : onClickAvatar
+              }
+              onContextMenu={onContextMenu}
+              onMouseEnter={() => setAvatarHovered(true)}
+              onMouseLeave={() => setAvatarHovered(false)}
+              src={avatarSrc}
+              aria-hidden
+              className={clsx(styles.avatar, { [styles.clickable]: hasPopout || onClickAvatar != null })}
+              alt=" "
+            />
+          )}
+        </UserPopoutContainer>
+        {decorationSrc != null && <img className={styles.avatarDecoration} src={decorationSrc} alt=" " aria-hidden />}
         <H
           className={clsx(styles.header, className)}
           aria-describedby={ariaDescribedBy}
@@ -166,12 +227,34 @@ export const MessageHeader = memo(
             id={usernameId}
             className={clsx(styles.headerText, { [styles.hasBadges]: systemTag != null || badges.length > 0 })}
           >
-            <MessageUsername
-              author={author}
-              systemTag={systemTag}
-              onClick={onClickUsername}
-              onContextMenu={onContextMenu}
-            />
+            <UserPopoutContainer {...popoutProps} targetElementRef={usernameRef}>
+              {({ onClick: togglePopout, ...triggerProps }) => (
+                <MessageUsername
+                  author={author}
+                  systemTag={systemTag}
+                  guildTag={
+                    <UserGuildTag
+                      primaryGuild={
+                        user.primary_guild !== undefined ? user.primary_guild : message.author.primary_guild
+                      }
+                      Component={MessageGuildTagChip}
+                      className={styles.clanTagChiplet}
+                    />
+                  }
+                  usernameRef={usernameRef}
+                  popoutProps={hasPopout ? triggerProps : undefined}
+                  onClick={
+                    hasPopout
+                      ? (event) => {
+                          onClickUsername?.(event);
+                          togglePopout(event);
+                        }
+                      : onClickUsername
+                  }
+                  onContextMenu={onContextMenu}
+                />
+              )}
+            </UserPopoutContainer>
           </span>
           {hideTimestamp !== true && <MessageTimestamp id={timestampId} timestamp={message.timestamp} />}
           {badges.length > 0 ? <div className={styles.badgesContainer}>{badges}</div> : null}
