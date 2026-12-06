@@ -49,7 +49,7 @@ interface PopoutStoryProps {
 const PopoutStory = ({ align, animation, ...props }: PopoutStoryProps) => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   return (
-    <div style={{ padding: 160 }}>
+    <div className={styles.popoutStage}>
       <Popout
         {...props}
         targetElementRef={buttonRef}
@@ -116,8 +116,6 @@ interface OpenModalStoryProps {
   backdropStyle: BackdropStyle;
   dismissable: boolean;
   instant: boolean;
-  headerSeparator: boolean;
-  footerSeparator: boolean;
   circleCloseButton: boolean;
   scrollbarType: ModalScrollbarType;
   paragraphs: number;
@@ -131,8 +129,6 @@ const OpenModalStory = ({
   backdropStyle,
   dismissable,
   instant,
-  headerSeparator,
-  footerSeparator,
   circleCloseButton,
   scrollbarType,
   paragraphs,
@@ -143,7 +139,7 @@ const OpenModalStory = ({
       openModal(
         ({ transitionState, onClose }) => (
           <ModalRoot transitionState={transitionState} size={size} animation={animation}>
-            <LegacyModalHeader separator={headerSeparator}>
+            <LegacyModalHeader>
               <Heading variant="heading-lg/semibold" style={{ flex: 1 }}>
                 {title}
               </Heading>
@@ -156,7 +152,7 @@ const OpenModalStory = ({
                 </Text>
               ))}
             </ModalContent>
-            <LegacyModalFooter separator={footerSeparator}>
+            <LegacyModalFooter>
               <Button text="Done" onClick={onClose} />
             </LegacyModalFooter>
           </ModalRoot>
@@ -232,6 +228,13 @@ const overlays: StoryGroup = {
           type: 'select',
           defaultValue: 'default',
           options: valueOptions(['default', 'top', 'bottom', 'left', 'right', 'center']),
+          // A popout aligns along the side it opens on: left/right edges above or below, top/bottom beside.
+          getOptions: (props) =>
+            valueOptions(
+              props.position === 'top' || props.position === 'bottom'
+                ? ['default', 'left', 'center', 'right']
+                : ['default', 'top', 'center', 'bottom'],
+            ),
         },
         animation: {
           label: 'Animation',
@@ -276,8 +279,6 @@ const overlays: StoryGroup = {
         },
         dismissable: { label: 'Dismissable', type: 'boolean', defaultValue: true },
         instant: { label: 'Instant', type: 'boolean', defaultValue: false },
-        headerSeparator: { label: 'Header Separator', type: 'boolean', defaultValue: true },
-        footerSeparator: { label: 'Footer Separator', type: 'boolean', defaultValue: true },
         circleCloseButton: { label: 'Circle Close Button', type: 'boolean', defaultValue: false },
         scrollbarType: {
           label: 'Scrollbar',
