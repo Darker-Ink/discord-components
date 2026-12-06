@@ -4,22 +4,14 @@ import { ThemeTypes, type Theme } from '@discord-mana/tokens';
 import { readLocation } from './url';
 
 export type ThemeSetting = Theme | 'system';
-export type RoleStyle = 'username' | 'dot' | 'hidden';
-export type DynamicRange = 'no-limit' | 'standard';
 
-// The client settings Discord's playground settings menu changes. The standalone playground keeps them
-// itself; theme, motion, contrast, saturation, density, dynamic range and on/off indicators take effect,
-// the chat/role-color/display-name ones only change what the menu shows.
+// The client settings the playground's settings menu changes, the ones that change how components render.
 export interface AppSettings {
   theme: ThemeSetting;
   reducedMotion: ReducedMotionSetting;
   highContrastMode: boolean;
   saturation: number;
   uiDensity: UIDensity;
-  messageDisplayCompact: boolean;
-  hdrDynamicRange: DynamicRange;
-  roleStyle: RoleStyle;
-  displayNameStylesEnabled: boolean;
   switchIconsEnabled: boolean;
 }
 
@@ -31,10 +23,6 @@ let settings: AppSettings = {
   highContrastMode: false,
   saturation: 1,
   uiDensity: 'default',
-  messageDisplayCompact: false,
-  hdrDynamicRange: 'no-limit',
-  roleStyle: 'username',
-  displayNameStylesEnabled: true,
   switchIconsEnabled: false,
 };
 

@@ -40,10 +40,11 @@ const copyLink = async (link: string) => {
 interface CopyLinkButtonProps {
   collection: Collection;
   story: Story | null;
+  size?: 'sm' | 'md';
 }
 
 // Copies a link to the story; once controls are changed, a menu also offers the link with them.
-export const CopyLinkButton = ({ collection, story }: CopyLinkButtonProps) => {
+export const CopyLinkButton = ({ collection, story, size = 'sm' }: CopyLinkButtonProps) => {
   const currentProps = playgroundStore.useField('currentProps');
   const currentDefaults = playgroundStore.useField('currentDefaults');
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -63,7 +64,7 @@ export const CopyLinkButton = ({ collection, story }: CopyLinkButtonProps) => {
   if (!hasConfiguration) {
     return (
       <IconButton
-        size="sm"
+        size={size}
         aria-label="Copy Link"
         variant="icon-only"
         icon={CopyIcon}
@@ -74,7 +75,7 @@ export const CopyLinkButton = ({ collection, story }: CopyLinkButtonProps) => {
   return (
     <div role="group" aria-label="Copy playground link" className={styles.copyLinkSplit}>
       <IconButton
-        size="sm"
+        size={size}
         aria-label="Copy link with configuration"
         variant="icon-only"
         icon={CopyIcon}
@@ -115,7 +116,7 @@ export const CopyLinkButton = ({ collection, story }: CopyLinkButtonProps) => {
       >
         {(triggerProps) => (
           <IconButton
-            size="sm"
+            size={size}
             aria-haspopup="menu"
             aria-label="More copy link options"
             variant="icon-only"

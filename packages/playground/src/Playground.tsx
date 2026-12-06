@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import clsx from 'clsx';
-import { AppRoot, BlobMask, HeaderBar, NavItem, ScrollerThin, Tooltip } from '@discord-mana/components';
+import { AppRoot, BlobMask, HeaderBar, IconButton, NavItem, ScrollerThin, Tooltip } from '@discord-mana/components';
+import { MenuIcon } from '@discord-mana/icons';
 import { ThemeTypes, type Theme } from '@discord-mana/tokens';
 import { useAppSettings, type ThemeSetting } from './appSettings';
 import { dynamicGraphicComponents } from './dynamicGraphics';
 import { getDefaultProps } from './ControlsPanel';
 import { CopyLinkButton } from './CopyLinkButton';
+import { NavigationDrawer } from './NavigationDrawer';
 import { playgroundStore } from './playgroundStore';
 import frameStyles from './PlaygroundFrame.module.css';
 import styles from './Playground.module.css';
@@ -43,16 +45,22 @@ playgroundStore.setState({
 // Like the client's body, the page itself never scrolls; the root's top offset would otherwise let it.
 if (!initialLocation.embed) document.body.style.overflow = 'hidden';
 
-const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
+const useMediaQuery = (query: string) =>
+  useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(query);
+      list.addEventListener('change', onChange);
+      return () => list.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(query).matches,
+  );
 
-const subscribeToColorScheme = (onChange: () => void) => {
-  const query = window.matchMedia(DARK_SCHEME_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-};
+// Below this width the sidebar and controls don't fit beside the story: the story list moves into a drawer and
+// the controls into a sheet under the story. Keep in sync with Playground.module.css.
+const NARROW_QUERY = '(max-width: 900px)';
 
 const useResolvedTheme = (setting: ThemeSetting): Theme => {
-  const systemDark = useSyncExternalStore(subscribeToColorScheme, () => window.matchMedia(DARK_SCHEME_QUERY).matches);
+  const systemDark = useMediaQuery('(prefers-color-scheme: dark)');
   if (setting !== 'system') return setting;
   return systemDark ? ThemeTypes.DARK : ThemeTypes.LIGHT;
 };
@@ -63,12 +71,23 @@ const selectCollection = (id: string) =>
 const selectStory = (id: string) =>
   playgroundStore.setState({ selectedStory: id, controlOverrides: null, currentProps: null });
 
+const selectCollectionStory = (collection: string, story: string) =>
+  playgroundStore.setState({
+    selectedCollection: collection,
+    selectedStory: story,
+    controlOverrides: null,
+    currentProps: null,
+  });
+
 export const Playground = ({ collections }: { collections: Collection[] }) => {
   const settings = useAppSettings();
   const theme = useResolvedTheme(settings.theme);
   const selectedCollection = playgroundStore.useField('selectedCollection');
   const selectedStory = playgroundStore.useField('selectedStory');
   const controlsLayout = playgroundStore.useField('controlsLayout');
+  const narrow = useMediaQuery(NARROW_QUERY);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  if (drawerOpen && !narrow) setDrawerOpen(false);
 
   const { collection, group, story } = useMemo(() => {
     const found = selectedCollection != null ? collections.find((c) => c.id === selectedCollection) : collections[0];
@@ -80,11 +99,6 @@ export const Playground = ({ collections }: { collections: Collection[] }) => {
       story: foundGroup?.stories.find((s) => s.id === selectedStory) ?? null,
     };
   }, [selectedCollection, selectedStory, collections]);
-
-  // The client puts the HDR setting on the root element's style.
-  useEffect(() => {
-    document.documentElement.style.setProperty('dynamic-range-limit', settings.hdrDynamicRange);
-  }, [settings.hdrDynamicRange]);
 
   useEffect(() => {
     if (!initialLocation.embed) writeLocation(collection?.id, story?.id ?? null, theme);
@@ -105,7 +119,9 @@ export const Playground = ({ collections }: { collections: Collection[] }) => {
   const collectionName = collection?.name ?? 'Design System';
   const storyName = story?.name;
   const view =
-    story != null && group != null ? <StoryView key={story.id} story={story} controlsLayout={controlsLayout} /> : null;
+    story != null && group != null ? (
+      <StoryView key={story.id} story={story} controlsLayout={controlsLayout} narrow={narrow} />
+    ) : null;
   const HeaderControl = collection?.HeaderControl;
 
   return (
@@ -118,44 +134,76 @@ export const Playground = ({ collections }: { collections: Collection[] }) => {
       density={settings.uiDensity}
       switchIconsEnabled={settings.switchIconsEnabled}
     >
-      <div className={clsx(styles.root, frameStyles.root)} data-testid="component-playground">
-        <div className={styles.group}>
-          {collections.map((c) => (
-            <BlobMask key={c.id}>
-              <Tooltip position="right" text={`${c.name} Design System`}>
-                <NavItem
-                  name={c.name}
-                  selected={(selectedCollection ?? collections[0]?.id) === c.id}
-                  onClick={() => selectCollection(c.id)}
-                />
-              </Tooltip>
-            </BlobMask>
-          ))}
-        </div>
+      <div
+        className={clsx(styles.root, frameStyles.root, { [styles.narrow]: narrow })}
+        data-testid="component-playground"
+      >
+        {!narrow && (
+          <div className={styles.group}>
+            {collections.map((c) => (
+              <BlobMask key={c.id}>
+                <Tooltip position="right" text={`${c.name} Design System`}>
+                  <NavItem
+                    name={c.name}
+                    selected={(selectedCollection ?? collections[0]?.id) === c.id}
+                    onClick={() => selectCollection(c.id)}
+                  />
+                </Tooltip>
+              </BlobMask>
+            ))}
+          </div>
+        )}
         <div className={clsx(styles.content, frameStyles.column)}>
           <HeaderBar className={styles.header}>
-            {collectionName != null ? <HeaderBar.Title>{collectionName}</HeaderBar.Title> : null}
+            {narrow && (
+              <IconButton
+                size="md"
+                variant="icon-only"
+                icon={MenuIcon}
+                aria-label="Stories"
+                aria-haspopup="dialog"
+                aria-expanded={drawerOpen}
+                onClick={() => setDrawerOpen(true)}
+              />
+            )}
+            {(!narrow || storyName == null) && <HeaderBar.Title>{collectionName}</HeaderBar.Title>}
             {storyName != null ? (
               <>
-                {collectionName != null ? <HeaderBar.Caret className={styles.headerDivider} /> : null}
+                {!narrow && <HeaderBar.Caret className={styles.headerDivider} />}
                 <HeaderBar.Title>{storyName}</HeaderBar.Title>
               </>
             ) : null}
-            {collection != null ? <CopyLinkButton collection={collection} story={story} /> : null}
+            {collection != null ? (
+              <CopyLinkButton collection={collection} story={story} size={narrow ? 'md' : 'sm'} />
+            ) : null}
             <div className={styles.headerRight}>
               {HeaderControl != null ? <HeaderControl /> : null}
-              <SettingsButton />
+              <SettingsButton narrow={narrow} />
             </div>
           </HeaderBar>
           <div className={clsx(styles.page, frameStyles.page)}>
-            <ScrollerThin fade className={styles.sidebar}>
-              {collection != null ? (
-                <StorySidebar groups={collection.groups} selectedStory={selectedStory} onStorySelect={selectStory} />
-              ) : null}
-            </ScrollerThin>
+            {!narrow && (
+              <ScrollerThin fade className={styles.sidebar}>
+                {collection != null ? (
+                  <StorySidebar groups={collection.groups} selectedStory={selectedStory} onStorySelect={selectStory} />
+                ) : null}
+              </ScrollerThin>
+            )}
             <div className={styles.content}>{Provider != null ? <Provider>{view}</Provider> : view}</div>
           </div>
         </div>
+        {narrow && drawerOpen && collection != null && (
+          <NavigationDrawer
+            collections={collections}
+            selectedCollection={collection.id}
+            selectedStory={story?.id ?? null}
+            onStorySelect={(collectionId, storyId) => {
+              selectCollectionStory(collectionId, storyId);
+              setDrawerOpen(false);
+            }}
+            onClose={() => setDrawerOpen(false)}
+          />
+        )}
       </div>
     </AppRoot>
   );

@@ -1,5 +1,7 @@
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
+import { Clickable, Text } from '@discord-mana/components';
+import { ChevronSmallDownIcon, ChevronSmallUpIcon } from '@discord-mana/icons';
 import { ControlsPanel } from './ControlsPanel';
 import { ControlsLayout, playgroundStore, type ControlsLayoutType } from './playgroundStore';
 import styles from './Playground.module.css';
@@ -13,10 +15,14 @@ const useNoDefaultOverrides = () => null;
 interface StoryViewProps {
   story: Story;
   controlsLayout: ControlsLayoutType;
+  /** Puts the controls in a sheet under the story that opens and closes, whatever the layout setting. */
+  narrow?: boolean;
 }
 
 // The story on its canvas, with its controls on the right, at the bottom or hidden.
-export const StoryView = ({ story, controlsLayout }: StoryViewProps) => {
+export const StoryView = ({ story, controlsLayout, narrow = false }: StoryViewProps) => {
+  const controlsId = useId();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const controlOverrides = playgroundStore.useField('controlOverrides');
   const useDefaultOverrides = story.useDefaultOverrides ?? useNoDefaultOverrides;
   const defaults = useDefaultOverrides();
@@ -36,14 +42,15 @@ export const StoryView = ({ story, controlsLayout }: StoryViewProps) => {
   }, [key]);
 
   const Component = story.component;
-  const showControls =
-    controlsLayout !== ControlsLayout.HIDDEN && (story.controls != null || story.ControlsExtension != null);
+  const layout = narrow ? ControlsLayout.BOTTOM : controlsLayout;
+  const hasControls = story.controls != null || story.ControlsExtension != null;
+  const showControls = layout !== ControlsLayout.HIDDEN && hasControls && (!narrow || sheetOpen);
 
   return (
     <div
       className={clsx(styles.main, {
-        [styles.mainBottomLayout]: controlsLayout === ControlsLayout.BOTTOM,
-        [styles.mainRightLayout]: controlsLayout === ControlsLayout.RIGHT,
+        [styles.mainBottomLayout]: layout === ControlsLayout.BOTTOM,
+        [styles.mainRightLayout]: layout === ControlsLayout.RIGHT,
       })}
     >
       <div className={styles.canvas}>
@@ -51,11 +58,31 @@ export const StoryView = ({ story, controlsLayout }: StoryViewProps) => {
           <Component key={story.id} {...props} />
         </div>
       </div>
+      {narrow && hasControls && (
+        <Clickable
+          tag="button"
+          className={styles.controlsToggle}
+          aria-expanded={sheetOpen}
+          aria-controls={controlsId}
+          onClick={() => setSheetOpen((open) => !open)}
+        >
+          <Text variant="body-md/semibold" color="text-strong">
+            Controls
+          </Text>
+          {sheetOpen ? (
+            <ChevronSmallDownIcon size="md" color="currentColor" />
+          ) : (
+            <ChevronSmallUpIcon size="md" color="currentColor" />
+          )}
+        </Clickable>
+      )}
       {showControls && (
         <div
+          id={controlsId}
           className={clsx(styles.controls, {
-            [styles.controlsBottom]: controlsLayout === ControlsLayout.BOTTOM,
-            [styles.controlsRight]: controlsLayout === ControlsLayout.RIGHT,
+            [styles.controlsBottom]: layout === ControlsLayout.BOTTOM,
+            [styles.controlsRight]: layout === ControlsLayout.RIGHT,
+            [styles.controlsSheet]: narrow,
           })}
         >
           {story.ControlsExtension != null && <story.ControlsExtension />}

@@ -120,3 +120,93 @@
   container-type: inline-size;
   padding: var(--space-24);
 }
+.drawerLayer,
+.drawerBackdrop {
+  inset: 0;
+  position: fixed;
+}
+.drawerLayer {
+  z-index: 1000;
+}
+.drawerBackdrop {
+  background: var(--black);
+  opacity: 0.6;
+}
+.drawer {
+  background: var(--background-base-lowest);
+  border-inline-end: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-width: calc(100vw - 48px);
+  position: relative;
+  width: 340px;
+}
+:global(.full-motion) .drawer {
+  animation: drawerIn 0.2s ease-out;
+}
+@keyframes drawerIn {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.drawerHeader {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+}
+.drawerBody {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-16) var(--space-24);
+}
+.drawerStories {
+  padding-top: var(--space-16);
+}
+.controlsToggle {
+  align-items: center;
+  background: var(--background-base-lowest);
+  border: none;
+  border-block-start: 1px solid var(--border-subtle);
+  box-sizing: border-box;
+  color: var(--text-strong);
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 var(--space-16);
+  width: 100%;
+}
+.controlsSheet {
+  border-block-start: none;
+  max-height: 55%;
+  padding-top: 0;
+}
+/* Phones and tablets (the breakpoint is NARROW_QUERY in Playground.tsx). */
+.narrow {
+  --custom-playground-offset-top: 0px;
+  grid-template-columns: 1fr;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+.narrow .header {
+  border: none;
+  border-radius: 0;
+}
+.narrow .headerRight {
+  padding-inline-end: 0;
+}
+.narrow .page {
+  grid-template-columns: 1fr;
+}
+.narrow .canvas {
+  padding: var(--space-16);
+}
+.narrow .storyContent {
+  padding: var(--space-16);
+}
