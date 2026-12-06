@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  MediaViewerProvider,
   Message,
   MessageListItem,
   type APIEmbed,
@@ -190,13 +191,16 @@ const useAsync = <T,>(load: () => Promise<T>, deps: unknown[]) => {
 
 const Channel = ({ messages }: { messages: APIMessage[] | null }) =>
   messages == null ? null : (
-    <ChatList>
-      {messages.map((item) => (
-        <MessageListItem key={item.id} message={item}>
-          <Message message={item} renderMarkdown={renderMessageMarkdown} renderEmbedMarkdown={renderEmbedMarkdown} />
-        </MessageListItem>
-      ))}
-    </ChatList>
+    // Clicking an image opens the media viewer.
+    <MediaViewerProvider>
+      <ChatList>
+        {messages.map((item) => (
+          <MessageListItem key={item.id} message={item}>
+            <Message message={item} renderMarkdown={renderMessageMarkdown} renderEmbedMarkdown={renderEmbedMarkdown} />
+          </MessageListItem>
+        ))}
+      </ChatList>
+    </MediaViewerProvider>
   );
 
 Channel.displayName = 'Channel';
@@ -301,13 +305,27 @@ const linkPreviews: StoryGroup = {
       docs: 'The card a /p/:id page carries. Secret previews get a generic card with nothing from the preview.',
       controls: {
         secret: { label: 'Secret', type: 'boolean', defaultValue: false },
-        title: { label: 'Title', type: 'text', defaultValue: 'support-tickets' },
-        messageCount: { label: 'Messages', type: 'number', defaultValue: 9, minValue: 0 },
-        author: { label: 'First author', type: 'text', defaultValue: 'Wumpus' },
+        // A secret preview's card shows none of these.
+        title: { label: 'Title', type: 'text', defaultValue: 'support-tickets', isVisible: ({ secret }) => !secret },
+        messageCount: {
+          label: 'Messages',
+          type: 'number',
+          defaultValue: 9,
+          minValue: 0,
+          isVisible: ({ secret }) => !secret,
+        },
+        author: {
+          label: 'First author',
+          hint: 'The first message shows when it has an author and text',
+          type: 'text',
+          defaultValue: 'Wumpus',
+          isVisible: ({ secret }) => !secret,
+        },
         excerpt: {
           label: 'First message',
           type: 'text',
           defaultValue: 'Hey! My preview embeds are showing the wrong colors since yesterday.',
+          isVisible: ({ secret }) => !secret,
         },
       },
     },
