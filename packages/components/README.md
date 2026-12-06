@@ -1,15 +1,14 @@
 # @discord-mana/components
 
-Discord's Mana design system for React: buttons, inputs, selects, modals, tooltips, menus, date pickers, toasts and more, plus a few older Void components that Mana doesn't replace.
+Discord's design system for React: buttons, inputs, selects, modals, tooltips, menus, date pickers, toasts and more.
 
 ```bash
-npm i @discord-mana/components @discord-mana/tokens
+npm i @discord-mana/components
 ```
 
-Import the tokens once and wrap your app in `AppRoot`. It sets up the theme, accessibility settings, focus rings and the layers that popouts, tooltips and modals render into.
+Wrap your app in `AppRoot`. It sets the theme and the layers that popouts, tooltips and modals render into.
 
 ```tsx
-import '@discord-mana/tokens';
 import { AppRoot, Button } from '@discord-mana/components';
 
 export const App = () => (
@@ -19,7 +18,7 @@ export const App = () => (
 );
 ```
 
-Some components play Rive animations (expressive buttons, for one). The `.riv` files come from Discord's CDN, which doesn't allow other sites to load them, so host copies yourself and point the components at them before rendering:
+Some components play Rive animations. Discord's CDN blocks other sites from loading the `.riv` files, so host them yourself and point to them:
 
 ```ts
 import { setRiveAssetUrlResolver } from '@discord-mana/components';
@@ -27,6 +26,6 @@ import { setRiveAssetUrlResolver } from '@discord-mana/components';
 setRiveAssetUrlResolver((url) => `/rive/${url.split('/').pop()}`);
 ```
 
-Components take the same props as Discord's. Every one of them has a story in the playground at https://play.discord-mana.dev.
+Components take the same props as Discord's. You can try them all in the [playground](https://play.discord-mana.dev).
 
 Part of [discord-mana](https://github.com/Darker-Ink/discord-components).
