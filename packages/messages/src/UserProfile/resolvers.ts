@@ -49,8 +49,8 @@ export interface UserProfileResolvers {
   getBadgeIconURL?: (badge: APIProfileBadge) => string | null | undefined;
   getGuildTagBadgeURL?: (options: GuildTagBadgeURLOptions) => string | null | undefined;
   /**
-   * A connection platform's logo (the client bundles them); the connections list leaves the logo out without
-   * one. `theme` is the profile's theme: light and dark logos differ for some platforms.
+   * A connection platform's logo; defaults to the client's bundled logos (`CONNECTED_ACCOUNT_ICONS`, the light
+   * variant, as the client shows). `theme` is the profile's theme.
    */
   getConnectedAccountIconURL?: (type: string, theme: 'light' | 'dark') => string | null | undefined;
   /** An activity's image (`assets.large_image`/`small_image`); defaults to `getDefaultActivityAssetURL`. */

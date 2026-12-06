@@ -1,8 +1,9 @@
 import clsx from 'clsx';
-import { Anchor, HiddenVisually, Text, Tooltip, isThemeDark } from '@discord-mana/components';
+import { Anchor, Text, Tooltip, isThemeDark } from '@discord-mana/components';
 import { LinkExternalSmallIcon } from '@discord-mana/icons';
 import { useMessageActions } from '../MessageComponents/MessageActions';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
+import { getDefaultConnectedAccountIconURL } from './connectionIcons';
 import { useUserProfileThemeContext } from './theme';
 import type { APIConnectedAccount } from './types';
 import { useUserProfileActions } from './UserProfileActions';
@@ -62,29 +63,32 @@ const ConnectedAccount = ({ account }: { account: APIConnectedAccount }) => {
   const { theme } = useUserProfileThemeContext();
   const platform = CONNECTED_ACCOUNT_PLATFORMS[account.type];
   const platformName = platform?.name ?? account.type;
-  const iconSrc = resolvers.getConnectedAccountIconURL?.(account.type, isThemeDark(theme) ? 'dark' : 'light');
+  const iconSrc =
+    resolvers.getConnectedAccountIconURL?.(account.type, isThemeDark(theme) ? 'dark' : 'light') ??
+    getDefaultConnectedAccountIconURL(account.type) ??
+    undefined;
   const url = platform?.getPlatformUserUrl?.(account);
   const name = (
-    <Text variant="body-sm/normal" className={styles.accountNameText}>
-      {account.name}
-    </Text>
+    <Tooltip text={account.name} overflowOnly>
+      <Text variant="body-sm/normal" className={styles.accountNameText}>
+        {account.name}
+      </Text>
+    </Tooltip>
   );
   return (
     <li className={styles.connection}>
       <Tooltip text={platformName}>
         <div className={styles.platformIconContainer}>
-          {iconSrc != null && (
-            <img alt={i18n.PLATFORM_LOGO(platformName)} className={styles.platformIcon} src={iconSrc} />
-          )}
+          <img alt={i18n.PLATFORM_LOGO(platformName)} className={styles.platformIcon} src={iconSrc} />
         </div>
       </Tooltip>
-      <HiddenVisually>{platformName}</HiddenVisually>
       <div className={styles.connectionInfo}>
         <div>
           {url != null ? (
             <Anchor
               href={url}
               className={styles.platformUrlAnchor}
+              useDefaultUnderlineStyles={false}
               aria-label={`${platformName}, ${account.name}, ${i18n.OPEN_IN_BROWSER}`}
               onClick={
                 onOpenConnection != null || openLink != null
@@ -98,12 +102,11 @@ const ConnectedAccount = ({ account }: { account: APIConnectedAccount }) => {
             >
               <div className={styles.accountName}>
                 {name}
-                <HiddenVisually>{account.name}</HiddenVisually>
                 <LinkExternalSmallIcon size="xs" color="currentColor" className={styles.linkIcon} />
               </div>
             </Anchor>
           ) : (
-            <div className={styles.accountName}>{name}</div>
+            name
           )}
         </div>
         <div className={styles.metadata} />
