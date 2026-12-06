@@ -95,7 +95,7 @@ const CountdownVariantsStory = () => {
             SIZES.map((size) => (
               <Stack key={`${appearance.value}-${size.value}`} gap={8}>
                 <Label onBackdrop>{`${appearance.label}, ${size.label}`}</Label>
-                <Stack direction="horizontal" gap={12} align="center">
+                <Stack direction="horizontal" gap={12} align="center" wrap>
                   {VARIANTS.map((variant) => (
                     <CountdownExample
                       key={variant.value}

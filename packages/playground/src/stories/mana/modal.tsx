@@ -541,6 +541,8 @@ const BaseModalStory = ({ dismissable, tallContent, ...props }: any) => (
 
 BaseModalStory.displayName = 'BaseModalStory';
 
+const canFail = (props: Record<string, unknown>) => props.failOnNext === true || props.failOnComplete === true;
+
 const modal: StoryGroup = {
   title: 'Modal',
   stories: [
@@ -552,7 +554,7 @@ const modal: StoryGroup = {
       controls: {
         title: { label: 'Title', type: 'text', defaultValue: 'Example Modal' },
         subtitle: { label: 'Subtitle', type: 'text', defaultValue: 'This is a modal subtitle' },
-        subtitleIcon: { label: 'Subtitle Icon', type: 'boolean', defaultValue: false },
+        subtitleIcon: { label: 'Subtitle icon', type: 'boolean', defaultValue: false },
         size: {
           label: 'Size',
           type: 'select',
@@ -562,8 +564,8 @@ const modal: StoryGroup = {
             { label: 'Medium', value: 'md' },
           ],
         },
-        showInput: { label: 'Show Search Input', type: 'boolean', defaultValue: false },
-        showPreview: { label: 'Show Preview', type: 'boolean', defaultValue: false },
+        showInput: { label: 'Show search input', type: 'boolean', defaultValue: false },
+        showPreview: { label: 'Show preview', type: 'boolean', defaultValue: false },
         dismissable: { label: 'Dismissable', type: 'boolean', defaultValue: true },
       },
     },
@@ -578,9 +580,9 @@ const modal: StoryGroup = {
           type: 'text',
           defaultValue: 'Are you sure you want to permanently reticulate **Spliney McSplineface**?',
         },
-        formatSubtitle: { label: 'Format Subtitle (**bold**)', type: 'boolean', defaultValue: true },
-        confirmText: { label: 'Confirm Text', type: 'text', defaultValue: 'Reticulate' },
-        cancelText: { label: 'Cancel Text', type: 'text', defaultValue: '' },
+        formatSubtitle: { label: 'Bold **text** in the subtitle', type: 'boolean', defaultValue: true },
+        confirmText: { label: 'Confirm text', type: 'text', defaultValue: 'Reticulate' },
+        cancelText: { label: 'Cancel text', type: 'text', defaultValue: '' },
         variant: {
           label: 'Variant',
           type: 'select',
@@ -590,8 +592,8 @@ const modal: StoryGroup = {
             { label: 'Critical', value: 'critical' },
           ],
         },
-        confirmDelay: { label: 'Confirm Delay (seconds)', type: 'number', defaultValue: 0 },
-        confirmError: { label: 'Confirm Error', type: 'boolean', defaultValue: false },
+        confirmDelay: { label: 'Confirm delay (seconds)', type: 'number', defaultValue: 0, minValue: 0 },
+        confirmError: { label: 'Fail on confirm', type: 'boolean', defaultValue: false },
       },
     },
     {
@@ -602,8 +604,8 @@ const modal: StoryGroup = {
       controls: {
         title: { label: 'Title', type: 'text', defaultValue: 'Expressive Modal' },
         subtitle: { label: 'Subtitle', type: 'text', defaultValue: 'This modal has a gradient background' },
-        subtitleIcon: { label: 'Subtitle Icon', type: 'boolean', defaultValue: false },
-        gradientColor: { label: 'Gradient Color', type: 'select', defaultValue: 'purple', options: GRADIENT_OPTIONS },
+        subtitleIcon: { label: 'Subtitle icon', type: 'boolean', defaultValue: false },
+        gradientColor: { label: 'Gradient', type: 'select', defaultValue: 'purple', options: GRADIENT_OPTIONS },
         graphic: {
           label: 'Graphic',
           type: 'select',
@@ -631,8 +633,8 @@ const modal: StoryGroup = {
           type: 'text',
           defaultValue: 'This modal uses a React component in the header',
         },
-        dynamicText: { label: 'Dynamic Text', type: 'text', defaultValue: 'Hello from DynamicGraphic!' },
-        gradientColor: { label: 'Gradient Color', type: 'select', defaultValue: 'purple', options: GRADIENT_OPTIONS },
+        dynamicText: { label: 'Graphic text', type: 'text', defaultValue: 'Hello from DynamicGraphic!' },
+        gradientColor: { label: 'Gradient', type: 'select', defaultValue: 'purple', options: GRADIENT_OPTIONS },
         badge: { label: 'Badge', type: 'select', defaultValue: undefined, options: BADGE_OPTIONS },
         dismissable: { label: 'Dismissable', type: 'boolean', defaultValue: true },
       },
@@ -647,14 +649,21 @@ const modal: StoryGroup = {
       id: 'multi-step-modal',
       component: MultiStepModalStory,
       controls: {
-        callbackDelay: { label: 'Delay Callbacks (seconds)', type: 'number', defaultValue: 0 },
-        failOnNext: { label: 'Fail onNext', type: 'boolean', defaultValue: false },
-        failOnComplete: { label: 'Fail onComplete', type: 'boolean', defaultValue: false },
-        onCompleteAlert: { label: 'onComplete Alert', type: 'boolean', defaultValue: false },
-        onNextAlert: { label: 'onNext Alert', type: 'boolean', defaultValue: false },
-        customErrorNotice: { label: 'Custom Error Notice', type: 'text', defaultValue: '' },
+        callbackDelay: { label: 'Step delay (seconds)', type: 'number', defaultValue: 0, minValue: 0 },
+        failOnNext: { label: 'Fail moving to the next step', type: 'boolean', defaultValue: false },
+        failOnComplete: { label: 'Fail on the last step', type: 'boolean', defaultValue: false },
+        onCompleteAlert: { label: 'Alert on the last step', type: 'boolean', defaultValue: false },
+        onNextAlert: { label: 'Alert moving to the next step', type: 'boolean', defaultValue: false },
+        customErrorNotice: {
+          label: 'Error notice',
+          hint: 'Empty shows the generic error.',
+          type: 'text',
+          defaultValue: '',
+          isVisible: canFail,
+        },
         errorNoticeType: {
-          label: 'Error Notice Type',
+          label: 'Error notice type',
+          isVisible: (props) => canFail(props) && props.customErrorNotice !== '',
           type: 'select',
           defaultValue: 'critical',
           options: [
@@ -684,7 +693,7 @@ const modal: StoryGroup = {
           ],
         },
         paddingSize: {
-          label: 'Padding Size',
+          label: 'Padding',
           type: 'select',
           defaultValue: 'sm',
           options: [
@@ -693,7 +702,7 @@ const modal: StoryGroup = {
           ],
         },
         animationVariant: {
-          label: 'Animation Variant',
+          label: 'Animation',
           type: 'select',
           defaultValue: 'default',
           options: [
@@ -701,18 +710,9 @@ const modal: StoryGroup = {
             { label: 'Subtle', value: 'subtle' },
           ],
         },
-        fullScreenOnMobile: { label: 'Full Screen on Mobile', type: 'boolean', defaultValue: true },
-        role: {
-          label: 'Role',
-          type: 'select',
-          defaultValue: 'dialog',
-          options: [
-            { label: 'Dialog', value: 'dialog' },
-            { label: 'Alert Dialog', value: 'alertdialog' },
-          ],
-        },
+        fullScreenOnMobile: { label: 'Full screen on phones', type: 'boolean', defaultValue: true },
         maxHeight: {
-          label: 'Max Height',
+          label: 'Max height',
           type: 'select',
           defaultValue: 'default',
           options: [
@@ -721,7 +721,7 @@ const modal: StoryGroup = {
           ],
         },
         dismissable: { label: 'Dismissable', type: 'boolean', defaultValue: true },
-        tallContent: { label: 'Tall Content', type: 'boolean', defaultValue: false },
+        tallContent: { label: 'Tall content', type: 'boolean', defaultValue: false },
       },
     },
   ],
