@@ -7,11 +7,13 @@ import {
   isSystemMessage,
   sanitizeUrl,
   type APIMessage,
-  type APIResolvedUser,
   type MessageActions,
   type MessageResolvers,
   type OnMessageComponentInteraction,
 } from '@discord-mana/messages';
+import type { ServerData } from '../../shared/api';
+import { renderMentions, renderUserPopout } from './popouts';
+import { createServerResolvers } from './server';
 import dividerStyles from './Divider.module.css';
 import styles from './Viewer.module.css';
 
@@ -91,21 +93,8 @@ const ACTIONS: Partial<MessageActions> = {
     if (safe != null) window.open(safe, '_blank', 'noopener,noreferrer');
   },
   onDismissMessage: noop,
+  renderUserPopout,
 };
-
-const useResolvers = (messages: APIMessage[]): MessageResolvers =>
-  useMemo(() => {
-    const users = new Map<string, APIResolvedUser>();
-    for (const message of messages) {
-      users.set(message.author.id, message.author);
-      for (const user of message.mentions ?? []) if (!users.has(user.id)) users.set(user.id, user);
-    }
-    return {
-      resolveUser: (id) => users.get(id),
-      // Only the creator's own https avatar URLs; anything else falls back to Discord's default avatars.
-      getAvatarURL: (user) => (user.avatar_url != null ? sanitizeUrl(user.avatar_url) : null),
-    };
-  }, [messages]);
 
 interface RowsProps {
   rows: Row[];
@@ -125,6 +114,7 @@ const Rows = memo(({ rows, resolvers, interactive, showDates, onInteraction = no
             message={message}
             resolvers={resolvers}
             actions={ACTIONS}
+            renderMarkdown={renderMentions}
             isGroupStart={groupStart}
             shouldDisableInteractiveComponents={!interactive}
             onInteraction={onInteraction}
@@ -225,14 +215,18 @@ WindowedRows.displayName = 'WindowedRows';
 
 export interface MessageListProps {
   messages: APIMessage[];
+  /** The preview's members, roles and server. */
+  server: ServerData;
+  /** The preview's title, which names a server sent without one. */
+  title: string | null;
   interactive: boolean;
   showDates: boolean;
   /** Handles interactions; without it they do nothing. */
   onInteraction?: OnMessageComponentInteraction<APIMessage>;
 }
 
-export const MessageList = ({ messages, interactive, showDates, onInteraction }: MessageListProps) => {
-  const resolvers = useResolvers(messages);
+export const MessageList = ({ messages, server, title, interactive, showDates, onInteraction }: MessageListProps) => {
+  const resolvers = useMemo(() => createServerResolvers(messages, server, title), [messages, server, title]);
   const rows = useMemo(() => toRows(messages), [messages]);
   const props = { rows, resolvers, interactive, showDates, onInteraction };
   return (

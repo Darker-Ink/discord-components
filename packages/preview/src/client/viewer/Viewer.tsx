@@ -10,12 +10,21 @@ import {
   type SetStateAction,
 } from 'react';
 import clsx from 'clsx';
-import { AppRoot, Heading, HeaderBar, Text, tokens, useHasAnyModalOpen } from '@discord-mana/components';
+import {
+  AppRoot,
+  Heading,
+  HeaderBar,
+  LAYER_CONTAINER_CLASS_NAME,
+  Text,
+  tokens,
+  useHasAnyModalOpen,
+} from '@discord-mana/components';
 import { LockIcon, TextIcon } from '@discord-mana/icons';
 import { MediaViewerProvider, type APIMessage } from '@discord-mana/messages';
 import { readOptions, type ApiErrorBody, type PreviewContent, type ResizeMessage } from '../../shared/api';
 import { BootSkeleton } from './BootSkeleton';
 import { MessageList } from './MessageList';
+import { useHasUserPopoutOpen } from './popouts';
 import { useInteractions } from './useInteractions';
 import { THEME_CLASSES, parseViewParams, type ViewParams } from '../viewParams';
 import styles from './Viewer.module.css';
@@ -94,6 +103,21 @@ const useDocumentSettings = (params: ViewParams) => {
       delete root.dataset.background;
     };
   }, [params.spacing, params.fontScale, params.bg]);
+};
+
+/**
+ * Pins the layers popouts render in to the viewport. The client never scrolls its document, so its layer containers
+ * cover the page's first screen; here the document scrolls, and a popout opened further down would be placed (and
+ * focused, scrolling the page back up) in that first screen.
+ */
+const useFixedLayers = () => {
+  useLayoutEffect(() => {
+    const containers = [...document.getElementsByClassName(LAYER_CONTAINER_CLASS_NAME)] as HTMLElement[];
+    for (const container of containers) container.style.position = 'fixed';
+    return () => {
+      for (const container of containers) container.style.position = '';
+    };
+  }, []);
 };
 
 /** Tells the embedding page how tall the preview is whenever that changes. */
@@ -210,9 +234,11 @@ const ViewerFrame = ({
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const id = window.location.pathname.split('/')[2] ?? '';
   useResizeMessages(id, element);
+  useFixedLayers();
   const showChrome = params.chrome ?? !isFramed;
-  // An open modal needs room even when the transcript is short, so the auto-height iframe grows for it.
+  // Open modals and user popouts need room even in a short transcript, so the auto-height iframe grows for them.
   const modalOpen = useHasAnyModalOpen();
+  const popoutOpen = useHasUserPopoutOpen();
   return (
     <div
       ref={setElement}
@@ -220,6 +246,7 @@ const ViewerFrame = ({
         [styles.transparent]: params.bg === 'transparent',
         [styles.framed]: isFramed,
         [styles.modalOpen]: isFramed && modalOpen,
+        [styles.popoutOpen]: isFramed && popoutOpen && !modalOpen,
       })}
       data-testid="preview-frame"
     >
@@ -261,6 +288,10 @@ export const Viewer = ({ id }: { id: string }) => {
   }, [state.status, title]);
 
   const messages = (content?.messages ?? null) as APIMessage[] | null;
+  const members = content?.members;
+  const roles = content?.roles;
+  const guild = content?.guild;
+  const server = useMemo(() => ({ members, roles, guild }), [members, roles, guild]);
   // Error pages stand on their own; a channel header there would name a channel that isn't shown.
   const header = state.status === 'error' ? null : <ViewerHeader title={title} messages={messages} />;
 
@@ -282,6 +313,8 @@ export const Viewer = ({ id }: { id: string }) => {
               {(params.welcome ?? showChrome) ? <ChannelWelcome title={title} /> : null}
               <MessageList
                 messages={state.content.messages as APIMessage[]}
+                server={server}
+                title={content?.options.title ?? null}
                 interactive={state.content.options.interactive || interactionsEnabled}
                 onInteraction={interactionsEnabled ? onInteraction : undefined}
                 showDates={params.dates}

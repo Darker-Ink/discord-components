@@ -1035,6 +1035,9 @@ importers:
       '@discord-mana/icons':
         specifier: workspace:*
         version: link:../icons
+      '@discord-mana/markdown':
+        specifier: workspace:*
+        version: link:../markdown
       '@discord-mana/messages':
         specifier: workspace:*
         version: link:../messages

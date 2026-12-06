@@ -16,6 +16,7 @@
   "dependencies": {
     "@discord-mana/components": "workspace:*",
     "@discord-mana/icons": "workspace:*",
+    "@discord-mana/markdown": "workspace:*",
     "@discord-mana/messages": "workspace:*",
     "@discord-mana/tokens": "workspace:*",
     "clsx": "^2.1.1",

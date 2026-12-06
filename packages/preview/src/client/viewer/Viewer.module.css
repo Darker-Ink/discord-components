@@ -111,3 +111,7 @@
 .modalOpen {
   min-height: 640px;
 }
+
+.popoutOpen {
+  min-height: 560px;
+}
