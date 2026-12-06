@@ -47,6 +47,7 @@ export const useRootClasses = (
       themeClassName(theme),
       'platform-web',
       `density-${density}`,
+      'font-size-16',
       'visual-refresh',
       reducedMotion ? 'reduce-motion' : 'full-motion',
       keyboardMode ? 'keyboard-mode' : 'mouse-mode',

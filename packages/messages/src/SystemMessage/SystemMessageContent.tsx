@@ -33,6 +33,8 @@ import {
   type Resolver,
 } from '../MessageComponents/resolvers';
 import { Emoji } from '../Emoji/Emoji';
+// Before the per-type styles, so they override the base system message styles as in the client.
+import { SystemMessage } from './SystemMessage';
 import markupStyles from '../markup/markup.module.css';
 import { BotTag, BotTagTypes } from '../Message/BotTag';
 import { MessageTimestamp } from '../Message/MessageTimestamp';
@@ -46,7 +48,6 @@ import stageStyles from './StageSystemMessage.module.css';
 import incidentStyles from './Incident.module.css';
 import liveStyles from './LiveIndicator.module.css';
 import lobbyStyles from './LobbyLink.module.css';
-import { SystemMessage } from './SystemMessage';
 import { SystemMessageUsername } from './SystemMessageUsername';
 import { useSystemMessageI18n, type Hook, type SystemMessageI18n } from './systemMessageI18n';
 import { humanizeDuration } from './duration';

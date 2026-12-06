@@ -65,17 +65,6 @@ const ALWAYS_ON_GATES = ['2025-10-mana-date-inputs'];
 
 // Playground configs and the webpack module that exposes them.
 const playgroundModules = { mana: '352611', void: '352611', payments: '582695', nitro: '582695', identity: '582695' };
-// Module ids change between builds: in another build, look the collection up among the modules that
-// export a playground config.
-const playgroundModule = (collection) => {
-  const known = playgroundModules[collection];
-  if (known && fs.existsSync(path.join(MODULES, `${known}.js`))) return known;
-  const found = fs.readdirSync(MODULES).find((f) => {
-    const src = fs.readFileSync(path.join(MODULES, f), 'utf8');
-    return src.includes('playgroundConfig:') && src.includes(`{id:${JSON.stringify(collection)},name:`);
-  });
-  return found ? (playgroundModules[collection] = found.replace(/\.js$/, '')) : known;
-};
 
 const requireName = (src) => src.match(/^\/\/.*\n\((?:function)?\s*\(([\w$]*),?([\w$]*),?([\w$]*)\)/)?.[3];
 const depCache = new Map();
@@ -329,7 +318,7 @@ const storyScript = (collection, storyId) => `
 <script type="module">
 const params = Object.fromEntries(new URLSearchParams(location.search));
 if (params.theme) ref.setTheme(params.theme);
-const configModule = ${JSON.stringify(playgroundModule(collection))};
+const configModule = ${JSON.stringify(playgroundModules[collection])};
 await ref.boot([configModule]);
 const exports = ref.req(configModule);
 ref.enableGatedFeatures();
