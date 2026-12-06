@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AttachmentFlags,
   MediaContextProvider,
@@ -185,8 +185,40 @@ interface MosaicStoryProps {
   gifAutoPlay: boolean;
   inlineAttachmentMedia: boolean;
   canDeleteAttachments: boolean;
-  messageContent: string;
+  hasText: boolean;
 }
+
+/** The attachments of your own message: removing one takes it out, editing one logs the call. */
+const OwnAttachments = ({
+  attachments,
+  canDeleteAttachments,
+  content,
+}: {
+  attachments: APIAttachment[];
+  canDeleteAttachments: boolean;
+  content: string;
+}) => {
+  const [removed, setRemoved] = useState<string[]>([]);
+  const [log, setLog] = useState<string | null>(null);
+  return (
+    <>
+      <MessageAttachments
+        attachments={attachments.filter(({ id }) => !removed.includes(id))}
+        message={{ ...DEFAULT_MESSAGE, content }}
+        canDeleteAttachments={canDeleteAttachments}
+        onRemoveAttachment={({ id }) => setRemoved((previous) => [...previous, id])}
+        onEditAttachment={({ filename }) => setLog(`onEditAttachment(${JSON.stringify(filename)})`)}
+      />
+      {log != null || removed.length > 0 ? (
+        <pre style={{ color: 'var(--text-muted)', fontSize: 12, whiteSpace: 'pre-wrap' }}>
+          {[log, removed.length > 0 ? `Removed ${removed.length}` : null].filter(Boolean).join('\n')}
+        </pre>
+      ) : null}
+    </>
+  );
+};
+
+OwnAttachments.displayName = 'OwnAttachments';
 
 const MediaMosaicStory = ({
   count,
@@ -197,7 +229,7 @@ const MediaMosaicStory = ({
   gifAutoPlay,
   inlineAttachmentMedia,
   canDeleteAttachments,
-  messageContent,
+  hasText,
 }: MosaicStoryProps) => {
   const attachments = useMemo(
     () =>
@@ -209,15 +241,16 @@ const MediaMosaicStory = ({
   );
   return (
     <MediaContextProvider
-      viewImageDescriptions={viewImageDescriptions}
+      viewImageDescriptions={altText && viewImageDescriptions}
       gifAutoPlay={gifAutoPlay}
       inlineAttachmentMedia={inlineAttachmentMedia}
     >
       <MediaViewerProvider>
-        <MessageAttachments
+        <OwnAttachments
+          key={`${count}:${kind}:${spoiler}:${altText}:${canDeleteAttachments}`}
           attachments={attachments}
-          message={{ ...DEFAULT_MESSAGE, content: messageContent }}
           canDeleteAttachments={canDeleteAttachments}
+          content={hasText ? 'Check these out' : ''}
         />
       </MediaViewerProvider>
     </MediaContextProvider>
@@ -226,7 +259,8 @@ const MediaMosaicStory = ({
 
 MediaMosaicStory.displayName = 'MediaMosaicStory';
 
-const mosaicControls = (count: number, kind: MediaKind = 'images', spoiler = false): Controls => ({
+/** The media and how it shows: Components v2's Media Gallery takes these too. */
+const mediaControls = (count: number, kind: MediaKind = 'images', spoiler = false): Controls => ({
   count: {
     label: 'Count',
     type: 'slider',
@@ -248,11 +282,36 @@ const mosaicControls = (count: number, kind: MediaKind = 'images', spoiler = fal
   },
   spoiler: { label: 'Spoiler', type: 'boolean', defaultValue: spoiler },
   altText: { label: 'Alt text', type: 'boolean', defaultValue: false },
-  viewImageDescriptions: { label: 'Show image descriptions', type: 'boolean', defaultValue: false },
-  gifAutoPlay: { label: 'Autoplay GIFs', type: 'boolean', defaultValue: true },
+  viewImageDescriptions: {
+    label: 'Show image descriptions',
+    type: 'boolean',
+    defaultValue: false,
+    isVisible: ({ altText }) => altText === true,
+  },
+});
+
+const mosaicControls = (count: number, kind: MediaKind = 'images', spoiler = false): Controls => ({
+  ...mediaControls(count, kind, spoiler),
+  gifAutoPlay: {
+    label: 'Autoplay GIFs',
+    type: 'boolean',
+    defaultValue: true,
+    isVisible: ({ kind }) => kind === 'gifs' || kind === 'mixed',
+  },
   inlineAttachmentMedia: { label: 'Inline media', type: 'boolean', defaultValue: true },
-  canDeleteAttachments: { label: 'Own message (edit/remove)', type: 'boolean', defaultValue: false },
-  messageContent: { label: 'Message content', type: 'text', defaultValue: '' },
+  canDeleteAttachments: {
+    label: 'Your own message',
+    hint: 'Hover an attachment to edit or remove it',
+    type: 'boolean',
+    defaultValue: false,
+  },
+  // The last attachment can only be removed from a message that has text.
+  hasText: {
+    label: 'Message has text',
+    type: 'boolean',
+    defaultValue: false,
+    isVisible: ({ canDeleteAttachments, count }) => canDeleteAttachments === true && count === 1,
+  },
 });
 
 const countStories: Story[] = Array.from({ length: 10 }, (_, index) => {
@@ -272,20 +331,28 @@ const FILES: APIAttachment[] = [
   ['main.ts', 2048, 'text/plain'],
   ['design.sketch', 1048576, undefined],
   ['data.bin', 512, 'application/octet-stream'],
-].map(([filename, size, contentType], index) => ({
-  id: `file-${index}`,
-  filename: filename as string,
-  size: size as number,
-  url: `${MEDIA}/${filename}`,
-  proxy_url: `${MEDIA}/${filename}`,
-  content_type: contentType as string | undefined,
-}));
+].map(([filename, size, contentType], index) => {
+  // The files aren't real, so their links open a short text that stands in for them.
+  const url = URL.createObjectURL(
+    new Blob([`${filename}: a sample file from the playground.`], { type: 'text/plain' }),
+  );
+  return {
+    id: `file-${index}`,
+    filename: filename as string,
+    size: size as number,
+    url,
+    proxy_url: url,
+    content_type: contentType as string | undefined,
+  };
+});
 
 const FilesStory = ({ count, withMedia }: { count: number; withMedia: boolean }) => (
-  <MessageAttachments
-    attachments={[...(withMedia ? [photo(0, 0), photo(1, 0)] : []), ...FILES.slice(0, count)]}
-    message={DEFAULT_MESSAGE}
-  />
+  <MediaViewerProvider>
+    <MessageAttachments
+      attachments={[...(withMedia ? [photo(0, 0), photo(1, 0)] : []), ...FILES.slice(0, count)]}
+      message={DEFAULT_MESSAGE}
+    />
+  </MediaViewerProvider>
 );
 
 FilesStory.displayName = 'FilesStory';
@@ -296,9 +363,10 @@ const AudioStory = () => (
       {
         id: 'audio',
         filename: 'song.mp3',
-        size: 3145728,
-        url: `${MEDIA}/video-1.webm`,
-        proxy_url: `${MEDIA}/video-1.webm`,
+        size: 16527,
+        url: `${ASSETS}/audio.mp3`,
+        proxy_url: `${ASSETS}/audio.mp3`,
+        content_type: 'audio/mpeg',
       },
     ]}
     message={DEFAULT_MESSAGE}
@@ -330,7 +398,7 @@ const MediaGalleryStory = ({ count, kind, spoiler, altText, viewImageDescription
     [count, kind, spoiler, altText],
   );
   return (
-    <MediaContextProvider viewImageDescriptions={viewImageDescriptions}>
+    <MediaContextProvider viewImageDescriptions={altText && viewImageDescriptions}>
       <MediaViewerProvider>
         <MediaGallery items={items} />
       </MediaViewerProvider>
@@ -373,7 +441,7 @@ const mediaMosaic: StoryGroup = {
       id: 'media-gallery',
       component: MediaGalleryStory,
       docs: 'Components v2’s Media Gallery uses the same mosaic, up to 600px wide.',
-      controls: mosaicControls(3),
+      controls: mediaControls(3),
     },
     {
       name: 'Media Gallery Fixtures',
