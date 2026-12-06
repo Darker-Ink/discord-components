@@ -70,6 +70,11 @@ const embed = z.looseObject({
     .array(z.looseObject({ name: z.string().max(256), value: z.string().max(1024), inline: z.boolean().optional() }))
     .max(25)
     .optional(),
+  // A `components` embed (a website's component embed) holds the one Container that makes up the preview.
+  components: z
+    .array(z.lazy(() => componentSchema))
+    .max(1)
+    .optional(),
 });
 
 const attachment = z.looseObject({
@@ -269,6 +274,13 @@ export const normalizeMessages = (messages: ValidMessage[], now: Date) => {
       timestamp: m.timestamp ?? now.toISOString(),
       edited_timestamp: m.edited_timestamp ?? null,
       ...(m.components != null ? { components: fillComponents(m.components) } : {}),
+      ...(m.embeds != null
+        ? {
+            embeds: m.embeds.map((embed) =>
+              embed.components != null ? { ...embed, components: fillComponents(embed.components) } : embed,
+            ),
+          }
+        : {}),
       ...(m.attachments != null
         ? {
             attachments: m.attachments.map((a, i) => ({
