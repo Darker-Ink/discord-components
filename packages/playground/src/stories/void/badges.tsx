@@ -27,7 +27,12 @@ const optionalColor = (color: string | undefined) => (color != null && color !==
 
 const SHARED_CONTROLS: Controls = {
   shape: { label: 'Shape', type: 'select', defaultValue: 'ROUND', options: SHAPE_OPTIONS },
-  color: { label: 'Background color', type: 'color', defaultValue: undefined },
+  color: {
+    label: 'Background color',
+    type: 'color',
+    defaultValue: undefined,
+    isVisible: (props) => !props.disableColor,
+  },
   disableColor: { label: 'Disable background color', type: 'boolean', defaultValue: false },
 };
 

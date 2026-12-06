@@ -43,13 +43,19 @@ const stackedAvatars: StoryGroup = {
           label: 'Size',
           defaultValue: AvatarSizes.SIZE_24,
           options: [
-            { label: 'SIZE_16', value: AvatarSizes.SIZE_16 },
-            { label: 'SIZE_20', value: AvatarSizes.SIZE_20 },
-            { label: 'SIZE_24', value: AvatarSizes.SIZE_24 },
+            { label: '16', value: AvatarSizes.SIZE_16 },
+            { label: '20', value: AvatarSizes.SIZE_20 },
+            { label: '24', value: AvatarSizes.SIZE_24 },
           ],
         },
         maxUsers: { type: 'number', label: 'Max Users', defaultValue: 3, minValue: 1 },
-        hideOverflowCount: { type: 'boolean', label: 'Hide Overflow Count', defaultValue: false },
+        // The overflow count only shows when there are more users than fit.
+        hideOverflowCount: {
+          type: 'boolean',
+          label: 'Hide Overflow Count',
+          defaultValue: false,
+          isVisible: (props) => Number(props.maxUsers) < SAMPLE_USERS.length,
+        },
       },
     },
   ],
