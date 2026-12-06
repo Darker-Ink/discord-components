@@ -1,0 +1,71 @@
+{
+  "story": "user-popout-fixture",
+  "data": {
+    "user": {
+      "id": "300000000000000001",
+      "username": "Captain Hook",
+      "global_name": null,
+      "discriminator": "0000",
+      "avatar": null,
+      "avatar_url": "{{assets}}/avatar.png",
+      "public_flags": 0,
+      "primary_guild": null,
+      "bot": true
+    },
+    "profile": {
+      "user_profile": {
+        "bio": "Posts from the webhook."
+      },
+      "badges": [],
+      "connected_accounts": []
+    },
+    "guild": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "roles": [
+        {
+          "id": "1100000000000000000",
+          "name": "@everyone",
+          "color": 0,
+          "position": 0,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000010",
+          "name": "Moderator",
+          "color": 3447003,
+          "position": 2,
+          "permissions": "0",
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000011",
+          "name": "Member",
+          "color": 15277667,
+          "position": 1,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        }
+      ]
+    },
+    "emoji_urls": {
+      "🔥": "http://localhost:5176/assets/a7bd71d6389d0dfe.svg"
+    },
+    "connection_icons": {
+      "github": "http://localhost:5176/assets/1cc92a6d139af44d.png"
+    },
+    "emoji_names": {
+      "🔥": "fire"
+    }
+  }
+}

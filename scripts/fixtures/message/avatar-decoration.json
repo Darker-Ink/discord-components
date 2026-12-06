@@ -1,0 +1,31 @@
+{
+  "story": "message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "message": {
+      "content": "Wearing an avatar decoration",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png",
+        "primary_guild": {
+          "identity_guild_id": "1100000000000000000",
+          "identity_enabled": true,
+          "tag": "WUMP",
+          "badge": "7060786766c9c840eb3019e725d2b358"
+        },
+        "avatar_decoration_data": {
+          "asset": "a_5e1210779d99ece1c0b4f438a5bc6e72",
+          "sku_id": "1144308439720394944",
+          "expires_at": null
+        }
+      }
+    }
+  },
+  "routes": {
+    "/media/v1/collectibles-shop/": "packages/playground/public/messages/emoji/1f389.svg"
+  }
+}
