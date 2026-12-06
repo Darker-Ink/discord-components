@@ -5,6 +5,7 @@ import {
   Button,
   IconButton,
   Menu,
+  MenuCheckboxItem,
   MenuGroup,
   MenuItem,
   MenuRadioItem,
@@ -24,6 +25,7 @@ import {
   PlusLargeIcon,
   PlusSmallIcon,
   SendMessageIcon,
+  SettingsIcon,
   TextIcon,
   XLargeIcon,
 } from '@discord-mana/icons';
@@ -50,7 +52,16 @@ import {
   type WebhookMessagePayload,
 } from '@discord-mana/builders';
 import { MediaViewerProvider, type MessageResolvers } from '@discord-mana/messages';
-import { clearHash, createShareUrl, readDraft, readSharedPayload, WEBHOOK_KEY, writeDraft } from './draft';
+import {
+  clearHash,
+  createShareUrl,
+  readDraft,
+  readHideWebhookWarnings,
+  readSharedPayload,
+  WEBHOOK_KEY,
+  writeDraft,
+  writeHideWebhookWarnings,
+} from './draft';
 import { Logo, LogoMark } from './Logo';
 import { PreviewButton } from './PreviewButton';
 import { BLANK, BLANK_CV2, EXAMPLE, EXAMPLE_CV2, POLL } from './starters';
@@ -145,13 +156,58 @@ const ShareButton = ({ getPayload }: { getPayload: () => WebhookMessagePayload }
 
 ShareButton.displayName = 'ShareButton';
 
-/** Phones: New, Share and the theme, in one menu. */
+interface Settings {
+  hideWebhookWarnings: boolean;
+  onHideWebhookWarnings: (hide: boolean) => void;
+}
+
+// Menu only takes its own items as children, so this is a function rather than a component.
+const hideWebhookWarningsItem = ({ hideWebhookWarnings, onHideWebhookWarnings }: Settings) => (
+  <MenuCheckboxItem
+    id="hide-webhook-warnings"
+    label="Hide webhook warnings"
+    checked={hideWebhookWarnings}
+    action={() => onHideWebhookWarnings(!hideWebhookWarnings)}
+  />
+);
+
+const SettingsMenu = (settings: Settings) => {
+  const ref = useRef<HTMLButtonElement | null>(null);
+  return (
+    <Popout
+      position="bottom"
+      align="right"
+      targetElementRef={ref}
+      renderPopout={({ closePopout }) => (
+        <Menu navId="builder-settings" aria-label="Settings" onClose={closePopout} onSelect={() => undefined}>
+          {hideWebhookWarningsItem(settings)}
+        </Menu>
+      )}
+    >
+      {(props) => (
+        <IconButton
+          size="sm"
+          variant="icon-only"
+          icon={{ type: 'icon', asset: SettingsIcon }}
+          aria-label="Settings"
+          buttonRef={ref}
+          {...props}
+        />
+      )}
+    </Popout>
+  );
+};
+
+SettingsMenu.displayName = 'SettingsMenu';
+
+/** Phones: New, Share, the theme and the settings, in one menu. */
 const MoreMenu = ({
   onPick,
   getPayload,
   theme,
   onTheme,
-}: {
+  ...settings
+}: Settings & {
   onPick: (payload: WebhookMessagePayload) => void;
   getPayload: () => WebhookMessagePayload;
   theme: SiteTheme;
@@ -186,6 +242,8 @@ const MoreMenu = ({
               />
             ))}
           </MenuGroup>
+          <MenuSeparator />
+          {hideWebhookWarningsItem(settings)}
         </Menu>
       )}
     >
@@ -310,14 +368,21 @@ export const App = () => {
   const [theme, setTheme] = useSiteTheme();
   const [initial] = useState(() => readDraft() ?? EXAMPLE);
   const [webhook, setWebhook] = useState<WebhookInfo | null>(null);
+  const [hideWebhookWarnings, setHideWebhookWarnings] = useState(readHideWebhookWarnings);
+  const onHideWebhookWarnings = useCallback((hide: boolean) => {
+    setHideWebhookWarnings(hide);
+    writeHideWebhookWarnings(hide);
+  }, []);
+  const settings = { hideWebhookWarnings, onHideWebhookWarnings };
   const validation = useMemo(
     () => ({
       target: 'webhook' as const,
-      applicationOwnedWebhook: webhook != null ? webhook.application_id != null : undefined,
+      // A webhook that isn't owned by an app stays an error: Discord rejects the message.
+      applicationOwnedWebhook: webhook != null ? webhook.application_id != null : hideWebhookWarnings || undefined,
       // attachment:// references are checked against the message's attachments.
       files: [],
     }),
-    [webhook],
+    [webhook, hideWebhookWarnings],
   );
   const builder = useMessageBuilder({ defaultValue: initial, validation });
   const { store } = builder;
@@ -394,12 +459,13 @@ export const App = () => {
               </div>
               <div className={styles.headerActions}>
                 {phone ? (
-                  <MoreMenu onPick={pick} getPayload={getPayload} theme={theme} onTheme={setTheme} />
+                  <MoreMenu onPick={pick} getPayload={getPayload} theme={theme} onTheme={setTheme} {...settings} />
                 ) : (
                   <>
                     <NewMenu onPick={pick} />
                     <ShareButton getPayload={getPayload} />
                     <ThemeSwitcher value={theme} onChange={setTheme} />
+                    <SettingsMenu {...settings} />
                   </>
                 )}
               </div>

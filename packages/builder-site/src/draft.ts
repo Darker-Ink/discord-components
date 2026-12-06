@@ -5,6 +5,7 @@ import type { WebhookMessagePayload } from '@discord-mana/builders';
 
 const DRAFT_KEY = 'discord-mana-builder:draft';
 export const WEBHOOK_KEY = 'discord-mana-builder:webhook';
+const HIDE_WEBHOOK_WARNINGS_KEY = 'discord-mana-builder:hide-webhook-warnings';
 const HASH_PREFIX = '#m=';
 
 export const readDraft = (): WebhookMessagePayload | null => {
@@ -21,6 +22,23 @@ export const writeDraft = (payload: WebhookMessagePayload) => {
     window.localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
   } catch {
     // Storage is full or blocked: the draft lasts until the page closes.
+  }
+};
+
+export const readHideWebhookWarnings = () => {
+  try {
+    return window.localStorage.getItem(HIDE_WEBHOOK_WARNINGS_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const writeHideWebhookWarnings = (hide: boolean) => {
+  try {
+    if (hide) window.localStorage.setItem(HIDE_WEBHOOK_WARNINGS_KEY, '1');
+    else window.localStorage.removeItem(HIDE_WEBHOOK_WARNINGS_KEY);
+  } catch {
+    // Storage is blocked: the setting lasts until the page closes.
   }
 };
 
