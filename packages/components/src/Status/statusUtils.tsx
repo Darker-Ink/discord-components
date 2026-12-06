@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import chroma from 'chroma-js';
+import type { Theme } from '@discord-mana/tokens';
+import { StatusBackdropColors, StatusBackdropOpacity, type StatusBackdropColor } from '../Avatar/avatarSizes';
 import { MaskIDs } from '../Mask';
 import { useManaContext } from '../ManaContext';
+import { isThemeDark } from '../Theme';
 import { tokens } from '../tokens';
-import { StatusBackdropColors, StatusBackdropOpacity, type StatusBackdropColor } from './avatarSizes';
 
 export const StatusTypes = {
   ONLINE: 'online',
@@ -120,3 +122,7 @@ export const getStatusBackdropOpacity = (status: StatusType, backdropColor: Stat
   backdropColor === StatusBackdropColors.WHITE && status === StatusTypes.IDLE
     ? StatusBackdropOpacity.HIGH
     : StatusBackdropOpacity.LOW;
+
+/** The backdrop that keeps a status readable on top of a busy background (e.g. a profile banner). */
+export const getStatusBackdropColor = (theme: Theme | null | undefined): StatusBackdropColor =>
+  isThemeDark(theme) ? StatusBackdropColors.BLACK : StatusBackdropColors.WHITE;

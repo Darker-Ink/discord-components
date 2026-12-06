@@ -1,0 +1,10 @@
+.mask {
+  display: block;
+}
+.status {
+  height: 100%;
+  width: 100%;
+}
+:global(.enable-forced-colors) .status {
+  forced-color-adjust: none !important;
+}

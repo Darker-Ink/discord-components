@@ -23,14 +23,3 @@ export {
   type SpeakingState,
   type StatusBackdropColor,
 } from './avatarSizes';
-export {
-  StatusTypes,
-  getStatusBackdropOpacity,
-  getStatusMask,
-  getStatusSize,
-  humanizeStatus,
-  useSaturatedColor,
-  useStatusColor,
-  type StatusOptions,
-  type StatusType,
-} from './status';

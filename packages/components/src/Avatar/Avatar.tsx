@@ -32,7 +32,7 @@ import {
   useStatusColor,
   type StatusOptions,
   type StatusType,
-} from './status';
+} from '../Status/statusUtils';
 import styles from './Avatar.module.css';
 
 // Sizes with a mask for each status shape; other sizes can't show a status.
