@@ -32,8 +32,8 @@ interface TagGroupStoryProps {
 }
 
 const TagGroupStory = ({ disabled, removeable, layout, size }: TagGroupStoryProps) => {
-  // Discord shows the signed-in user's avatar here; the playground has no user, so the URL is empty.
-  const avatarUrl = '';
+  // Discord shows the signed-in user's avatar here; the playground has no user, so it shows a default avatar.
+  const avatarUrl = 'https://cdn.discordapp.com/embed/avatars/0.png';
   const initialItems = useMemo<TagGroupItem[]>(
     () => [
       { id: 'strength', label: 'Strength', icon: TextWarningIcon },
@@ -129,7 +129,7 @@ const tagGroup: StoryGroup = {
       component: TagGroupStory,
       controls: {
         disabled: { label: 'Disabled', type: 'boolean', defaultValue: false },
-        removeable: { label: 'Removeable', type: 'boolean', defaultValue: false },
+        removeable: { label: 'Removable', type: 'boolean', defaultValue: false },
         layout: {
           label: 'Layout',
           type: 'select',
@@ -164,9 +164,14 @@ const tagGroup: StoryGroup = {
       component: TagGroupFilterStory,
       controls: {
         disabled: { label: 'Disabled', type: 'boolean', defaultValue: false },
-        disallowEmptySelection: { label: 'Disallow Empty Selection', type: 'boolean', defaultValue: false },
+        disallowEmptySelection: {
+          label: 'Require a selection',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: (props) => props.selectionMode !== 'none',
+        },
         selectionMode: {
-          label: 'Selection Mode',
+          label: 'Selection mode',
           type: 'select',
           defaultValue: 'multiple',
           options: [

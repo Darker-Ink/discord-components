@@ -82,11 +82,11 @@ const radioGroup: StoryGroup = {
       name: 'RadioGroup',
       component: RadioGroupStory,
       controls: {
-        label: { type: 'text', label: 'Label', defaultValue: 'Mana Radio Group' },
+        label: { type: 'text', label: 'Label', defaultValue: 'Choose an option' },
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
         optionCount: {
           type: 'select',
-          label: 'Number of Options',
+          label: 'Number of options',
           options: [
             { label: '1', value: 1 },
             { label: '2', value: 2 },
@@ -96,10 +96,10 @@ const radioGroup: StoryGroup = {
           ],
           defaultValue: 3,
         },
-        optionLabel: { type: 'text', label: 'Option Label', defaultValue: 'Option' },
+        optionLabel: { type: 'text', label: 'Option label', defaultValue: 'Option' },
         description: { type: 'text', label: 'Description', defaultValue: '' },
-        showIcons: { type: 'boolean', label: 'Show Icons', defaultValue: false },
-        withMixedDisabledOptions: { type: 'boolean', label: 'Mixed Disabled Options', defaultValue: false },
+        showIcons: { type: 'boolean', label: 'Show icons', defaultValue: false },
+        withMixedDisabledOptions: { type: 'boolean', label: 'Disable every other option', defaultValue: false },
       },
     },
   ],

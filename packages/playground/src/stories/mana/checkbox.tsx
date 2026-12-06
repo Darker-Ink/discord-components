@@ -52,7 +52,7 @@ const checkbox: StoryGroup = {
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
         labelType: {
           type: 'select',
-          label: 'Label Type',
+          label: 'Label style',
           options: [
             { label: 'Primary', value: 'primary' },
             { label: 'Secondary', value: 'secondary' },
@@ -60,7 +60,7 @@ const checkbox: StoryGroup = {
           defaultValue: 'primary',
         },
         description: { type: 'text', label: 'Description', defaultValue: '' },
-        showIcons: { type: 'boolean', label: 'Show Icons', defaultValue: false },
+        showIcons: { type: 'boolean', label: 'Show icons', defaultValue: false },
       },
     },
   ],

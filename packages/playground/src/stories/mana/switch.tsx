@@ -4,7 +4,7 @@ import type { StoryGroup } from '../../types';
 
 interface SwitchStoryProps {
   disabled: boolean;
-  hasIcon: boolean;
+  hasIcon: 'setting' | 'on' | 'off';
   label: string;
   description: string;
   required: boolean;
@@ -19,7 +19,7 @@ const SwitchStory = ({ disabled, hasIcon, label, description, required, errorMes
       description={description}
       required={required}
       errorMessage={errorMessage}
-      hasIcon={hasIcon}
+      hasIcon={hasIcon === 'setting' ? undefined : hasIcon === 'on'}
       onChange={setChecked}
       disabled={disabled}
       checked={checked}
@@ -45,8 +45,18 @@ const switchGroup: StoryGroup = {
           defaultValue: 'Make links to websites, help articles, and other pages stand out more by underlining them.',
         },
         required: { type: 'boolean', label: 'Required', defaultValue: false },
-        errorMessage: { type: 'text', label: 'Error Message', defaultValue: '' },
-        hasIcon: { type: 'boolean', label: 'Has Icon', defaultValue: false },
+        errorMessage: { type: 'text', label: 'Error message', defaultValue: '' },
+        hasIcon: {
+          type: 'select',
+          label: 'Icon',
+          hint: 'Follow setting uses the "Show icons in switches" setting.',
+          defaultValue: 'setting',
+          options: [
+            { label: 'Follow setting', value: 'setting' },
+            { label: 'Show', value: 'on' },
+            { label: 'Hide', value: 'off' },
+          ],
+        },
       },
     },
   ],

@@ -17,7 +17,7 @@ import {
   type SelectionMode,
 } from '@discord-mana/components';
 import { TextIcon } from '@discord-mana/icons';
-import type { StoryGroup } from '../../types';
+import type { Control, StoryGroup } from '../../types';
 
 const IMAGE_SRC = '/mana/select-option-image.svg';
 
@@ -108,7 +108,17 @@ const useStoryOptions = (
   }, [withLeadingAndTrailing, asyncOptions, withGroups, withLongLabels]);
 };
 
-type SelectStoryProps = Omit<SelectProps<ListboxOption<string>>, 'options' | 'value' | 'onSelectionChange'> & {
+type CloseOnSelect = 'auto' | 'close' | 'stay';
+
+// Left unset, a select closes after picking in single selection and stays open in multiple selection.
+const resolveCloseOnSelect = (closeOnSelect: CloseOnSelect) =>
+  closeOnSelect === 'auto' ? undefined : closeOnSelect === 'close';
+
+type SelectStoryProps = Omit<
+  SelectProps<ListboxOption<string>>,
+  'options' | 'value' | 'onSelectionChange' | 'closeOnSelect'
+> & {
+  closeOnSelect: CloseOnSelect;
   withLeadingAndTrailing: boolean;
   asyncOptions: boolean;
   withGroups: boolean;
@@ -117,11 +127,13 @@ type SelectStoryProps = Omit<SelectProps<ListboxOption<string>>, 'options' | 'va
 
 const SelectStory = ({
   selectionMode,
+  closeOnSelect,
   withLeadingAndTrailing,
   withGroups,
   withLongLabels,
-  ...props
+  ...rest
 }: SelectStoryProps) => {
+  const props = { ...rest, closeOnSelect: resolveCloseOnSelect(closeOnSelect) };
   const [value, setValue] = useState<string | null | undefined>(undefined);
   const [values, setValues] = useState<string[]>([]);
   const options = useStoryOptions(withLeadingAndTrailing, props.asyncOptions, withGroups, withLongLabels);
@@ -136,8 +148,9 @@ SelectStory.displayName = 'SelectStory';
 
 type SearchableSelectStoryProps = Omit<
   SearchableSelectProps<ListboxOption<string>>,
-  'options' | 'value' | 'onSelectionChange'
+  'options' | 'value' | 'onSelectionChange' | 'closeOnSelect'
 > & {
+  closeOnSelect: CloseOnSelect;
   withLeadingAndTrailing: boolean;
   asyncOptions: boolean;
   withGroups: boolean;
@@ -145,11 +158,13 @@ type SearchableSelectStoryProps = Omit<
 
 const SearchableSelectStory = ({
   selectionMode,
+  closeOnSelect,
   withLeadingAndTrailing,
   asyncOptions,
   withGroups,
-  ...props
+  ...rest
 }: SearchableSelectStoryProps) => {
+  const props = { ...rest, closeOnSelect: resolveCloseOnSelect(closeOnSelect) };
   const [value, setValue] = useState<string | null | undefined>(undefined);
   const [values, setValues] = useState<string[]>([]);
   const options = useStoryOptions(withLeadingAndTrailing, asyncOptions, withGroups);
@@ -262,6 +277,33 @@ const SELECTION_MODE_OPTIONS = [
   { label: 'Multiple', value: 'multiple' },
 ];
 
+// Grouped options have no leading or trailing content.
+const leadingAndTrailingControl: Control = {
+  label: 'Show leading and trailing content',
+  type: 'boolean',
+  defaultValue: false,
+  isVisible: (props) => props.withGroups !== true,
+};
+
+// Only multiple selection shows its values as tags.
+const wrapTagsControl: Control = {
+  type: 'boolean',
+  label: 'Wrap tags',
+  defaultValue: false,
+  isVisible: (props) => props.selectionMode === 'multiple',
+};
+
+const closeOnSelectControl: Control = {
+  type: 'select',
+  label: 'Close after picking',
+  defaultValue: 'auto',
+  options: [
+    { label: 'Automatic (single selection only)', value: 'auto' },
+    { label: 'Always', value: 'close' },
+    { label: 'Never', value: 'stay' },
+  ],
+};
+
 const select: StoryGroup = {
   title: 'Select',
   stories: [
@@ -271,31 +313,31 @@ const select: StoryGroup = {
       component: SelectStory,
       controls: {
         selectionMode: {
-          label: 'SelectionType',
+          label: 'Selection mode',
           type: 'select',
           options: SELECTION_MODE_OPTIONS,
           defaultValue: 'single',
         },
-        withLeadingAndTrailing: { label: 'Show leading and trailing content', type: 'boolean', defaultValue: false },
+        withLeadingAndTrailing: leadingAndTrailingControl,
         asyncOptions: { label: 'Async loaded options', type: 'boolean', defaultValue: false },
         withGroups: { label: 'Group options under headers', type: 'boolean', defaultValue: false },
         withLongLabels: { label: 'Long option labels', type: 'boolean', defaultValue: false },
         required: { label: 'Required', type: 'boolean', defaultValue: false },
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
-        readOnly: { type: 'boolean', label: 'Read Only', defaultValue: false },
+        readOnly: { type: 'boolean', label: 'Read only', defaultValue: false },
         clearable: { type: 'boolean', label: 'Clearable', defaultValue: false },
         fullWidth: { type: 'boolean', label: 'Full width', defaultValue: false },
-        closeOnSelect: { type: 'boolean', label: 'Close on select', defaultValue: false },
-        shouldFocusWrap: { type: 'boolean', label: 'Should listbox focus wrap', defaultValue: false },
-        wrapTags: { type: 'boolean', label: 'Wrap tags', defaultValue: false },
+        closeOnSelect: closeOnSelectControl,
+        shouldFocusWrap: { type: 'boolean', label: 'Wrap keyboard focus', defaultValue: false },
+        wrapTags: wrapTagsControl,
         maxOptionsVisible: { type: 'number', label: 'Max options visible', defaultValue: 5 },
         label: { type: 'text', label: 'Label', defaultValue: 'Sort by' },
         helperText: { type: 'text', label: 'Helper text', defaultValue: undefined },
-        hideLabel: { type: 'boolean', label: 'Hide Label', defaultValue: false },
+        hideLabel: { type: 'boolean', label: 'Hide label', defaultValue: false },
         placeholder: { type: 'text', label: 'Placeholder', defaultValue: undefined },
         description: { type: 'text', label: 'Description', defaultValue: 'This is an example description' },
-        errorMessage: { type: 'text', label: 'Error Message', defaultValue: '' },
-        successMessage: { type: 'text', label: 'Success Message', defaultValue: '' },
+        errorMessage: { type: 'text', label: 'Error message', defaultValue: '' },
+        successMessage: { type: 'text', label: 'Success message', defaultValue: '' },
         layout: {
           type: 'select',
           label: 'Layout',
@@ -314,33 +356,33 @@ const select: StoryGroup = {
       component: SearchableSelectStory,
       controls: {
         selectionMode: {
-          label: 'Selection Mode',
+          label: 'Selection mode',
           type: 'select',
           options: SELECTION_MODE_OPTIONS,
           defaultValue: 'single',
         },
-        withLeadingAndTrailing: { label: 'Show leading and trailing content', type: 'boolean', defaultValue: false },
+        withLeadingAndTrailing: leadingAndTrailingControl,
         asyncOptions: { label: 'Async loaded options', type: 'boolean', defaultValue: false },
         withGroups: { label: 'Group options under headers', type: 'boolean', defaultValue: false },
         required: { label: 'Required', type: 'boolean', defaultValue: false },
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
         clearable: { type: 'boolean', label: 'Clearable', defaultValue: false },
-        closeOnSelect: { type: 'boolean', label: 'Close on select', defaultValue: false },
-        shouldFocusWrap: { type: 'boolean', label: 'Should listbox focus wrap', defaultValue: false },
-        wrapTags: { type: 'boolean', label: 'Wrap tags', defaultValue: false },
+        closeOnSelect: closeOnSelectControl,
+        shouldFocusWrap: { type: 'boolean', label: 'Wrap keyboard focus', defaultValue: false },
+        wrapTags: wrapTagsControl,
         maxOptionsVisible: { type: 'number', label: 'Max options visible', defaultValue: 5 },
         label: { type: 'text', label: 'Label', defaultValue: 'Sort by' },
-        hideLabel: { type: 'boolean', label: 'Hide Label', defaultValue: false },
+        hideLabel: { type: 'boolean', label: 'Hide label', defaultValue: false },
         placeholder: { type: 'text', label: 'Placeholder', defaultValue: undefined },
         description: { type: 'text', label: 'Description', defaultValue: 'This is an example description' },
         helperText: {
           type: 'text',
-          label: 'Helper Text',
+          label: 'Helper text',
           defaultValue:
             'This is an example of helper text, which can be used to provide additional information about the field.',
         },
-        errorMessage: { type: 'text', label: 'Error Message', defaultValue: '' },
-        successMessage: { type: 'text', label: 'Success Message', defaultValue: '' },
+        errorMessage: { type: 'text', label: 'Error message', defaultValue: '' },
+        successMessage: { type: 'text', label: 'Success message', defaultValue: '' },
       },
     },
     {
@@ -349,32 +391,32 @@ const select: StoryGroup = {
       component: ComboboxStory,
       controls: {
         selectionMode: {
-          label: 'Selection Mode',
+          label: 'Selection mode',
           type: 'select',
           options: SELECTION_MODE_OPTIONS,
           defaultValue: 'single',
         },
-        withLeadingAndTrailing: { label: 'Show leading and trailing content', type: 'boolean', defaultValue: false },
+        withLeadingAndTrailing: leadingAndTrailingControl,
         asyncOptions: { label: 'Async loaded options', type: 'boolean', defaultValue: false },
         withGroups: { label: 'Group options under headers', type: 'boolean', defaultValue: false },
         required: { label: 'Required', type: 'boolean', defaultValue: false },
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
         clearable: { type: 'boolean', label: 'Clearable', defaultValue: false },
-        closeOnSelect: { type: 'boolean', label: 'Close on select', defaultValue: false },
-        shouldFocusWrap: { type: 'boolean', label: 'Should listbox focus wrap', defaultValue: false },
-        wrapTags: { type: 'boolean', label: 'Wrap tags', defaultValue: false },
+        closeOnSelect: { type: 'boolean', label: 'Close after picking', defaultValue: false },
+        shouldFocusWrap: { type: 'boolean', label: 'Wrap keyboard focus', defaultValue: false },
+        wrapTags: wrapTagsControl,
         label: { type: 'text', label: 'Label', defaultValue: 'Sort by' },
-        hideLabel: { type: 'boolean', label: 'Hide Label', defaultValue: false },
+        hideLabel: { type: 'boolean', label: 'Hide label', defaultValue: false },
         placeholder: { type: 'text', label: 'Placeholder', defaultValue: undefined },
         description: { type: 'text', label: 'Description', defaultValue: 'This is an example description' },
         helperText: {
           type: 'text',
-          label: 'Helper Text',
+          label: 'Helper text',
           defaultValue:
             'This is an example of helper text, which can be used to provide additional information about the field.',
         },
-        errorMessage: { type: 'text', label: 'Error Message', defaultValue: '' },
-        successMessage: { type: 'text', label: 'Success Message', defaultValue: '' },
+        errorMessage: { type: 'text', label: 'Error message', defaultValue: '' },
+        successMessage: { type: 'text', label: 'Success message', defaultValue: '' },
       },
     },
     {
@@ -383,15 +425,15 @@ const select: StoryGroup = {
       component: ListboxStory,
       controls: {
         selectionMode: {
-          label: 'Selection Mode',
+          label: 'Selection mode',
           type: 'select',
           options: SELECTION_MODE_OPTIONS,
           defaultValue: 'single',
         },
-        withLeadingAndTrailing: { label: 'Show leading and trailing content', type: 'boolean', defaultValue: false },
+        withLeadingAndTrailing: leadingAndTrailingControl,
         withGroups: { label: 'Group options under headers', type: 'boolean', defaultValue: false },
         required: { label: 'Required', type: 'boolean', defaultValue: false },
-        shouldFocusWrap: { label: 'Should focus wrap', type: 'boolean', defaultValue: false },
+        shouldFocusWrap: { label: 'Wrap keyboard focus', type: 'boolean', defaultValue: false },
       },
     },
   ],
