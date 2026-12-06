@@ -69,7 +69,12 @@ Send the key as `Authorization: Bearer dm_<id>_<secret>`. Errors look like `{ "e
 
 ```jsonc
 {
-  "data": { "messages": [/* APIMessage */] }, // or the array itself
+  "data": {
+    "messages": [/* APIMessage */], // or send the array itself as `data`
+    "members": [/* guild members, optional */],
+    "roles": [/* roles, optional */],
+    "guild": { "id": "1300000000000000001", "name": "My server" }, // optional
+  },
   "secret": false, // true: only signed links open it; `url` is null
   "options": {
     "interactive": false, // true: buttons and selects look enabled (clicking does nothing)
@@ -82,7 +87,9 @@ Send the key as `Authorization: Bearer dm_<id>_<secret>`. Errors look like `{ "e
 }
 ```
 
-Messages are checked against the fields `<Message>` reads, and missing ids and timestamps are filled in. Images and videos aren't re-hosted, so host them yourself.
+Messages are checked against the fields `<Message>` reads, and missing ids and timestamps are filled in. Images and videos aren't re-hosted, so host them yourself. Markdown isn't parsed, apart from user and role mentions.
+
+`members`, `roles` and `guild` show the transcript the way someone in the server sees it. Authors get their nickname, role color, avatar decoration and server tag, mentions show names and role colors, and clicking an author or a user mention opens a view-only profile popout. Each member is a guild member in Discord's API shape (`user`, `nick`, `roles`, `joined_at`, `avatar`, `avatar_decoration_data`), and only `user.id` and `user.username` are required. A member can also carry `bio`, `pronouns`, `banner`, `accent_color`, `theme_colors`, `badges`, `connected_accounts`, `premium_since` and `presence` (status and activities). Discord doesn't send those on a member or a message author, since they come from the user profile endpoint or the gateway, so they're optional extras for a fuller popout. Roles take `id`, `name`, `color`, `colors` (gradients), `icon`, `unicode_emoji` and `position`, and the guild takes `id`, `name` and `icon`. A preview holds up to 1,000 members and 250 roles. Image fields take Discord's hash, loaded from Discord's CDN, or an http(s) URL of your own. `/docs#members` has an example.
 
 ## Embedding
 

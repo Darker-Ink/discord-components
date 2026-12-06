@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: 'getting-started', title: 'Getting started' },
   { id: 'authentication', title: 'Authentication' },
   { id: 'creating-previews', title: 'Creating previews' },
+  { id: 'members', title: 'Members and roles' },
   { id: 'secret-previews', title: 'Secret previews and signed URLs' },
   { id: 'listing-and-deleting', title: 'Listing and deleting' },
   { id: 'embedding', title: 'Embedding' },
@@ -134,6 +135,44 @@ const CREATE_BODY = `{
     }
   ],
   "options": { "title": "ticket-1042" }
+}`;
+
+const MEMBERS_BODY = `{
+  "data": {
+    "messages": [
+      {
+        "author": { "id": "1000000000000000003", "username": "nelly", "global_name": "Nelly" },
+        "content": "Hi <@1000000000000000001>, <@&1300000000000000011> will take it from here."
+      }
+    ],
+    "members": [
+      {
+        "user": {
+          "id": "1000000000000000003",
+          "username": "nelly",
+          "global_name": "Nelly",
+          "avatar_url": "https://cdn.example.com/avatars/nelly.png",
+          "avatar_decoration_data": { "asset": "https://cdn.example.com/decorations/ring.png" },
+          "primary_guild": { "tag": "MANA", "badge": "https://cdn.example.com/tags/mana.png" }
+        },
+        "nick": "Nelly (support)",
+        "roles": ["1300000000000000010", "1300000000000000011"],
+        "joined_at": "2024-06-14T12:00:00.000Z",
+        "bio": "I fix the bugs you find.",
+        "pronouns": "she/her",
+        "presence": {
+          "status": "idle",
+          "activities": [{ "type": 4, "name": "Custom Status", "state": "On ticket duty" }]
+        }
+      },
+      { "user": { "id": "1000000000000000001", "username": "wumpus" }, "roles": [] }
+    ],
+    "roles": [
+      { "id": "1300000000000000010", "name": "Staff", "color": 5793266, "position": 2 },
+      { "id": "1300000000000000011", "name": "Support", "color": 5763719, "position": 1 }
+    ],
+    "guild": { "id": "1300000000000000001", "name": "discord-mana" }
+  }
 }`;
 
 const CREATE_BODY_JS = `{
@@ -464,6 +503,15 @@ const Content = () => (
             </>,
           ],
           [
+            'data.members',
+            'object[]',
+            <>
+              The server&apos;s members, up to 1,000. See <a href="#members">Members and roles</a>.
+            </>,
+          ],
+          ['data.roles', 'object[]', "The server's roles, up to 250."],
+          ['data.guild', 'object', 'The server: id, name and icon.'],
+          [
             'secret',
             'boolean',
             <>
@@ -501,7 +549,7 @@ const Content = () => (
         Messages use Discord&apos;s API format, so you can pass what <InlineCode>GET /channels/:id/messages</InlineCode>{' '}
         or a gateway event gave you. Content, embeds, attachments, reactions, replies, Components v2 and system messages
         (joins, pins, boosts, calls and the rest, by <InlineCode>type</InlineCode>) all render. Text is shown as
-        written; markdown isn&apos;t parsed.
+        written; markdown isn&apos;t parsed, apart from user and role mentions.
       </p>
       <ul className={styles.list}>
         <li>
@@ -520,6 +568,85 @@ const Content = () => (
       <CodeBlock title="201 Created" samples={[{ label: 'JSON', code: CREATE_RESPONSE }]} />
       <p className={styles.p}>
         <InlineCode>url</InlineCode> is <InlineCode>null</InlineCode> for secret previews.
+      </p>
+    </Section>
+
+    <Section id="members" title="Members and roles">
+      <p className={styles.p}>
+        Send the server&apos;s members, roles and the server itself next to the messages, and the page shows them the
+        way someone in that server sees them. Authors get their nickname, the color of their highest colored role, their
+        avatar decoration and their server tag. <InlineCode>{'<@id>'}</InlineCode> mentions show the member&apos;s name
+        and <InlineCode>{'<@&id>'}</InlineCode> mentions the role&apos;s name and color. Clicking an author&apos;s name
+        or avatar, or a user mention, opens their profile popout. The popout is view only, with no buttons and no way
+        into the full profile. Users who aren&apos;t in <InlineCode>members</InlineCode> still get a popout made from
+        their message&apos;s <InlineCode>author</InlineCode>.
+      </p>
+      <CodeBlock samples={[{ label: 'JSON', code: MEMBERS_BODY }]} />
+      <H3 id="member-fields">Member fields</H3>
+      <p className={styles.p}>
+        Members use the shape Discord&apos;s API gives you for a guild member, so you can pass what{' '}
+        <InlineCode>GET /guilds/:id/members</InlineCode> returned. Only <InlineCode>user.id</InlineCode> and{' '}
+        <InlineCode>user.username</InlineCode> are required.
+      </p>
+      <Fields
+        rows={[
+          [
+            'user',
+            'object',
+            <>
+              <InlineCode>id</InlineCode>, <InlineCode>username</InlineCode>, <InlineCode>global_name</InlineCode>,{' '}
+              <InlineCode>avatar</InlineCode> or <InlineCode>avatar_url</InlineCode>,{' '}
+              <InlineCode>avatar_decoration_data</InlineCode>, <InlineCode>primary_guild</InlineCode> (the server tag),{' '}
+              <InlineCode>banner</InlineCode>, <InlineCode>accent_color</InlineCode>,{' '}
+              <InlineCode>public_flags</InlineCode> and <InlineCode>bot</InlineCode>.
+            </>,
+          ],
+          ['nick', 'string', 'The server nickname, shown instead of the display name.'],
+          ['roles', 'string[]', 'Role ids. The highest role with a color colors the name.'],
+          ['joined_at', 'string', 'When they joined the server, as an ISO 8601 timestamp.'],
+          ['avatar', 'string', 'The server avatar, shown in the popout.'],
+          ['avatar_decoration_data', 'object', "The server's avatar decoration, which wins over the user's."],
+        ]}
+      />
+      <p className={styles.p}>
+        Discord doesn&apos;t include the next fields in a guild member or a message author. They come from the user
+        profile endpoint or the gateway. They&apos;re optional extras for a fuller popout, and you can leave all of them
+        out.
+      </p>
+      <Fields
+        rows={[
+          ['bio', 'string', 'The About Me text.'],
+          ['pronouns', 'string', 'Shown next to the username.'],
+          ['banner', 'string', "The profile banner. Wins over the user's banner."],
+          ['accent_color', 'integer', 'The banner color when there is no banner image.'],
+          ['theme_colors', 'integer[2]', 'The two colors of a Nitro profile theme.'],
+          ['badges', 'object[]', 'Profile badges, each with an id, description, icon and optional link.'],
+          ['connected_accounts', 'object[]', 'Connections, each with a type, id, name and verified flag.'],
+          ['premium_since', 'string', 'When their Nitro subscription started.'],
+          [
+            'presence',
+            'object',
+            <>
+              <InlineCode>status</InlineCode> (online, idle, dnd or offline) and <InlineCode>activities</InlineCode> in
+              the gateway&apos;s format, custom status included.
+            </>,
+          ],
+        ]}
+      />
+      <H3 id="roles-and-server">Roles and the server</H3>
+      <Fields
+        rows={[
+          ['roles[].id', 'string', 'The role id that members and mentions refer to. Required.'],
+          ['roles[].name', 'string', 'Required.'],
+          ['roles[].color', 'integer', 'The role color, 0 for none.'],
+          ['roles[].colors', 'object', 'Gradient colors, with primary_color, secondary_color and tertiary_color.'],
+          ['roles[].position', 'integer', 'Higher roles come first and color the name.'],
+          ['guild', 'object', 'id and name (both required) and icon.'],
+        ]}
+      />
+      <p className={styles.p}>
+        Images are never copied. Every image field takes either Discord&apos;s image hash, which loads from
+        Discord&apos;s CDN like the client does, or an http or https URL you host yourself.
       </p>
     </Section>
 
