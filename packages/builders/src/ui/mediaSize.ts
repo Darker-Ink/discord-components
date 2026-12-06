@@ -195,7 +195,10 @@ const prepareComponent = (
     // A received File component carries the file's name and size.
     if (file != null) Object.assign(result, { name: result.name ?? file.filename, size: result.size ?? file.size });
   }
-  if (Array.isArray(result.items))
+  // A collapsible's items hold components; a gallery's are media.
+  if (Array.isArray(result.items) && result.type === 24)
+    result.items = (result.items as Record<string, unknown>[]).map((item) => prepareComponent(item, resolve));
+  else if (Array.isArray(result.items))
     result.items = (result.items as APIMediaGalleryItem[]).map((item) => ({
       ...item,
       media: prepareMedia(item.media, resolve),

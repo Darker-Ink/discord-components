@@ -36,6 +36,7 @@ import {
   ImageTextIcon,
   LinkIcon,
   MinusIcon,
+  MoreHorizontalIcon,
   PlusSmallIcon,
   ReactionIcon,
   SettingsIcon,
@@ -51,12 +52,18 @@ import {
   useBuilderNode,
   useNodeIssues,
   type ButtonNode,
+  type CollapsibleItemNode,
+  type CollapsibleNode,
   type ContainerNode,
   type MediaGalleryItemNode,
   type MediaGalleryNode,
+  type MenuActionItemNode,
+  type MenuGroupNode,
+  type OverflowMenuNode,
   type SectionNode,
   type SelectOptionNode,
   type SeparatorNode,
+  type SlotName,
   type StringSelectNode,
 } from '../core';
 import { NodeToolbarButton, NodeToolbarPopoutButton } from './NodeToolbar';
@@ -304,7 +311,7 @@ const SortableList = ({
   children,
 }: {
   parentId: string;
-  slot: 'options' | 'items';
+  slot: SlotName;
   uids: string[];
   horizontal?: boolean;
   children: ReactNode;
@@ -599,7 +606,7 @@ export const SectionAccessoryGhost = ({ uid }: { uid: string }) => {
   const { actions } = useBuilderContext();
   const ui = useBuilderUIStore();
   const restrictions = useBuilderRestrictions();
-  const add = (type: 'thumbnail' | 'button') => {
+  const add = (type: 'thumbnail' | 'button' | 'overflow-menu') => {
     const accessory = actions.insert(uid, 'accessory', 0, type);
     if (accessory != null) ui.set({ selectedId: accessory });
   };
@@ -617,6 +624,12 @@ export const SectionAccessoryGhost = ({ uid }: { uid: string }) => {
           Button
         </button>
       ) : null}
+      {isComponentAllowed(restrictions, 'overflowMenu') ? (
+        <button type="button" className={styles.accessoryChoice} onClick={() => add('overflow-menu')}>
+          <MoreHorizontalIcon size="xs" color="currentColor" />
+          Menu
+        </button>
+      ) : null}
     </div>
   );
 };
@@ -629,8 +642,15 @@ export const SectionTools = ({ uid }: { uid: string }) => {
   const ui = useBuilderUIStore();
   const node = useBuilderNode<SectionNode>(uid);
   const restrictions = useBuilderRestrictions();
-  const current = node?.accessory?.type === 11 ? 'thumbnail' : node?.accessory?.type === 2 ? 'button' : null;
-  const set = (type: 'thumbnail' | 'button' | 'link-button') => {
+  const current =
+    node?.accessory?.type === 11
+      ? 'thumbnail'
+      : node?.accessory?.type === 2
+        ? 'button'
+        : node?.accessory?.type === 25
+          ? 'overflowMenu'
+          : null;
+  const set = (type: 'thumbnail' | 'button' | 'link-button' | 'overflow-menu') => {
     const accessory = actions.batch(() => {
       if (node?.accessory != null) actions.remove(node.accessory.uid);
       return actions.insert(uid, 'accessory', 0, type);
@@ -669,6 +689,15 @@ export const SectionTools = ({ uid }: { uid: string }) => {
           {isComponentAllowed(restrictions, 'linkButton') ? (
             <MenuItem id="link-button" label="Link button" icon={LinkIcon} action={() => set('link-button')} />
           ) : null}
+          {isComponentAllowed(restrictions, 'overflowMenu') ? (
+            <MenuItem
+              id="overflow-menu"
+              label="Overflow menu"
+              icon={MoreHorizontalIcon}
+              action={() => set('overflow-menu')}
+              disabled={current === 'overflowMenu'}
+            />
+          ) : null}
           {node?.accessory != null ? (
             <MenuItem
               id="remove"
@@ -685,7 +714,15 @@ export const SectionTools = ({ uid }: { uid: string }) => {
         <Tooltip text="Accessory">
           <button type="button" data-builder-nodrag className={styles.toolbarText} aria-label="Accessory" {...props}>
             <ImageTextIcon size="sm" color="currentColor" />
-            <span>{current === 'thumbnail' ? 'Thumbnail' : current === 'button' ? 'Button' : 'Accessory'}</span>
+            <span>
+              {current === 'thumbnail'
+                ? 'Thumbnail'
+                : current === 'button'
+                  ? 'Button'
+                  : current === 'overflowMenu'
+                    ? 'Menu'
+                    : 'Accessory'}
+            </span>
           </button>
         </Tooltip>
       )}
@@ -773,3 +810,223 @@ export const ContainerTools = ({ uid }: { uid: string }) => {
 };
 
 ContainerTools.displayName = 'ContainerTools';
+
+// ---------------------------------------------------------------------------------------------------------
+// Collapsibles and overflow menus (new in the client, build 688118; not documented yet)
+
+const CollapsibleItemRow = ({ uid, index }: { uid: string; index: number }) => {
+  const { actions } = useBuilderContext();
+  const node = useBuilderNode<CollapsibleItemNode>(uid);
+  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem(uid);
+  if (node == null) return null;
+  const name = node.label || `Item ${index + 1}`;
+  return (
+    <li ref={setNodeRef} style={style} className={clsx(styles.option, { [styles.dragging]: isDragging })}>
+      <button type="button" className={styles.grip} aria-label={`Move ${name}`} {...attributes} {...listeners}>
+        <DragIcon size="xs" color="currentColor" />
+      </button>
+      <div className={styles.optionFields}>
+        <NodeTextInput uid={uid} field="label" label="Title" />
+        <NodeTextInput uid={uid} field="description" label="Description" placeholder="Optional" />
+        <NodeSwitch uid={uid} field="expanded" label="Open by default" />
+      </div>
+      <Tooltip text="Remove item">
+        <button
+          type="button"
+          className={styles.removeOption}
+          aria-label={`Remove ${name}`}
+          onClick={() => actions.remove(uid)}
+        >
+          <TrashIcon size="xs" color="currentColor" />
+        </button>
+      </Tooltip>
+    </li>
+  );
+};
+
+/** A collapsible's items: their titles, descriptions and whether they start open; reorder, add and remove. */
+const CollapsiblePopout = ({ uid }: { uid: string }) => {
+  const { actions } = useBuilderContext();
+  const node = useBuilderNode<CollapsibleNode>(uid);
+  if (node == null) return null;
+  return (
+    <PopoutPanel
+      title="Collapsible"
+      width={360}
+      height="min(520px, calc(100vh - 32px))"
+      footer={
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={{ type: 'icon', asset: PlusSmallIcon }}
+          text="Add item"
+          onClick={() => actions.insert(uid, 'items', -1, 'collapsible-item')}
+        />
+      }
+    >
+      <SortableList parentId={uid} slot="items" uids={node.items.map((item) => item.uid)}>
+        <ol className={styles.options} aria-label="Items">
+          {node.items.map((item, index) => (
+            <CollapsibleItemRow key={item.uid} uid={item.uid} index={index} />
+          ))}
+        </ol>
+      </SortableList>
+    </PopoutPanel>
+  );
+};
+
+export const CollapsibleTools = ({ uid }: { uid: string }) => (
+  <NodeToolbarPopoutButton icon={SettingsIcon} label="Items" renderPopout={() => <CollapsiblePopout uid={uid} />} />
+);
+
+CollapsibleTools.displayName = 'CollapsibleTools';
+
+const MENU_ITEM_STYLES = [
+  { style: 1, label: 'Default', color: ButtonColors.PRIMARY },
+  { style: 2, label: 'Danger', color: ButtonColors.RED },
+  { style: 3, label: 'Link', color: ButtonColors.PRIMARY },
+] as const;
+
+/** The patch that turns a menu item into another style, moving it between `custom_id` and `url`. */
+export const restyleMenuItem = (node: MenuActionItemNode, style: number): Record<string, unknown> => {
+  const value = node as unknown as Record<string, unknown>;
+  if (style === 3) return { style, url: value.url ?? 'https://discord-mana.dev', custom_id: undefined };
+  return { style, custom_id: value.custom_id ?? `menu-item-${randomId()}`, url: undefined };
+};
+
+const MenuItemRow = ({ uid }: { uid: string }) => {
+  const { actions } = useBuilderContext();
+  const node = useBuilderNode<MenuActionItemNode>(uid);
+  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem(uid);
+  if (node == null) return null;
+  const name = node.label || 'item';
+  return (
+    <li ref={setNodeRef} style={style} className={clsx(styles.option, { [styles.dragging]: isDragging })}>
+      <button type="button" className={styles.grip} aria-label={`Move ${name}`} {...attributes} {...listeners}>
+        <DragIcon size="xs" color="currentColor" />
+      </button>
+      <div className={styles.optionFields}>
+        <NodeTextInput uid={uid} field="label" label="Label" />
+        <NodeTextInput uid={uid} field="description" label="Description" placeholder="Optional" />
+        <NodeTextInput
+          uid={uid}
+          field="emoji"
+          label="Emoji"
+          placeholder="Optional"
+          format={(value) => formatEmoji(value as APIMessageComponentEmoji | undefined)}
+          parse={parseEmoji}
+        />
+        <div className={styles.menuItemStyles} role="radiogroup" aria-label={`Style of ${name}`}>
+          {MENU_ITEM_STYLES.map((option) => (
+            <LegacyButton
+              key={option.style}
+              role="radio"
+              aria-checked={node.style === option.style}
+              color={option.color}
+              size={ButtonSizes.SMALL}
+              className={clsx(styles.styleOption, { [styles.styleSelected]: node.style === option.style })}
+              onClick={() => actions.update(uid, restyleMenuItem(node, option.style))}
+            >
+              <span className={styles.styleLabel}>
+                {option.label}
+                {option.style === 3 ? <WindowLaunchIcon size="xs" color="currentColor" /> : null}
+              </span>
+            </LegacyButton>
+          ))}
+        </div>
+        {node.style === 3 ? (
+          <NodeTextInput uid={uid} field="url" label="URL" placeholder="https://…" />
+        ) : (
+          <NodeTextInput uid={uid} field="custom_id" label="Custom ID" />
+        )}
+        <NodeSwitch uid={uid} field="disabled" label="Disabled" />
+      </div>
+      <Tooltip text="Remove item">
+        <button
+          type="button"
+          className={styles.removeOption}
+          aria-label={`Remove ${name}`}
+          onClick={() => actions.remove(uid)}
+        >
+          <TrashIcon size="xs" color="currentColor" />
+        </button>
+      </Tooltip>
+    </li>
+  );
+};
+
+const MenuGroupEditor = ({ uid, index, removable }: { uid: string; index: number; removable: boolean }) => {
+  const { actions } = useBuilderContext();
+  const node = useBuilderNode<MenuGroupNode>(uid);
+  if (node == null) return null;
+  return (
+    <section className={styles.menuGroup} aria-label={node.label || `Group ${index + 1}`}>
+      <div className={styles.menuGroupHeader}>
+        <NodeTextInput uid={uid} field="label" label={`Group ${index + 1} heading`} placeholder="Optional" />
+        {removable ? (
+          <Tooltip text="Remove group">
+            <button
+              type="button"
+              className={styles.removeOption}
+              aria-label={`Remove group ${index + 1}`}
+              onClick={() => actions.remove(uid)}
+            >
+              <TrashIcon size="xs" color="currentColor" />
+            </button>
+          </Tooltip>
+        ) : null}
+      </div>
+      <SortableList parentId={uid} slot="components" uids={node.components.map((item) => item.uid)}>
+        <ol className={styles.options} aria-label={`Items of group ${index + 1}`}>
+          {node.components.map((item) => (
+            <MenuItemRow key={item.uid} uid={item.uid} />
+          ))}
+        </ol>
+      </SortableList>
+      <Button
+        variant="secondary"
+        size="sm"
+        icon={{ type: 'icon', asset: PlusSmallIcon }}
+        text="Add item"
+        onClick={() => actions.insert(uid, 'components', -1, 'menu-action-item')}
+      />
+    </section>
+  );
+};
+
+/** An overflow menu's groups and their items: labels, emoji, styles, custom IDs or links. */
+const OverflowMenuPopout = ({ uid }: { uid: string }) => {
+  const { actions } = useBuilderContext();
+  const node = useBuilderNode<OverflowMenuNode>(uid);
+  if (node == null) return null;
+  return (
+    <PopoutPanel
+      title="Overflow menu"
+      width={380}
+      height="min(560px, calc(100vh - 32px))"
+      footer={
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={{ type: 'icon', asset: PlusSmallIcon }}
+          text="Add group"
+          onClick={() => actions.insert(uid, 'groups', -1, 'menu-group')}
+        />
+      }
+    >
+      {node.groups.map((group, index) => (
+        <MenuGroupEditor key={group.uid} uid={group.uid} index={index} removable={node.groups.length > 1} />
+      ))}
+    </PopoutPanel>
+  );
+};
+
+export const OverflowMenuTools = ({ uid }: { uid: string }) => (
+  <NodeToolbarPopoutButton
+    icon={SettingsIcon}
+    label="Menu items"
+    renderPopout={() => <OverflowMenuPopout uid={uid} />}
+  />
+);
+
+OverflowMenuTools.displayName = 'OverflowMenuTools';

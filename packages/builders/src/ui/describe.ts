@@ -40,6 +40,14 @@ export const nodeSummary = (node: BuilderNode, kind: NodeKind): string | undefin
     }
     case 'file':
       return (value.file as { url?: string } | undefined)?.url;
+    case 'collapsibleItem':
+    case 'menuActionItem':
+    case 'menuGroup':
+      return pick('label', 'description');
+    case 'collapsible': {
+      const first = (value.items as { label?: string }[] | undefined)?.[0]?.label;
+      return first?.trim() ? first.replace(/\s+/g, ' ').trim() : undefined;
+    }
     default:
       return undefined;
   }

@@ -1,10 +1,20 @@
-import { createContext, Fragment, useContext, useMemo, type ReactNode } from 'react';
+import {
+  createContext,
+  Fragment,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react';
 import clsx from 'clsx';
 import { HiddenVisually, Menu, MenuItem } from '@discord-mana/components';
 import { PlusSmallIcon } from '@discord-mana/icons';
 import {
   ActionRow,
   AutoMeasuredNestedContainer,
+  Collapsible,
   ComponentButton,
   ComponentLayoutRoot,
   ComponentMediaGallery,
@@ -16,6 +26,7 @@ import {
   File,
   MessageMarkdownRendererContext,
   messageComponentsStyles,
+  OverflowMenu,
   Section,
   Separator,
   StringSelect,
@@ -24,7 +35,9 @@ import {
   UnknownComponent,
   useMeasuredWidth,
   type APIMessageComponent,
+  type CollapsibleComponent,
   type MessageComponent,
+  type OverflowMenuComponent,
 } from '@discord-mana/messages';
 import {
   useAllowedTemplates,
@@ -35,17 +48,21 @@ import {
   useBuilderSelector,
   type BuilderDocument,
   type BuilderNode,
+  type CollapsibleItemNode,
+  type CollapsibleNode,
   type NodeKind,
   type SlotName,
   type TemplateType,
 } from '../core';
 import { BuilderTextField } from './BuilderTextField';
-import { BUTTON_LABEL_PLACEHOLDER, ButtonLabelEditor } from './ButtonLabelEditor';
+import { BUTTON_LABEL_PLACEHOLDER, ButtonLabelEditor, OverlayTextEditor } from './ButtonLabelEditor';
 import {
   ButtonTools,
+  CollapsibleTools,
   ContainerTools,
   FileTools,
   GalleryItemsEditor,
+  OverflowMenuTools,
   SectionAccessoryGhost,
   SectionTools,
   SelectTools,
@@ -99,6 +116,12 @@ const prepare = (api: Record<string, unknown>, resolve: AttachmentResolver): API
 // A section without an accessory yet still renders (with a placeholder where the accessory goes).
 const PLACEHOLDER_ACCESSORY = 'placeholder-accessory';
 
+// A collapsible's toggles open and close its items while editing too (that sets whether they start open).
+const COLLAPSIBLE_TOGGLE = 'button[slot="trigger"]';
+
+// A collapsible's item without components yet shows a placeholder to drop or add them in (`<prefix><item uid>`).
+const PLACEHOLDER_ITEM = 'placeholder-item:';
+
 /**
  * The client's component records for the document, keyed by node. Lists are rebuilt from the nodes, so an empty
  * row or container (invalid, but a step on the way) still has a record to draw.
@@ -141,6 +164,33 @@ const buildRecords = (doc: BuilderDocument, resolve: AttachmentResolver): Record
         } as MessageComponent;
         break;
       }
+      case 'collapsible': {
+        const items = slotChildren(node, 'items').map((child, itemIndex) => {
+          const item = child as CollapsibleItemNode;
+          const components = slotChildren(item, 'components')
+            .map((grandchild, index) => build(grandchild, kindOf(doc, grandchild), [...path, itemIndex, index]))
+            .filter((grandchild) => grandchild != null);
+          return {
+            label: item.label,
+            description: item.description,
+            expanded: item.expanded ?? false,
+            components:
+              components.length > 0
+                ? components
+                : [{ type: ComponentType.TextDisplay, id: `${PLACEHOLDER_ITEM}${item.uid}` } as MessageComponent],
+          };
+        });
+        record = { type: ComponentType.Collapsible, id, items } as MessageComponent;
+        break;
+      }
+      case 'overflowMenu':
+        // A menu without items yet still shows its button (the client draws nothing for it).
+        record = createComponent(prepare(nodeToJSON(node, kind), resolve), path) ?? {
+          type: ComponentType.OverflowMenu,
+          id,
+          groups: [],
+        };
+        break;
       case 'unknown':
         record = { type: (node as { type: number }).type, id } as unknown as MessageComponent;
         break;
@@ -165,17 +215,21 @@ const useRecords = () => {
   return records;
 };
 
-/** Children of a list, each followed by the client's hidden comma (like its `renderComponents`). */
+/** Children of a list, with the client's hidden comma between them (like its `renderComponents`). */
 const renderChildrenOf =
   ({ uidOf }: Records) =>
   (components: readonly MessageComponent[]): ReactNode =>
-    components.map((component) => {
+    components.map((component, index) => {
+      if (typeof component.id === 'string' && component.id.startsWith(PLACEHOLDER_ITEM)) {
+        const itemUid = component.id.slice(PLACEHOLDER_ITEM.length);
+        return <EmptyList key={itemUid} parentId={itemUid} slot="components" hint="Empty item" registerList={false} />;
+      }
       const uid = uidOf.get(component);
       if (uid == null) return null;
       return (
         <Fragment key={uid}>
           <EditableComponent uid={uid} />
-          <HiddenVisually>,</HiddenVisually>
+          {index !== components.length - 1 ? <HiddenVisually>,</HiddenVisually> : null}
         </Fragment>
       );
     });
@@ -248,17 +302,21 @@ const EmptyList = ({
   slot,
   hint,
   className,
+  registerList = true,
 }: {
   parentId: string;
   slot: SlotName;
   hint: string;
   className?: string;
+  /** Whether this is the list's drop target (`false` when its parent registers a bigger one). */
+  registerList?: boolean;
 }) => {
   const ui = useBuilderUIStore();
   return (
     <div
       className={clsx(styles.empty, className)}
       ref={(element) => {
+        if (!registerList) return;
         if (element != null) ui.lists.set(listKey(parentId, slot), element);
         else ui.lists.delete(listKey(parentId, slot));
       }}
@@ -519,6 +577,44 @@ export const EditableComponent = ({ uid }: { uid: string }) => {
         </NodeFrame>
       );
     }
+    case 'collapsible':
+      return (
+        <NodeFrame
+          uid={uid}
+          kind={kind}
+          disabled={disabled}
+          passThrough={COLLAPSIBLE_TOGGLE}
+          tools={
+            !disabled ? (
+              <>
+                <CollapsibleTools uid={uid} />
+                <NodeToolbarSeparator />
+                <AddChildButton parentId={uid} slot="items" variant="toolbar" label="Add item" />
+              </>
+            ) : undefined
+          }
+        >
+          <EditableCollapsible
+            uid={uid}
+            record={record as CollapsibleComponent}
+            renderChildren={renderChildren}
+            editing={selected && !disabled}
+            disabled={disabled}
+          />
+        </NodeFrame>
+      );
+    case 'overflowMenu':
+      return (
+        <NodeFrame
+          uid={uid}
+          kind={kind}
+          disabled={disabled}
+          className={styles.inline}
+          tools={<OverflowMenuTools uid={uid} />}
+        >
+          <OverflowMenu {...(record as OverflowMenuComponent)} />
+        </NodeFrame>
+      );
     default:
       return (
         <NodeFrame uid={uid} kind="unknown" disabled={disabled}>
@@ -529,3 +625,138 @@ export const EditableComponent = ({ uid }: { uid: string }) => {
 };
 
 EditableComponent.displayName = 'EditableComponent';
+
+// What a selected collapsible shows for an empty title, and for an item without a description.
+const ITEM_LABEL_PLACEHOLDER = 'Title';
+const ITEM_DESCRIPTION_PLACEHOLDER = 'Description';
+
+/** The `part` (0: title, 1: description) of item `index`'s toggle, in a collapsible's frame. */
+const findItemText = (index: number, part: 0 | 1) => (frame: HTMLElement) =>
+  frame.querySelectorAll<HTMLElement>(`:scope > div > div > ${COLLAPSIBLE_TOGGLE}`)[index]?.firstElementChild?.children[
+    part
+  ] as HTMLElement | null;
+
+const CollapsibleItemEditors = ({
+  frameId,
+  item,
+  index,
+}: {
+  frameId: string;
+  item: CollapsibleItemNode;
+  index: number;
+}) => {
+  const findLabel = useMemo(() => findItemText(index, 0), [index]);
+  const findDescription = useMemo(() => findItemText(index, 1), [index]);
+  return (
+    <>
+      <OverlayTextEditor
+        frameId={frameId}
+        uid={item.uid}
+        field="label"
+        value={item.label ?? ''}
+        emptyValue=""
+        findTarget={findLabel}
+        placeholder={ITEM_LABEL_PLACEHOLDER}
+        aria-label={`Title of item ${index + 1}`}
+      />
+      <OverlayTextEditor
+        frameId={frameId}
+        uid={item.uid}
+        field="description"
+        value={item.description ?? ''}
+        findTarget={findDescription}
+        placeholder={ITEM_DESCRIPTION_PLACEHOLDER}
+        aria-label={`Description of item ${index + 1}`}
+      />
+    </>
+  );
+};
+
+CollapsibleItemEditors.displayName = 'CollapsibleItemEditors';
+
+/**
+ * A collapsible, drawn by @discord-mana/messages. Opening and closing an item sets its `expanded` (whether it
+ * starts open, the one state the API has); open items take drops. Selected, its titles and descriptions are
+ * edited in place, and empty ones show placeholders.
+ */
+const EditableCollapsible = ({
+  uid,
+  record,
+  renderChildren,
+  editing,
+  disabled,
+}: {
+  uid: string;
+  record: CollapsibleComponent;
+  renderChildren: (components: readonly MessageComponent[]) => ReactNode;
+  editing: boolean;
+  disabled: boolean;
+}) => {
+  const { actions } = useBuilderContext();
+  const ui = useBuilderUIStore();
+  const node = useBuilderNode<CollapsibleNode>(uid);
+  const items = node?.items;
+
+  // Each item's components are a drop target: their element, registered under the item's uid.
+  const elements = useRef(new Map<number, HTMLDivElement>());
+  const itemContentRef = useCallback((index: number, element: HTMLDivElement | null) => {
+    if (element != null) elements.current.set(index, element);
+    else elements.current.delete(index);
+  }, []);
+  useLayoutEffect(() => {
+    const keys = (items ?? []).map((item, index) => {
+      const key = listKey(item.uid, 'components');
+      const element = elements.current.get(index);
+      if (element != null) ui.lists.set(key, element);
+      return key;
+    });
+    return () => {
+      for (const key of keys) ui.lists.delete(key);
+    };
+  }, [items, ui]);
+
+  const onExpandedChange = useCallback(
+    (keys: Set<string>) => {
+      if (disabled || items == null) return;
+      actions.batch(() => {
+        items.forEach((item, index) => {
+          const open = keys.has(String(index));
+          if (open !== (item.expanded === true)) actions.update(item.uid, { expanded: open ? true : undefined });
+        });
+      });
+    },
+    [actions, disabled, items],
+  );
+
+  const shown = useMemo(
+    () =>
+      editing
+        ? {
+            ...record,
+            items: record.items.map((item) => ({
+              ...item,
+              label: item.label || ITEM_LABEL_PLACEHOLDER,
+              description: item.description || ITEM_DESCRIPTION_PLACEHOLDER,
+            })),
+          }
+        : record,
+    [editing, record],
+  );
+
+  if (record.items.length === 0) return <EmptyList parentId={uid} slot="items" hint="Empty collapsible" />;
+  return (
+    <>
+      <Collapsible
+        {...shown}
+        renderComponents={renderChildren}
+        onExpandedChange={disabled ? undefined : onExpandedChange}
+        itemContentRef={itemContentRef}
+      />
+      {editing && items != null
+        ? items.map((item, index) => <CollapsibleItemEditors key={item.uid} frameId={uid} item={item} index={index} />)
+        : null}
+    </>
+  );
+};
+
+EditableCollapsible.displayName = 'EditableCollapsible';

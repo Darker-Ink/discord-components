@@ -1055,6 +1055,115 @@ await step(
   },
 );
 
+await step('collapsibles and overflow menus: open, edit in place, drop inside, and edit menu items', async () => {
+  await loadDraft({
+    flags: 32768,
+    components: [
+      { type: 9, components: [{ type: 10, content: 'Release notes' }] },
+      {
+        type: 24,
+        items: [
+          { label: 'Details', expanded: true, components: [{ type: 10, content: 'Inside' }] },
+          { label: 'More', components: [{ type: 10, content: 'Hidden' }] },
+        ],
+      },
+      { type: 1, components: [{ type: 2, style: 1, label: 'Go', custom_id: 'go' }] },
+    ],
+  });
+  const collapsible = nodeOfKind('collapsible');
+  await shot('40-collapsible');
+  // The chevron opens an item (its initial state, `expanded`), like Discord's.
+  const triggers = collapsible.locator('button[slot="trigger"]');
+  const second = await triggers.nth(1).boundingBox();
+  await page.mouse.click(second.x + second.width - 12, second.y + second.height / 2);
+  await settle(500);
+  assert.equal((await draft()).components[1].items[1].expanded, true, 'the second item opened');
+  await triggers.nth(1).click({ position: { x: second.width - 12, y: second.height / 2 } });
+  await settle(500);
+  assert.equal((await draft()).components[1].items[1].expanded, undefined, 'and closed');
+  // Titles and descriptions are edited in place.
+  await collapsible.getByRole('textbox', { name: 'Title of item 1' }).click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' and fixes', { delay: 5 });
+  await page.keyboard.press('Enter');
+  await collapsible.getByRole('textbox', { name: 'Description of item 1' }).click();
+  await page.keyboard.type('What changed', { delay: 5 });
+  await page.keyboard.press('Enter');
+  await settle();
+  let json = await draft();
+  assert.equal(json.components[1].items[0].label, 'Details and fixes');
+  assert.equal(json.components[1].items[0].description, 'What changed');
+  // A Text dropped into an open item lands in that item.
+  const inside = await nodeOfKind('textDisplay', 1).boundingBox();
+  await dragFromPalette('Text', { x: inside.x + 40, y: inside.y + inside.height - 2 });
+  json = await draft();
+  assert.deepEqual(
+    json.components[1].items[0].components.map((component) => component.type),
+    [10, 10],
+  );
+  await page.keyboard.type('Dropped inside', { delay: 5 });
+  await deselect();
+  // A section's accessory can be an overflow menu.
+  await nodeOfKind('section').click({ position: { x: 4, y: 4 } });
+  await page.locator('[data-builder-canvas]').getByRole('button', { name: 'Menu', exact: true }).click();
+  await settle();
+  assert.equal((await draft()).components[0].accessory?.type, 25);
+  assert.equal(await selectedKind(), 'overflowMenu');
+  assert.equal(await page.getByRole('menu').count(), 0, 'editing doesn’t open Discord’s menu');
+  // Its items: label, emoji, style, URL or custom ID, and groups.
+  await page.getByRole('toolbar').getByRole('button', { name: 'Menu items' }).click();
+  await settle(300);
+  const editor = page.getByRole('dialog', { name: 'Overflow menu' });
+  await editor.getByLabel('Label').first().fill('Read online');
+  await editor.getByLabel('Emoji').first().fill('📖');
+  await editor
+    .getByRole('radiogroup', { name: /^Style of/ })
+    .getByRole('radio', { name: /Link/ })
+    .click();
+  await editor.getByLabel('URL').fill('https://example.com/notes');
+  await editor.getByRole('button', { name: 'Add item' }).click();
+  await settle();
+  await editor.getByLabel('Label').nth(1).fill('Report a bug');
+  await editor
+    .getByRole('radiogroup', { name: /^Style of Report/ })
+    .getByRole('radio', { name: 'Danger' })
+    .click();
+  await editor.getByRole('button', { name: 'Add group' }).click();
+  await settle();
+  await editor.getByLabel('Group 2 heading').fill('More');
+  await shot('41-overflow-menu-editor');
+  await page.keyboard.press('Escape');
+  json = await draft();
+  const [links, more] = json.components[0].accessory.groups;
+  assert.deepEqual(links.components[0], {
+    type: 26,
+    style: 3,
+    label: 'Read online',
+    emoji: { name: '📖' },
+    url: 'https://example.com/notes',
+  });
+  assert.equal(links.components[1].style, 2);
+  assert.match(links.components[1].custom_id, /^menu-item-/);
+  assert.equal(more.label, 'More');
+  assert.equal(more.components.length, 1);
+  // And a row of buttons takes one too (it uses one of the row's five places).
+  await nodeOfKind('button').click();
+  await page.keyboard.press('Escape');
+  await paletteItem('Overflow menu').click();
+  await settle(300);
+  json = await draft();
+  assert.deepEqual(
+    json.components[2].components.map((component) => component.type),
+    [2, 25],
+  );
+  await deselect();
+  await openTab('Issues');
+  await shot('42-collapsible-overflow-built');
+  // Only the builder site's usual warning remains: interactive parts need an application's webhook.
+  assert.equal(await page.getByRole('list', { name: /^0 errors, \d+ warnings$/ }).count(), 1, 'no errors');
+  fs.writeFileSync(path.join(OUT, 'built-collapsible.json'), JSON.stringify(json, null, 2));
+});
+
 await step('every theme renders on desktop', async () => {
   await startFrom('^Example$');
   for (const theme of THEMES) {
@@ -1378,6 +1487,62 @@ for (const phone of PHONES) {
     assert.equal(json.embeds, undefined);
   });
 
+  await step(`${phone.name}: open a collapsible, edit its title, and edit an overflow menu`, async () => {
+    await m.evaluate(() =>
+      localStorage.setItem(
+        'discord-mana-builder:draft',
+        JSON.stringify({
+          flags: 32768,
+          components: [
+            {
+              type: 9,
+              components: [{ type: 10, content: 'Release notes' }],
+              accessory: {
+                type: 25,
+                groups: [{ components: [{ type: 26, style: 1, label: 'Pin', custom_id: 'pin' }] }],
+              },
+            },
+            { type: 24, items: [{ label: 'Details', components: [{ type: 10, content: 'Inside' }] }] },
+          ],
+        }),
+      ),
+    );
+    await m.reload({ waitUntil: 'networkidle' });
+    await m.waitForTimeout(500);
+    const saved = () => m.evaluate(() => JSON.parse(localStorage.getItem('discord-mana-builder:draft')));
+    const collapsible = m.locator('[data-builder-canvas] [data-builder-kind="collapsible"]');
+    const trigger = await collapsible.locator('button[slot="trigger"]').boundingBox();
+    await m.touchscreen.tap(trigger.x + trigger.width - 12, trigger.y + trigger.height / 2);
+    await m.waitForTimeout(600);
+    assert.equal((await saved()).components[1].items[0].expanded, true, 'the chevron opened the item');
+    await collapsible.getByRole('textbox', { name: 'Title of item 1' }).tap();
+    await m.waitForTimeout(300);
+    await m.keyboard.press('End');
+    await m.keyboard.type(' (2.4)', { delay: 10 });
+    await m.waitForTimeout(500);
+    assert.equal((await saved()).components[1].items[0].label, 'Details (2.4)');
+    await mshot('18-collapsible');
+    await done();
+    await m.locator('[data-builder-canvas] [data-builder-kind="overflowMenu"]').tap();
+    await m.waitForTimeout(300);
+    await m.getByRole('toolbar').getByRole('button', { name: 'Menu items' }).tap();
+    await m.waitForTimeout(400);
+    const editor = m.getByRole('dialog', { name: 'Overflow menu' });
+    await editor.getByLabel('Label').first().fill('Pin to profile');
+    await m.waitForTimeout(400);
+    const box = await editor.boundingBox();
+    const viewport = m.viewportSize();
+    assert.ok(box.x >= 0 && box.x + box.width <= viewport.width + 1, 'the menu editor fits the screen');
+    await mshot('19-overflow-menu-editor');
+    assert.equal((await saved()).components[0].accessory.groups[0].components[0].label, 'Pin to profile');
+    await m.keyboard.press('Escape');
+    await m.waitForTimeout(200);
+    await done();
+    await m.evaluate(() => localStorage.removeItem('discord-mana-builder:draft'));
+    await m.reload({ waitUntil: 'networkidle' });
+    await m.waitForTimeout(400);
+  });
+
   await step(`${phone.name}: no page errors`, async () => {
     assert.deepEqual(
       mobileErrors.map((error) => error.slice(0, 300)),
@@ -1493,6 +1658,9 @@ if (playgroundUp && exported != null && fs.existsSync(path.join(OUT, 'built-cv2.
         exported,
         '--payload',
         path.join(OUT, 'built-cv2.json'),
+        ...(fs.existsSync(path.join(OUT, 'built-collapsible.json'))
+          ? ['--payload', path.join(OUT, 'built-collapsible.json')]
+          : []),
         '--out',
         path.join(OUT, 'parity'),
       ],

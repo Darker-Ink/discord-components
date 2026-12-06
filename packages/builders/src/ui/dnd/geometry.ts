@@ -14,13 +14,22 @@ export interface SlotGeometry {
   depth: number;
 }
 
-// Lists the canvas draws. Select options and gallery items are reordered in their own editors.
+// Lists the canvas draws. Select options, gallery and collapsible items and menu groups are reordered in their
+// own editors.
 const CANVAS_SLOTS: Partial<Record<NodeKind, readonly SlotName[]>> = {
   embed: ['fields'],
   actionRow: ['components'],
   section: ['components', 'accessory'],
   container: ['components'],
+  collapsibleItem: ['components'],
 };
+
+// Lists that aren't drop targets themselves but hold some: a collapsible's items (each takes components).
+const PASS_THROUGH_SLOTS: Partial<Record<NodeKind, SlotName>> = { collapsible: 'items' };
+
+/** Whether a node's lists are on screen: a collapsible's item shows its components only while open. */
+const isShown = (node: object, kind: NodeKind) =>
+  kind !== 'collapsibleItem' || (node as { expanded?: boolean }).expanded === true;
 
 export type IsValidSlot = (slot: DropSlot) => boolean;
 
@@ -30,6 +39,14 @@ export const walkLists = (
   visit: (parentId: string | null, slot: SlotName, depth: number) => void,
 ) => {
   const visitNode = (node: object, uid: string, kind: NodeKind, depth: number) => {
+    const through = PASS_THROUGH_SLOTS[kind];
+    if (through != null) {
+      for (const child of slotChildren(node, through)) {
+        const location = findNode(doc, child.uid);
+        if (location != null) visitNode(child, child.uid, location.kind, depth);
+      }
+    }
+    if (!isShown(node, kind)) return;
     for (const slot of CANVAS_SLOTS[kind] ?? []) {
       visit(uid, slot, depth);
       for (const child of slotChildren(node, slot)) {

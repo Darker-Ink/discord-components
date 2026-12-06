@@ -21,30 +21,54 @@ const COPIED_STYLES = [
 /** What an empty label shows while its button is selected. */
 export const BUTTON_LABEL_PLACEHOLDER = 'Label';
 
+export interface OverlayTextEditorProps {
+  /** The node frame the text is drawn in: the editor is positioned in it, and Enter goes back to it. */
+  frameId: string;
+  /** The node whose `field` is edited: the frame's own node, or a part of it (a collapsible's item). */
+  uid: string;
+  field: string;
+  value: string;
+  /** Finds the rendered text, inside the frame, to lay the editor over. */
+  findTarget: (frame: HTMLElement) => HTMLElement | null;
+  placeholder: string;
+  'aria-label': string;
+  /** What an emptied field is set to (`undefined` removes it). */
+  emptyValue?: string;
+  /** Focus the editor when it appears (not while the keyboard is in use or another text has focus). */
+  autoFocus?: boolean;
+}
+
 /**
- * Edits a selected button's label in place. A button can't hold an editable text in every browser, so this
- * lays an editable copy of the label exactly over the real one: the button keeps rendering (and resizing) from
- * the saved label underneath, and the text you type is the one you see.
+ * Edits a rendered text in place where the text itself can't be editable (inside a `<button>`, which can't hold
+ * an editable text in every browser): lays an editable copy exactly over the real text. The real one keeps
+ * rendering (and resizing) from the saved value underneath, and the text you type is the one you see.
  */
-export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
+export const OverlayTextEditor = ({
+  frameId,
+  uid,
+  field,
+  value,
+  findTarget,
+  placeholder,
+  'aria-label': ariaLabel,
+  emptyValue,
+  autoFocus = false,
+}: OverlayTextEditorProps) => {
   const ui = useBuilderUIStore();
   const { actions } = useBuilderContext();
-  const node = useBuilderNode<ButtonNode>(uid);
-  const label = node != null && 'label' in node ? (node.label ?? '') : '';
-  const premium = node?.style === 6;
   const ref = useRef<HTMLSpanElement>(null);
   const [box, setBox] = useState<CSSProperties | null>(null);
   const [editing, setEditing] = useState(false);
   const historyKeys = useHistoryKeys();
 
-  const findLabel = useCallback(
-    () => ui.frames.get(uid)?.querySelector<HTMLElement>(`.${componentButtonStyles.label}`) ?? null,
-    [ui, uid],
-  );
+  const findText = useCallback(() => {
+    const frame = ui.frames.get(frameId);
+    return frame != null ? findTarget(frame) : null;
+  }, [findTarget, frameId, ui]);
 
   const measure = useCallback(() => {
-    const frame = ui.frames.get(uid);
-    const target = findLabel();
+    const frame = ui.frames.get(frameId);
+    const target = findText();
     if (frame == null || target == null) {
       setBox(null);
       return;
@@ -63,26 +87,26 @@ export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
         ? previous
         : (next as CSSProperties),
     );
-  }, [findLabel, ui, uid]);
+  }, [findText, frameId, ui]);
 
   useLayoutEffect(() => {
-    // Measuring the label after each render is what keeps the copy aligned with it.
+    // Measuring the text after each render is what keeps the copy aligned with it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     measure();
   });
 
   useLayoutEffect(() => {
-    const frame = ui.frames.get(uid);
+    const frame = ui.frames.get(frameId);
     if (frame == null) return;
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [measure, ui, uid]);
+  }, [measure, ui, frameId]);
 
-  // The real label hides while its copy is being edited (or stands in for an empty one), so only one text shows.
+  // The real text hides while its copy is being edited (or stands in for an empty one), so only one text shows.
   useLayoutEffect(() => {
-    const target = findLabel();
-    if (target == null || (!editing && label !== '')) return;
+    const target = findText();
+    if (target == null || (!editing && value !== '')) return;
     target.style.visibility = 'hidden';
     return () => {
       target.style.visibility = '';
@@ -91,15 +115,15 @@ export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
 
   useLayoutEffect(() => {
     const element = ref.current;
-    if (element != null && !editing && element.textContent !== label) element.textContent = label;
-  }, [editing, label, box]);
+    if (element != null && !editing && element.textContent !== value) element.textContent = value;
+  }, [editing, value, box]);
 
   // Selecting a button with the pointer (or creating one) goes straight to its label; from the keyboard, Enter
   // does (the node's own Enter handling focuses its first text).
   const focusedRef = useRef(false);
   useEffect(() => {
     const element = ref.current;
-    if (box == null || focusedRef.current || element == null) return;
+    if (!autoFocus || box == null || focusedRef.current || element == null) return;
     focusedRef.current = true;
     if (ui.modality === 'keyboard' || document.activeElement === element) return;
     if (document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable) return;
@@ -107,19 +131,19 @@ export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
     const selection = window.getSelection();
     selection?.selectAllChildren(element);
     selection?.collapseToEnd();
-  }, [box, ui]);
+  }, [autoFocus, box, ui]);
 
-  if (premium || box == null) return null;
+  if (box == null) return null;
   return (
     <span
       ref={ref}
       className={styles.label}
       data-editing={editing || undefined}
-      data-placeholder={BUTTON_LABEL_PLACEHOLDER}
-      data-builder-field="label"
+      data-placeholder={placeholder}
+      data-builder-field={field}
       data-builder-nodrag
       role="textbox"
-      aria-label="Button label"
+      aria-label={ariaLabel}
       tabIndex={0}
       contentEditable="plaintext-only"
       suppressContentEditableWarning
@@ -132,7 +156,7 @@ export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
       }}
       onInput={(event) => {
         const text = (event.currentTarget.textContent ?? '').replace(/\n/g, ' ');
-        actions.update(uid, { label: text === '' ? undefined : text }, { coalesce: `${uid}:label` });
+        actions.update(uid, { [field]: text === '' ? emptyValue : text }, { coalesce: `${uid}:${field}` });
       }}
       onKeyDown={(event) => {
         if (historyKeys(event)) return;
@@ -140,13 +164,35 @@ export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
         if (event.key === 'Enter' || event.key === 'Escape') {
           event.preventDefault();
           event.currentTarget.blur();
-          ui.frames.get(uid)?.focus();
+          ui.frames.get(frameId)?.focus();
         }
       }}
       onPaste={(event) => {
         event.preventDefault();
         document.execCommand('insertText', false, event.clipboardData.getData('text/plain').replace(/\r?\n/g, ' '));
       }}
+    />
+  );
+};
+
+OverlayTextEditor.displayName = 'OverlayTextEditor';
+
+const findButtonLabel = (frame: HTMLElement) => frame.querySelector<HTMLElement>(`.${componentButtonStyles.label}`);
+
+/** Edits a selected button's label in place (see `OverlayTextEditor`). */
+export const ButtonLabelEditor = ({ uid }: { uid: string }) => {
+  const node = useBuilderNode<ButtonNode>(uid);
+  if (node == null || node.style === 6) return null;
+  return (
+    <OverlayTextEditor
+      frameId={uid}
+      uid={uid}
+      field="label"
+      value={'label' in node ? (node.label ?? '') : ''}
+      findTarget={findButtonLabel}
+      placeholder={BUTTON_LABEL_PLACEHOLDER}
+      aria-label="Button label"
+      autoFocus
     />
   );
 };

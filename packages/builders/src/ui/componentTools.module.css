@@ -264,3 +264,31 @@
   background: var(--interactive-background-hover);
   color: var(--text-default);
 }
+
+/* Overflow menus */
+.menuGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.menuGroup + .menuGroup {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+.menuGroupHeader {
+  align-items: flex-end;
+  display: flex;
+  gap: 6px;
+}
+.menuGroupHeader > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.menuItemStyles {
+  display: flex;
+  gap: 6px;
+}
+.menuItemStyles > * {
+  flex: 1;
+  min-width: 0;
+}

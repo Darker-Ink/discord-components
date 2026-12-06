@@ -37,7 +37,10 @@ export const NodeContextMenu = () => {
   const info = siblingsOf(doc, menu.uid);
   if (info == null) return null;
   const { location, siblings } = info;
-  const slots = (NODE_SLOTS[location.kind] ?? []).filter((slot) => slot !== 'options' && slot !== 'items');
+  // Options, gallery and collapsible items and menu groups are edited in their own editors.
+  const slots = (NODE_SLOTS[location.kind] ?? []).filter(
+    (slot) => slot !== 'options' && slot !== 'items' && slot !== 'groups',
+  );
   const addable = slots.flatMap((slot) =>
     store.allowedTemplates({ parentId: menu.uid, slot }).map((template) => ({ slot, template })),
   );

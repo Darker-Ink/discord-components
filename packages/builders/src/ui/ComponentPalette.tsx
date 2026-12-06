@@ -33,7 +33,16 @@ const GROUPS: { title: string; templates: readonly string[] }[] = [
   { title: 'Embeds', templates: ['embed', 'field'] },
   {
     title: 'Layout',
-    templates: ['container', 'text-display', 'section', 'media-gallery', 'thumbnail', 'file', 'separator'],
+    templates: [
+      'container',
+      'text-display',
+      'section',
+      'media-gallery',
+      'thumbnail',
+      'file',
+      'separator',
+      'collapsible',
+    ],
   },
   {
     title: 'Interactive',
@@ -47,6 +56,7 @@ const GROUPS: { title: string; templates: readonly string[] }[] = [
       'role-select',
       'mentionable-select',
       'channel-select',
+      'overflow-menu',
     ],
   },
 ];

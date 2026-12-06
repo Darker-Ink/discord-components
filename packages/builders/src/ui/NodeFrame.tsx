@@ -62,6 +62,11 @@ export interface NodeFrameOptions {
   kind: NodeKind;
   /** Read-only builders show the message without editing affordances. */
   disabled?: boolean;
+  /**
+   * Elements of the node (a CSS selector) that keep working while editing, where other buttons and links only
+   * select the node: a collapsible's toggles.
+   */
+  passThrough?: string;
 }
 
 /**
@@ -69,7 +74,7 @@ export interface NodeFrameOptions {
  * ring, keyboard commands, dragging, the error outline and the toolbar. `NodeFrame` wraps elements it doesn't
  * own; the embed and its fields put these props on their own elements so the DOM stays exactly the client's.
  */
-export const useNodeFrame = ({ uid, kind, disabled = false }: NodeFrameOptions) => {
+export const useNodeFrame = ({ uid, kind, disabled = false, passThrough }: NodeFrameOptions) => {
   const ui = useBuilderUIStore();
   const { store, actions } = useBuilderContext();
   const node = useBuilderNode(uid);
@@ -196,14 +201,25 @@ export const useNodeFrame = ({ uid, kind, disabled = false }: NodeFrameOptions) 
     if (!isEditorUI(event.target)) event.currentTarget.focus({ preventScroll: true });
   };
 
+  const passes = (target: EventTarget) =>
+    passThrough != null && target instanceof Element && target.closest(passThrough) != null;
+  // Pass-through elements handle their own presses (and stop them), so they are seen on the way down instead.
+  const onPointerDownCapture = (event: PointerEvent<HTMLElement>) => {
+    if (passes(event.target) && isInnermost(event))
+      pressRef.current = event.button === 0 ? { x: event.clientX, y: event.clientY } : null;
+  };
+  const onPointerUpCapture = (event: PointerEvent<HTMLElement>) => {
+    if (passes(event.target)) onPointerUp(event);
+  };
+
   // A builder's buttons, links, selects and images do nothing but get selected.
   const onClickCapture = (event: MouseEvent<HTMLElement>) => {
-    if (disabled || !isInnermost(event) || isEditorUI(event.target)) return;
+    if (disabled || !isInnermost(event) || isEditorUI(event.target) || passes(event.target)) return;
     event.preventDefault();
     event.stopPropagation();
   };
   const onMouseDownCapture = (event: MouseEvent<HTMLElement>) => {
-    if (disabled || !isInnermost(event) || isEditorUI(event.target)) return;
+    if (disabled || !isInnermost(event) || isEditorUI(event.target) || passes(event.target)) return;
     // Pressing a button or link would focus or activate it; text selection still works in editable text.
     if ((event.target as Element).closest('a, button, img, video, [role="button"], [role="combobox"]') != null)
       event.preventDefault();
@@ -234,6 +250,8 @@ export const useNodeFrame = ({ uid, kind, disabled = false }: NodeFrameOptions) 
     onFocus,
     onPointerDown,
     onPointerUp,
+    onPointerDownCapture,
+    onPointerUpCapture,
     // A long press drags on touch screens (the pointer sensor leaves touch alone).
     onTouchStart: listeners?.onTouchStart as TouchEventHandler<HTMLElement> | undefined,
     onClickCapture,
@@ -268,8 +286,9 @@ export const NodeFrame = ({
   ref: externalRef,
   tools,
   selectedChildren,
+  passThrough,
 }: NodeFrameProps) => {
-  const { ref, frameProps, selected, nodeIssues } = useNodeFrame({ uid, kind, disabled });
+  const { ref, frameProps, selected, nodeIssues } = useNodeFrame({ uid, kind, disabled, passThrough });
   const mergedRef = useMergeRefs<HTMLElement>(ref, externalRef);
   return (
     <Tag ref={mergedRef} className={clsx(styles.frame, className)} style={style} {...frameProps}>
