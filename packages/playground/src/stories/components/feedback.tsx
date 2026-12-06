@@ -150,8 +150,20 @@ const feedback: StoryGroup = {
           defaultValue: 'default',
           options: valueOptions(['default', 'success', 'critical']),
         },
-        icon: { label: 'Icon', type: 'select', defaultValue: 'none', options: keyOptions(TOAST_ICONS) },
-        brandIcon: { label: 'Brand Icon Color', type: 'boolean', defaultValue: false },
+        // Success and critical toasts always show their own status icon.
+        icon: {
+          label: 'Icon',
+          type: 'select',
+          defaultValue: 'none',
+          options: keyOptions(TOAST_ICONS),
+          isVisible: (props) => props.variant === 'default',
+        },
+        brandIcon: {
+          label: 'Brand Icon Color',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: (props) => props.variant === 'default' && props.icon !== 'none',
+        },
         position: { label: 'Position', type: 'select', defaultValue: 'top', options: valueOptions(['top', 'bottom']) },
         duration: { label: 'Duration (ms)', type: 'number', defaultValue: 3000 },
       },
