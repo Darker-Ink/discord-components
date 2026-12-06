@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, type Ref } from 'react';
+import { memo, useEffect, type Ref } from 'react';
 import clsx from 'clsx';
 import { animated, type SpringValue } from '@react-spring/web';
 import { useSpring, useTransition } from '../hooks';
@@ -32,22 +32,17 @@ export interface DotsProps {
 // The three circles; they pulse only while the window has focus.
 export const Dots = memo(({ dotRadius, dotPosition, fill = 'currentColor', spacing = 2.5 }: DotsProps) => {
   const { focused } = useRootElementContext();
-  const mounted = useRef(true);
-  // Set again on mount: StrictMode unmounts and remounts once, and the loop must keep running after that.
+  const [{ dotCycle }, api] = useSpring(() => ({ dotCycle: CYCLE_START }), 'animate-always', []);
+  // Started from an effect so it runs again after StrictMode's unmount and remount, which stop the spring.
   useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  const [{ dotCycle }] = useSpring(
-    () => ({
+    let running = true;
+    void api.start({
       config: { duration: 2400 },
       from: { dotCycle: CYCLE_START },
       reset: true,
       to: async (next: (props: { dotCycle: number; immediate: boolean }) => Promise<unknown>) => {
         let cycle = CYCLE_START;
-        while (mounted.current) {
+        while (running) {
           if (focused) {
             cycle += 4;
             await next({ dotCycle: cycle, immediate: false });
@@ -59,10 +54,12 @@ export const Dots = memo(({ dotRadius, dotPosition, fill = 'currentColor', spaci
           }
         }
       },
-    }),
-    'animate-always',
-    [focused],
-  );
+    });
+    return () => {
+      running = false;
+      api.stop();
+    };
+  }, [api, focused]);
   const center = (2 * dotRadius * 3 + (dotRadius / 4) * 2) / 2;
   return [0, 1, 2].map((index) => {
     const delay = 0.25 * index;

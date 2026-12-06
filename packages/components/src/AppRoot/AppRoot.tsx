@@ -10,6 +10,7 @@ import { appLayerContext } from '../Layer';
 import { DEFAULT_MANA_CONTEXT, ManaContextProvider, type ManaContextValue } from '../ManaContext';
 import { MaskLibrary } from '../Mask';
 import { ModalLayerRoot } from '../ModalStack';
+import { RootElementContext } from '../RootElementContext';
 import { ThemeContextProvider } from '../Theme';
 import { AppToastContainer } from '../Toast';
 import { useRootClasses, type UIDensity } from './useRootClasses';
@@ -59,14 +60,17 @@ const RootElement = ({
   children: ReactNode;
 }) => {
   const { reducedMotion, keyboardModeEnabled, highContrastModeEnabled } = useContext(AccessibilityPreferencesContext);
-  useRootClasses(theme, {
+  const { className, focused } = useRootClasses(theme, {
     keyboardMode: keyboardModeEnabled,
     reducedMotion: reducedMotion.enabled,
     highContrastMode: highContrastModeEnabled,
     saturation,
     density,
   });
-  return children;
+  const lang = typeof document !== 'undefined' ? document.documentElement.lang : '';
+  const style = `--saturation-factor: ${saturation}`;
+  const value = useMemo(() => ({ lang, style, className, focused }), [lang, style, className, focused]);
+  return <RootElementContext.Provider value={value}>{children}</RootElementContext.Provider>;
 };
 
 RootElement.displayName = 'RootElement';

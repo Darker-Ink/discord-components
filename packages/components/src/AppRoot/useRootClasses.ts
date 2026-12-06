@@ -42,21 +42,23 @@ export const useRootClasses = (
     };
   }, [saturation]);
   const focused = useWindowFocused();
+  const className = [
+    themeClassName(theme),
+    'platform-web',
+    `density-${density}`,
+    'font-size-16',
+    'visual-refresh',
+    reducedMotion ? 'reduce-motion' : 'full-motion',
+    keyboardMode ? 'keyboard-mode' : 'mouse-mode',
+    'has-webkit-scrollbar',
+    ...(focused ? ['app-focused'] : []),
+    ...(saturation <= 0.4 ? ['low-saturation'] : []),
+    ...(highContrastMode ? ['high-contrast-mode'] : []),
+  ].join(' ');
   useLayoutEffect(() => {
-    const classes = [
-      themeClassName(theme),
-      'platform-web',
-      `density-${density}`,
-      'font-size-16',
-      'visual-refresh',
-      reducedMotion ? 'reduce-motion' : 'full-motion',
-      keyboardMode ? 'keyboard-mode' : 'mouse-mode',
-      'has-webkit-scrollbar',
-      ...(focused ? ['app-focused'] : []),
-      ...(saturation <= 0.4 ? ['low-saturation'] : []),
-      ...(highContrastMode ? ['high-contrast-mode'] : []),
-    ];
+    const classes = className.split(' ');
     document.documentElement.classList.add(...classes);
     return () => document.documentElement.classList.remove(...classes);
-  }, [theme, keyboardMode, reducedMotion, highContrastMode, saturation, density, focused]);
+  }, [className]);
+  return { className, focused };
 };
