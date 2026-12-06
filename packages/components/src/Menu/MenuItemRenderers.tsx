@@ -33,9 +33,11 @@ import type {
   MenuItemColor,
   MenuItemProps,
   MenuLabel,
+  MenuLeadingAccessory,
   MenuRadioItemProps,
   MenuSwitchItemProps,
   MenuTextInputItemProps,
+  MenuTrailingIndicator,
 } from './MenuItems';
 import type { MenuItemDomProps } from './useMenuNavigator';
 import styles from './Menu.module.css';
@@ -87,6 +89,63 @@ const renderIcon = (
   );
 };
 
+// The CDN rounds requested sizes (times the device pixel ratio) up to one it serves.
+const EMOJI_IMAGE_SIZES = [16, 20, 22, 24, 28, 32, 40, 44, 48, 56, 60, 64, 80, 96, 100, 128, 160, 240, 256];
+
+const getEmojiURL = (id: string, animated: boolean, size: number) => {
+  const wanted = size * (typeof window !== 'undefined' ? (window.devicePixelRatio ?? 1) : 1);
+  const cdnSize = EMOJI_IMAGE_SIZES.find((value) => value >= wanted) ?? EMOJI_IMAGE_SIZES.at(-1);
+  return `https://cdn.discordapp.com/emojis/${id}.webp?size=${cdnSize}${animated ? '&animated=true' : ''}`;
+};
+
+const LeadingAccessory = ({ accessory, isFocused }: { accessory: MenuLeadingAccessory; isFocused: boolean }) => {
+  const { reducedMotion } = useContext(AccessibilityPreferencesContext);
+  switch (accessory.type) {
+    case 'icon': {
+      const { type: _type, icon: Icon, color = 'currentColor', className, ...rest } = accessory;
+      return (
+        <div className={styles.iconContainerLeft}>
+          <Icon aria-hidden color={color} {...rest} className={clsx(styles.icon, className)} />
+        </div>
+      );
+    }
+    case 'emoji': {
+      const { emojiId, src, animated = false } = accessory;
+      // Animated emojis only play while the item is focused when the user reduces motion.
+      const url = emojiId != null ? getEmojiURL(emojiId, animated && (!reducedMotion.enabled || isFocused), 18) : src;
+      return (
+        <div className={styles.iconContainerLeft}>
+          <img aria-hidden alt="" src={url} className={styles.emojiIcon} />
+        </div>
+      );
+    }
+    case 'image':
+      return <img aria-hidden alt="" src={accessory.src} className={styles.imageAccessory} />;
+    case 'avatar':
+      return <img aria-hidden alt="" src={accessory.src} className={styles.avatarAccessory} />;
+    case 'status':
+      return <div className={styles.statusAccessory} />;
+    case 'guildTag':
+      return <div className={styles.guildTagAccessory}>{accessory.element}</div>;
+    default:
+      // Role dots need the app's role colors; they render nothing here.
+      return null;
+  }
+};
+
+LeadingAccessory.displayName = 'MenuLeadingAccessory';
+
+const TrailingIndicator = ({ indicator }: { indicator: MenuTrailingIndicator }) => {
+  const { type: _type, icon: Icon, color = 'currentColor', className, ...rest } = indicator;
+  return (
+    <div className={styles.iconContainer}>
+      <Icon aria-hidden color={color} {...rest} className={clsx(styles.icon, className)} />
+    </div>
+  );
+};
+
+TrailingIndicator.displayName = 'MenuTrailingIndicator';
+
 const Subtext = ({ children, lineClamp }: { children: ReactNode; lineClamp?: number }) => (
   <Text
     variant="body-xs/normal"
@@ -115,6 +174,7 @@ export const MenuItemRow = (props: MenuItemRowProps) => {
     icon,
     iconLeft,
     leadingAccessory,
+    trailingIndicator,
     shortcut,
     subtext,
     subtextLineClamp,
@@ -174,8 +234,10 @@ export const MenuItemRow = (props: MenuItemRowProps) => {
       data-menu-item="true"
       data-marquee-active={isFocused}
     >
-      {leadingAccessory?.type === 'status' ? (
-        <div className={styles.statusAccessory} />
+      {/* Leading accessories and trailing indicators are always on (Discord's 2025-11-mana-context-menu); items
+          without them keep their icons. */}
+      {leadingAccessory != null ? (
+        <LeadingAccessory accessory={leadingAccessory} isFocused={isFocused} />
       ) : (
         iconLeft != null && renderIcon(iconLeft, styles.iconContainerLeft, iconProps)
       )}
@@ -194,7 +256,11 @@ export const MenuItemRow = (props: MenuItemRowProps) => {
           <Spinner type={SpinnerTypes.PULSING_ELLIPSIS} />
         </div>
       )}
-      {icon != null && renderIcon(icon, styles.iconContainer, iconProps)}
+      {trailingIndicator != null ? (
+        <TrailingIndicator indicator={trailingIndicator} />
+      ) : (
+        icon != null && renderIcon(icon, styles.iconContainer, iconProps)
+      )}
       {hasSubmenu && (
         <div className={styles.iconContainer}>
           <ChevronSmallRightIcon size="md" color="currentColor" className={styles.caret} />
