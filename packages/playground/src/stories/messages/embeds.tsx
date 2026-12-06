@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Button } from '@discord-mana/components';
 import {
   MediaViewerProvider,
   MessageEmbeds,
@@ -84,50 +86,72 @@ const IMAGES = {
 
 type ImageName = keyof typeof IMAGES;
 
-const imageOptions = Object.keys(IMAGES).map((name) => ({ label: name, value: name }));
+const IMAGE_LABELS: Record<ImageName, string> = {
+  landscape: 'Landscape',
+  portrait: 'Portrait',
+  square: 'Square',
+  wide: 'Wide',
+  small: 'Small',
+};
+
+const imageOptions = (Object.keys(IMAGES) as ImageName[]).map((name) => ({ label: IMAGE_LABELS[name], value: name }));
 
 const hexToInt = (hex: string) => parseInt(hex.replace('#', ''), 16);
 
 interface SharedProps {
-  autoPlayGif: boolean;
+  autoPlayGif?: boolean;
   inlineEmbedMedia: boolean;
   spoiler: boolean;
-  canSuppressEmbeds: boolean;
+  canSuppressEmbeds?: boolean;
 }
 
 const Embeds = ({
   embeds,
-  autoPlayGif,
+  autoPlayGif = true,
   inlineEmbedMedia,
   spoiler,
-  canSuppressEmbeds,
-}: SharedProps & { embeds: APIEmbed[] }) => (
-  // Clicking an image opens the media viewer.
-  <MediaViewerProvider>
-    <MessageEmbeds
-      embeds={embeds}
-      message={DEFAULT_MESSAGE}
-      autoPlayGif={autoPlayGif}
-      inlineEmbedMedia={inlineEmbedMedia}
-      hasSpoilerEmbeds={spoiler}
-      onSuppressEmbeds={canSuppressEmbeds ? () => {} : undefined}
-    />
-  </MediaViewerProvider>
-);
+  canSuppressEmbeds = false,
+}: SharedProps & { embeds: APIEmbed[] }) => {
+  // The remove button calls onSuppressEmbeds; here it hides the embeds until you bring them back.
+  const [suppressed, setSuppressed] = useState(false);
+  if (suppressed)
+    return <Button text="Show the embeds again" variant="secondary" size="sm" onClick={() => setSuppressed(false)} />;
+  return (
+    // Clicking an image opens the media viewer.
+    <MediaViewerProvider>
+      <MessageEmbeds
+        embeds={embeds}
+        message={DEFAULT_MESSAGE}
+        autoPlayGif={autoPlayGif}
+        inlineEmbedMedia={inlineEmbedMedia}
+        hasSpoilerEmbeds={spoiler}
+        onSuppressEmbeds={canSuppressEmbeds ? () => setSuppressed(true) : undefined}
+      />
+    </MediaViewerProvider>
+  );
+};
 
 Embeds.displayName = 'Embeds';
 
-const sharedControls = {
+// Images, GIFs and videos show as bare media, without the embed's remove button.
+const mediaControls = {
   inlineEmbedMedia: {
     label: 'Show embed media',
     hint: 'The "show embeds and preview website links" setting',
     type: 'boolean',
     defaultValue: true,
   },
-  autoPlayGif: { label: 'Autoplay GIFs', type: 'boolean', defaultValue: true },
   spoiler: { label: 'Spoiler', hint: 'The message content spoilers the link', type: 'boolean', defaultValue: false },
-  canSuppressEmbeds: { label: 'Can remove embeds', type: 'boolean', defaultValue: false },
 } as const;
+
+const canSuppressEmbeds = {
+  label: 'Can remove embeds',
+  hint: 'Shows a remove button when you hover the embed',
+  type: 'boolean',
+  defaultValue: false,
+} as const;
+
+const sharedControls = { ...mediaControls, canSuppressEmbeds } as const;
 
 interface RichEmbedProps extends SharedProps {
   title: string;
@@ -170,7 +194,7 @@ const RichEmbed = ({
     title: title || undefined,
     url: url || undefined,
     description: description || undefined,
-    color: useColor ? hexToInt(color) : undefined,
+    color: useColor && color ? hexToInt(color) : undefined,
     provider: providerName ? { name: providerName } : undefined,
     author: authorName
       ? {
@@ -186,13 +210,13 @@ const RichEmbed = ({
     })),
     thumbnail: thumbnail ? media('thumbnail', 160, 160) : undefined,
     image: image !== 'none' ? IMAGES[image] : undefined,
-    footer:
-      footerText || footerIcon
-        ? {
-            text: footerText,
-            ...(footerIcon ? { icon_url: `${ASSETS}/icon.png`, proxy_icon_url: `${ASSETS}/icon.png` } : {}),
-          }
-        : undefined,
+    // The API requires a footer's text; the icon shows next to it.
+    footer: footerText
+      ? {
+          text: footerText,
+          ...(footerIcon ? { icon_url: `${ASSETS}/icon.png`, proxy_icon_url: `${ASSETS}/icon.png` } : {}),
+        }
+      : undefined,
     timestamp: timestamp ? new Date().toISOString() : undefined,
   };
   return <Embeds embeds={[embed]} {...shared} />;
@@ -252,10 +276,9 @@ GIFVEmbed.displayName = 'GIFVEmbed';
 interface VideoEmbedProps extends SharedProps {
   source: 'youtube' | 'direct';
   title: string;
-  description: string;
 }
 
-const VideoEmbed = ({ source, title, description, ...shared }: VideoEmbedProps) => (
+const VideoEmbed = ({ source, title, ...shared }: VideoEmbedProps) => (
   <Embeds
     embeds={[
       source === 'youtube'
@@ -263,7 +286,6 @@ const VideoEmbed = ({ source, title, description, ...shared }: VideoEmbedProps) 
             type: 'video',
             url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
             title: title || undefined,
-            description: description || undefined,
             color: 0xff0000,
             author: { name: 'Some Channel', url: 'https://www.youtube.com/@channel' },
             provider: { name: 'YouTube', url: 'https://www.youtube.com' },
@@ -334,21 +356,41 @@ const embeds: StoryGroup = {
           defaultValue: 'Rich embeds have an author, title, description, fields, images and a footer.',
         },
         useColor: { label: 'Use color', type: 'boolean', defaultValue: true },
-        color: { label: 'Color', type: 'color', defaultValue: '#5865f2' },
+        color: {
+          label: 'Color',
+          type: 'color',
+          defaultValue: '#5865f2',
+          isVisible: ({ useColor }) => useColor === true,
+        },
         authorName: { label: 'Author', type: 'text', defaultValue: 'Embed Author' },
-        authorIcon: { label: 'Author icon', type: 'boolean', defaultValue: true },
+        authorIcon: {
+          label: 'Author icon',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ authorName }) => authorName !== '',
+        },
         providerName: { label: 'Provider', type: 'text', defaultValue: '' },
         fieldCount: { label: 'Fields', type: 'slider', defaultValue: 3, minValue: 0, maxValue: 25 },
-        inlineFields: { label: 'Inline fields', type: 'boolean', defaultValue: true },
+        inlineFields: {
+          label: 'Inline fields',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ fieldCount }) => Number(fieldCount) > 0,
+        },
         thumbnail: { label: 'Thumbnail', type: 'boolean', defaultValue: true },
         image: {
           label: 'Image',
           type: 'select',
           defaultValue: 'none',
-          options: [{ label: 'none', value: 'none' }, ...imageOptions],
+          options: [{ label: 'None', value: 'none' }, ...imageOptions],
         },
         footerText: { label: 'Footer', type: 'text', defaultValue: 'Footer text' },
-        footerIcon: { label: 'Footer icon', type: 'boolean', defaultValue: true },
+        footerIcon: {
+          label: 'Footer icon',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ footerText }) => footerText !== '',
+        },
         timestamp: { label: 'Timestamp', type: 'boolean', defaultValue: true },
         ...sharedControls,
       },
@@ -364,8 +406,8 @@ const embeds: StoryGroup = {
           defaultValue: 'link',
           hint: 'Articles show their thumbnail as a large image',
           options: [
-            { label: 'link', value: 'link' },
-            { label: 'article', value: 'article' },
+            { label: 'Link', value: 'link' },
+            { label: 'Article', value: 'article' },
           ],
         },
         title: { label: 'Title', type: 'text', defaultValue: 'A link preview' },
@@ -375,7 +417,7 @@ const embeds: StoryGroup = {
           label: 'Thumbnail',
           type: 'select',
           defaultValue: 'square',
-          options: [{ label: 'none', value: 'none' }, ...imageOptions],
+          options: [{ label: 'None', value: 'none' }, ...imageOptions],
         },
         ...sharedControls,
       },
@@ -387,14 +429,17 @@ const embeds: StoryGroup = {
       docs: 'An image link renders as bare media, without the embed box.',
       controls: {
         image: { label: 'Image', type: 'select', defaultValue: 'landscape', options: imageOptions },
-        ...sharedControls,
+        ...mediaControls,
       },
     },
     {
       name: 'GIFV Embed',
       id: 'gifv-embed',
       component: GIFVEmbed,
-      controls: sharedControls,
+      controls: {
+        ...mediaControls,
+        autoPlayGif: { label: 'Autoplay GIFs', type: 'boolean', defaultValue: true },
+      },
     },
     {
       name: 'Video Embed',
@@ -411,9 +456,14 @@ const embeds: StoryGroup = {
             { label: 'Direct video', value: 'direct' },
           ],
         },
-        title: { label: 'Title', type: 'text', defaultValue: 'A YouTube video' },
-        description: { label: 'Description', type: 'text', defaultValue: 'Click play to load the player.' },
-        ...sharedControls,
+        title: {
+          label: 'Title',
+          type: 'text',
+          defaultValue: 'A YouTube video',
+          isVisible: ({ source }) => source === 'youtube',
+        },
+        ...mediaControls,
+        canSuppressEmbeds: { ...canSuppressEmbeds, isVisible: ({ source }) => source === 'youtube' },
       },
     },
     {
