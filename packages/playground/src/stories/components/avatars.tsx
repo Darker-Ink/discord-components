@@ -109,14 +109,16 @@ const AnimatedAvatarStory = ({
   statusBackdropColor,
 }: AnimatedAvatarStoryProps) => {
   const cycle = useCycle(cycleStatuses);
+  // Hidden controls keep their values; only pass them on while they apply.
+  const online = cycle == null && status === StatusTypes.ONLINE;
   return (
     <AnimatedAvatar
       src={SAMPLE_AVATAR_URL}
       size={size}
       aria-label="Sample User"
       status={cycle?.status ?? status}
-      isMobile={cycle?.isMobile ?? isMobile}
-      isVR={isVR}
+      isMobile={cycle?.isMobile ?? (online && isMobile)}
+      isVR={online && isVR}
       isTyping={isTyping}
       pulseStatusIcon={pulseStatusIcon}
       statusTooltip={statusTooltip}
@@ -158,12 +160,13 @@ interface StatusStoryProps {
 
 const StatusStory = ({ status, cycleStatuses, size, isMobile, isVR, color }: StatusStoryProps) => {
   const cycle = useCycle(cycleStatuses);
+  const online = cycle == null && status === StatusTypes.ONLINE;
   return (
     <Status
       status={cycle?.status ?? status}
       size={size}
-      isMobile={cycle?.isMobile ?? isMobile}
-      isVR={isVR}
+      isMobile={cycle?.isMobile ?? (online && isMobile)}
+      isVR={online && isVR}
       color={color || undefined}
     />
   );
@@ -254,11 +257,14 @@ const AvatarFixtureStory = ({ fixture }: { fixture: string }) => {
 
 AvatarFixtureStory.displayName = 'AvatarFixtureStory';
 
+// Mobile and VR only change the online status (and cycling covers mobile on its own).
+const isOnlineStatus = (props: Record<string, unknown>) => !props.cycleStatuses && props.status === StatusTypes.ONLINE;
+
 const sizeControl = {
   type: 'select' as const,
   label: 'Size',
   defaultValue: AvatarSizes.SIZE_80,
-  options: STATUS_AVATAR_SIZES.map((size) => ({ label: size, value: size })),
+  options: STATUS_AVATAR_SIZES.map((size) => ({ label: size.replace('SIZE_', ''), value: size })),
 };
 
 const avatars: StoryGroup = {
@@ -271,12 +277,29 @@ const avatars: StoryGroup = {
       docs: 'Change the status (or turn on cycling) to see it morph; typing grows it into the typing indicator.',
       controls: {
         size: sizeControl,
-        status: { type: 'select', label: 'Status', defaultValue: StatusTypes.ONLINE, options: statusOptions },
         cycleStatuses: { type: 'boolean', label: 'Cycle statuses', defaultValue: false },
-        isMobile: { type: 'boolean', label: 'Mobile', defaultValue: false },
-        isVR: { type: 'boolean', label: 'VR', defaultValue: false },
+        status: {
+          type: 'select',
+          label: 'Status',
+          defaultValue: StatusTypes.ONLINE,
+          options: statusOptions,
+          isVisible: (props) => !props.cycleStatuses,
+        },
+        isVR: { type: 'boolean', label: 'VR', defaultValue: false, isVisible: isOnlineStatus },
+        isMobile: {
+          type: 'boolean',
+          label: 'Mobile',
+          defaultValue: false,
+          isVisible: (props) => isOnlineStatus(props) && !props.isVR && !props.isTyping,
+        },
         isTyping: { type: 'boolean', label: 'Typing', defaultValue: false },
-        pulseStatusIcon: { type: 'boolean', label: 'Pulse status', defaultValue: false },
+        // VR statuses never animate, so they can't pulse either.
+        pulseStatusIcon: {
+          type: 'boolean',
+          label: 'Pulse on status change',
+          defaultValue: false,
+          isVisible: (props) => !(props.isVR && isOnlineStatus(props)),
+        },
         statusTooltip: { type: 'boolean', label: 'Status tooltip', defaultValue: false },
         statusBackdropColor: {
           type: 'select',
@@ -304,11 +327,22 @@ const avatars: StoryGroup = {
       name: 'Status',
       component: StatusStory,
       controls: {
-        status: { type: 'select', label: 'Status', defaultValue: StatusTypes.ONLINE, options: statusOptions },
         cycleStatuses: { type: 'boolean', label: 'Cycle statuses', defaultValue: false },
+        status: {
+          type: 'select',
+          label: 'Status',
+          defaultValue: StatusTypes.ONLINE,
+          options: statusOptions,
+          isVisible: (props) => !props.cycleStatuses,
+        },
         size: { type: 'select', label: 'Size', defaultValue: 16, options: valueOptions(STATUS_SIZES) },
-        isMobile: { type: 'boolean', label: 'Mobile', defaultValue: false },
-        isVR: { type: 'boolean', label: 'VR', defaultValue: false },
+        isVR: { type: 'boolean', label: 'VR', defaultValue: false, isVisible: isOnlineStatus },
+        isMobile: {
+          type: 'boolean',
+          label: 'Mobile',
+          defaultValue: false,
+          isVisible: (props) => isOnlineStatus(props) && !props.isVR,
+        },
         color: { type: 'color', label: 'Color', defaultValue: undefined },
       },
     },
