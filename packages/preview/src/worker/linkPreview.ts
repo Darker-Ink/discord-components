@@ -80,8 +80,6 @@ const escapeMarkdown = (text: string) => text.replace(/[\\*_~`|<>[\]()@:]/g, '\\
 
 const formatCount = (count: number) => `${count.toLocaleString('en-US')} ${count === 1 ? 'message' : 'messages'}`;
 
-const ABOUT_BUTTON = { type: 2, style: 5, label: 'About previews', url: `${PUBLIC_ORIGIN}/` };
-
 const logo = { type: 11, media: { url: LOGO_URL }, description: 'discord-mana' };
 
 const buildCard = (card: PreviewCard | null, titleLength: number, excerptLength: number) => {
@@ -95,7 +93,6 @@ const buildCard = (card: PreviewCard | null, titleLength: number, excerptLength:
           components: [{ type: 10, content: '## Discord messages\nShared with discord-mana preview.' }],
           accessory: logo,
         },
-        { type: 1, components: [ABOUT_BUTTON] },
       ],
     };
   }
@@ -116,7 +113,6 @@ const buildCard = (card: PreviewCard | null, titleLength: number, excerptLength:
       },
     );
   }
-  components.push({ type: 1, components: [ABOUT_BUTTON] });
   return { type: 17, accent_color: BRAND_COLOR, components };
 };
 
