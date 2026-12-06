@@ -30,6 +30,7 @@ import {
 } from '@discord-mana/messages';
 import type { CSSProperties, ReactNode } from 'react';
 import { DynamicGraphicComponent } from '../../dynamicGraphics';
+import { FitWidth } from './fitWidth';
 import type { StoryGroup } from '../../types';
 import { noop, valueOptions } from './shared';
 
@@ -100,7 +101,7 @@ const GraphicStory = ({ type, aspectRatio }: GraphicStoryProps) => {
     }
   }, [type, aspectRatio]);
   return (
-    <div style={{ width: 400 }}>
+    <div style={{ width: '100%', maxWidth: 400 }}>
       <Graphic {...graphic} />
     </div>
   );
@@ -132,9 +133,13 @@ interface ImageStoryProps {
   alt: string;
 }
 
-const ImageStory = ({ gifTag, ...props }: ImageStoryProps) => (
+const ImageStory = ({ gifTag, maxWidth, ...props }: ImageStoryProps) => (
   <WithMediaContext>
-    <Image {...PHOTO} {...props} accessory={gifTag ? <GifTag /> : undefined} onClick={noop} />
+    <FitWidth max={maxWidth}>
+      {(width) => (
+        <Image {...PHOTO} {...props} maxWidth={width} accessory={gifTag ? <GifTag /> : undefined} onClick={noop} />
+      )}
+    </FitWidth>
   </WithMediaContext>
 );
 
@@ -148,9 +153,22 @@ interface LazyImageStoryProps {
   maxHeight: number;
 }
 
-const LazyImageStory = ({ animated, ...props }: LazyImageStoryProps) => (
+const LazyImageStory = ({ animated, autoPlay, maxWidth, ...props }: LazyImageStoryProps) => (
   <WithMediaContext>
-    <LazyImage {...(animated ? GIF : PHOTO)} {...props} animated={animated} shouldAnimate alt="" onZoom={noop} />
+    <FitWidth max={maxWidth}>
+      {(width) => (
+        <LazyImage
+          {...(animated ? GIF : PHOTO)}
+          {...props}
+          maxWidth={width}
+          animated={animated}
+          autoPlay={animated && autoPlay}
+          shouldAnimate
+          alt=""
+          onZoom={noop}
+        />
+      )}
+    </FitWidth>
   </WithMediaContext>
 );
 
@@ -205,22 +223,37 @@ interface MediaPlayerStoryProps {
   fileSize: string;
 }
 
-const MediaPlayerStory = ({ type, ...props }: MediaPlayerStoryProps) => (
+const MediaPlayerStory = ({ type, forceExternal, fileName, fileSize, ...props }: MediaPlayerStoryProps) => (
   <WithMediaContext>
-    {type === MediaPlayerTypes.AUDIO ? (
-      <MediaPlayer key={type} {...props} type={type} src={AUDIO} width={400} height={66} mimeType={['audio', 'mpeg']} />
-    ) : (
-      <MediaPlayer
-        key={type}
-        {...props}
-        type={type}
-        src={VIDEO}
-        poster={VIDEO_POSTER}
-        width={400}
-        height={225}
-        mimeType={['video', 'webm']}
-      />
-    )}
+    <FitWidth max={400}>
+      {(width) =>
+        type === MediaPlayerTypes.AUDIO ? (
+          <MediaPlayer
+            key={type}
+            {...props}
+            type={type}
+            src={AUDIO}
+            width={width}
+            height={66}
+            mimeType={['audio', 'mpeg']}
+            fileName={fileName}
+            fileSize={fileSize}
+          />
+        ) : (
+          <MediaPlayer
+            key={type}
+            {...props}
+            type={type}
+            forceExternal={forceExternal}
+            src={VIDEO}
+            poster={VIDEO_POSTER}
+            width={width}
+            height={Math.round((width * 9) / 16)}
+            mimeType={['video', 'webm']}
+          />
+        )
+      }
+    </FitWidth>
   </WithMediaContext>
 );
 
@@ -350,6 +383,7 @@ const media: StoryGroup = {
           type: 'select',
           defaultValue: MediaLayoutType.STATIC,
           options: valueOptions(Object.values(MediaLayoutType)),
+          hint: 'Responsive images shrink with the window below their max width.',
         },
         gifTag: { label: 'GIF Tag', type: 'boolean', defaultValue: false },
         alt: { label: 'Alt Text', type: 'text', defaultValue: 'A photo' },
@@ -361,8 +395,18 @@ const media: StoryGroup = {
       component: LazyImageStory,
       controls: {
         animated: { label: 'Animated (GIF)', type: 'boolean', defaultValue: false },
-        autoPlay: { label: 'Auto Play', type: 'boolean', defaultValue: false },
-        responsive: { label: 'Responsive', type: 'boolean', defaultValue: false },
+        autoPlay: {
+          label: 'Auto Play',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: (props) => props.animated === true,
+        },
+        responsive: {
+          label: 'Responsive',
+          type: 'boolean',
+          defaultValue: false,
+          hint: 'Shrinks with the window below its max width.',
+        },
         ...sizeControls,
       },
     },
@@ -399,9 +443,25 @@ const media: StoryGroup = {
         },
         autoMute: { label: 'Auto Mute', type: 'boolean', defaultValue: false },
         playable: { label: 'Playable', type: 'boolean', defaultValue: true },
-        forceExternal: { label: 'Force External', type: 'boolean', defaultValue: false },
-        fileName: { label: 'File Name', type: 'text', defaultValue: 'clip.webm' },
-        fileSize: { label: 'File Size', type: 'text', defaultValue: '1.2 MB' },
+        // Only videos open externally; only audio players show the file's name and size.
+        forceExternal: {
+          label: 'Force External',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: (props) => props.type === MediaPlayerTypes.VIDEO,
+        },
+        fileName: {
+          label: 'File Name',
+          type: 'text',
+          defaultValue: 'audio.mp3',
+          isVisible: (props) => props.type === MediaPlayerTypes.AUDIO,
+        },
+        fileSize: {
+          label: 'File Size',
+          type: 'text',
+          defaultValue: '16 KB',
+          isVisible: (props) => props.type === MediaPlayerTypes.AUDIO,
+        },
       },
     },
     {
