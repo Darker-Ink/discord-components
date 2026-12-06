@@ -1,6 +1,7 @@
 import { createUnfurledMediaItem } from '../MediaGallery/MediaGallery';
 import {
   ComponentType,
+  MenuActionItemStyle,
   SelectOptionType,
   SeparatorSpacingSize,
   type APIMessageComponent,
@@ -109,8 +110,9 @@ export const createComponent = (component: APIMessageComponent, path: (number | 
       const components = component.components
         .map((value, index) => child(value, index))
         .filter((value) => value != null);
-      const accessory = child(component.accessory, components.length);
-      if (components.length === 0 || accessory == null) return null;
+      if (components.length === 0) return null;
+      // Without a (convertible) accessory the section still shows its text.
+      const accessory = component.accessory != null ? child(component.accessory, components.length) : null;
       return { type: ComponentType.Section, id, components, accessory };
     }
     case ComponentType.TextDisplay:
@@ -191,8 +193,47 @@ export const createComponent = (component: APIMessageComponent, path: (number | 
       };
     case ComponentType.Checkbox:
       return { type: ComponentType.Checkbox, id, customId: component.custom_id, default: component.default };
+    case ComponentType.Collapsible:
+      return {
+        type: ComponentType.Collapsible,
+        id,
+        items: component.items.map((item, itemIndex) => ({
+          label: item.label,
+          description: item.description,
+          expanded: item.expanded ?? false,
+          components: item.components
+            .map((value, index) => child(value, [itemIndex, index]))
+            .filter((value) => value != null),
+        })),
+      };
+    case ComponentType.OverflowMenu: {
+      // Empty groups are dropped, and a menu with nothing left isn't shown.
+      const groups = component.groups
+        .map((group, groupIndex) => ({
+          label: group.label,
+          components: group.components
+            .map((value, index) => child(value, [groupIndex, index]))
+            .filter((value) => value != null),
+        }))
+        .filter((group) => group.components.length > 0);
+      if (groups.length === 0) return null;
+      return { type: ComponentType.OverflowMenu, id, componentId: component.id, groups };
+    }
+    case ComponentType.MenuActionItem:
+      return {
+        type: ComponentType.MenuActionItem,
+        id,
+        componentId: component.id,
+        customId: 'custom_id' in component ? component.custom_id : undefined,
+        disabled: component.disabled,
+        label: component.label,
+        style: component.style,
+        description: component.description,
+        url: 'url' in component ? component.url : undefined,
+        emoji: component.emoji != null ? toEmoji(component.emoji) : undefined,
+      };
     default:
-      // Discord-internal types (content inventory entries, checkpoint cards, overflow menus) need app data.
+      // Discord-internal types (content inventory entries, checkpoint cards) need app data.
       return null;
   }
 };
@@ -208,9 +249,13 @@ export const getComponentChildren = (component: MessageComponent): MessageCompon
     case ComponentType.Container:
       return component.components;
     case ComponentType.Section:
-      return [...component.components, component.accessory];
+      return component.accessory != null ? [...component.components, component.accessory] : component.components;
     case ComponentType.Label:
       return [component.component];
+    case ComponentType.Collapsible:
+      return component.items.flatMap((item) => item.components);
+    case ComponentType.OverflowMenu:
+      return component.groups.flatMap((group) => group.components);
     default:
       return [];
   }
@@ -238,6 +283,8 @@ export const isActionComponent = (component: MessageComponent) => {
   switch (component.type) {
     case ComponentType.Button:
       return component.style !== 5;
+    case ComponentType.MenuActionItem:
+      return component.style !== MenuActionItemStyle.Link;
     case ComponentType.StringSelect:
     case ComponentType.UserSelect:
     case ComponentType.RoleSelect:

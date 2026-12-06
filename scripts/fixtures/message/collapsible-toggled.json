@@ -1,0 +1,113 @@
+{
+  "story": "message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "actions": [
+    {
+      "click": "[data-story] [aria-controls]:nth-of-type(1) >> nth=0"
+    },
+    {
+      "click": "[data-story] [aria-controls] >> nth=1"
+    },
+    {
+      "wait": 600
+    }
+  ],
+  "data": {
+    "message": {
+      "flags": 32768,
+      "author": {
+        "id": "1000000000000000002",
+        "username": "helper",
+        "global_name": null,
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "bot": true,
+        "avatar_url": "{{assets}}/icon.png"
+      },
+      "components": [
+        {
+          "type": 24,
+          "id": 1,
+          "items": [
+            {
+              "label": "What does this bot do?",
+              "description": "The short version",
+              "expanded": true,
+              "components": [
+                {
+                  "type": 10,
+                  "id": 2,
+                  "content": "It keeps track of your server's events and reminds everyone before they start."
+                },
+                {
+                  "type": 1,
+                  "id": 3,
+                  "components": [
+                    {
+                      "type": 2,
+                      "id": 4,
+                      "style": 1,
+                      "label": "Get started",
+                      "custom_id": "start"
+                    },
+                    {
+                      "type": 2,
+                      "id": 5,
+                      "style": 5,
+                      "label": "Docs",
+                      "url": "https://discord.com"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "How do I add an event?",
+              "components": [
+                {
+                  "type": 10,
+                  "id": 6,
+                  "content": "Use the button below, or run /event create."
+                },
+                {
+                  "type": 14,
+                  "id": 7
+                },
+                {
+                  "type": 9,
+                  "id": 8,
+                  "components": [
+                    {
+                      "type": 10,
+                      "id": 9,
+                      "content": "Create one now"
+                    }
+                  ],
+                  "accessory": {
+                    "type": 2,
+                    "id": 10,
+                    "style": 2,
+                    "label": "Create",
+                    "custom_id": "create"
+                  }
+                }
+              ]
+            },
+            {
+              "label": "Can I cancel an event?",
+              "description": "Only organizers can",
+              "expanded": true,
+              "components": [
+                {
+                  "type": 10,
+                  "id": 11,
+                  "content": "Yes: open the event and pick Cancel."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

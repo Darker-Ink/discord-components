@@ -1,6 +1,7 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { HiddenVisually } from '@discord-mana/components';
+import { Collapsible } from './Collapsible';
 import { ComponentButton } from './ComponentButton';
 import { AutoMeasuredNestedContainer, ComponentLayoutRoot, useMeasuredWidth } from './ComponentLayout';
 import { ComponentStateProvider, type OnMessageComponentInteraction } from './ComponentState';
@@ -18,6 +19,7 @@ import {
 } from './LayoutComponents';
 import { Checkbox, CheckboxGroup, FileUpload, Label, RadioGroup, TextInput } from './ModalComponents';
 import type { APIResolvedData } from './resolvers';
+import { OverflowMenu } from './OverflowMenu';
 import { ComponentSearchableSelect } from './SearchableSelect';
 import { StringSelect } from './StringSelect';
 import { ComponentType, type APIMessageComponent, type MessageComponent } from './types';
@@ -29,6 +31,8 @@ const renderAccessory = (accessory: MessageComponent) => {
       return <ComponentButton {...accessory} />;
     case ComponentType.Thumbnail:
       return <Thumbnail {...accessory} />;
+    case ComponentType.OverflowMenu:
+      return <OverflowMenu {...accessory} />;
     default:
       return null;
   }
@@ -73,17 +77,23 @@ export const renderComponent = (component: MessageComponent, key?: string, locat
       return <CheckboxGroup key={key} {...component} />;
     case ComponentType.Checkbox:
       return <Checkbox key={key} {...component} location={location} />;
+    case ComponentType.Collapsible:
+      return <Collapsible key={key} {...component} renderComponents={renderComponents} />;
+    case ComponentType.OverflowMenu:
+      return <OverflowMenu key={key} {...component} />;
+    case ComponentType.MenuActionItem:
+      return null;
     default:
       return <UnknownComponent key={key} />;
   }
 };
 
-/** Renders a list of components, each followed by a hidden comma for screen readers (the client's `renderComponents`). */
+/** Renders a list of components, separated by hidden commas for screen readers (the client's `renderComponents`). */
 export const renderComponents = (components: readonly MessageComponent[]): ReactNode =>
   components.map((component, index) => (
     <Fragment key={index}>
       {renderComponent(component, index.toString())}
-      <HiddenVisually>,</HiddenVisually>
+      {index !== components.length - 1 ? <HiddenVisually>,</HiddenVisually> : null}
     </Fragment>
   ));
 

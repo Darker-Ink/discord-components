@@ -25,6 +25,7 @@ export const ComponentType = {
   RadioGroup: 21,
   CheckboxGroup: 22,
   Checkbox: 23,
+  Collapsible: 24,
   OverflowMenu: 25,
   MenuActionItem: 26,
 } as const;
@@ -41,6 +42,11 @@ export const ButtonStyle = {
 } as const;
 
 export type ButtonStyle = (typeof ButtonStyle)[keyof typeof ButtonStyle];
+
+/** Styles of a menu action item (an overflow menu's entry), separate from button styles. */
+export const MenuActionItemStyle = { Default: 1, Danger: 2, Link: 3 } as const;
+
+export type MenuActionItemStyle = (typeof MenuActionItemStyle)[keyof typeof MenuActionItemStyle];
 
 export const TextInputStyle = { Short: 1, Paragraph: 2 } as const;
 
@@ -179,7 +185,7 @@ export interface APIThumbnailComponent extends APIBaseComponent<typeof Component
 
 export interface APISectionComponent extends APIBaseComponent<typeof ComponentType.Section> {
   components: APITextDisplayComponent[];
-  accessory: APIButtonComponent | APIThumbnailComponent;
+  accessory: APIButtonComponent | APIThumbnailComponent | APIOverflowMenuComponent;
 }
 
 export interface APIMediaGalleryComponent extends APIBaseComponent<typeof ComponentType.MediaGallery> {
@@ -256,9 +262,72 @@ export interface APICheckboxComponent extends APIBaseComponent<typeof ComponentT
   default?: boolean;
 }
 
-export type APIComponentInActionRow = APIButtonComponent | APISelectMenuComponent | APITextInputComponent;
+// Collapsibles and overflow menus are new (build 688118) and not documented yet: their shapes are the client's
+// parser's (`transformComponent`), and where they may go is inferred from where the client renders them.
+
+export interface APICollapsibleItem {
+  /** The title of the item's toggle. */
+  label: string;
+  /** A second line under the title. */
+  description?: string;
+  /** Whether the item starts open (default `false`). */
+  expanded?: boolean;
+  components: APIComponentInCollapsible[];
+}
+
+/** A list of items that each open and close to show their components (several can be open at once). */
+export interface APICollapsibleComponent extends APIBaseComponent<typeof ComponentType.Collapsible> {
+  items: APICollapsibleItem[];
+}
+
+interface APIMenuActionItemBase<S extends MenuActionItemStyle> extends APIBaseComponent<
+  typeof ComponentType.MenuActionItem
+> {
+  style: S;
+  label: string;
+  /** A second line under the label. */
+  description?: string;
+  emoji?: APIMessageComponentEmoji;
+  disabled?: boolean;
+}
+
+export interface APIMenuActionItemWithCustomId extends APIMenuActionItemBase<
+  typeof MenuActionItemStyle.Default | typeof MenuActionItemStyle.Danger
+> {
+  custom_id: string;
+}
+
+export interface APIMenuActionItemWithURL extends APIMenuActionItemBase<typeof MenuActionItemStyle.Link> {
+  url: string;
+}
+
+/** An entry of an overflow menu: sends an interaction like a button, or opens a link. */
+export type APIMenuActionItemComponent = APIMenuActionItemWithCustomId | APIMenuActionItemWithURL;
+
+export interface APIOverflowMenuGroup {
+  /** A heading above the group's items. */
+  label?: string;
+  components: APIMenuActionItemComponent[];
+}
+
+/** A "more" button that opens a menu of actions, in groups. */
+export interface APIOverflowMenuComponent extends APIBaseComponent<typeof ComponentType.OverflowMenu> {
+  groups: APIOverflowMenuGroup[];
+}
+
+export type APIComponentInActionRow =
+  APIButtonComponent | APISelectMenuComponent | APITextInputComponent | APIOverflowMenuComponent;
 
 export type APIComponentInContainer =
+  | APIActionRowComponent
+  | APITextDisplayComponent
+  | APISectionComponent
+  | APIMediaGalleryComponent
+  | APIFileComponent
+  | APISeparatorComponent
+  | APICollapsibleComponent;
+
+export type APIComponentInCollapsible =
   | APIActionRowComponent
   | APITextDisplayComponent
   | APISectionComponent
@@ -282,7 +351,8 @@ export type APIMessageTopLevelComponent =
   | APIMediaGalleryComponent
   | APIFileComponent
   | APISeparatorComponent
-  | APIContainerComponent;
+  | APIContainerComponent
+  | APICollapsibleComponent;
 
 /** Top-level components of a modal. */
 export type APIModalComponent =
@@ -296,7 +366,9 @@ export type APIMessageComponent =
   | APIFileUploadComponent
   | APIRadioGroupComponent
   | APICheckboxGroupComponent
-  | APICheckboxComponent;
+  | APICheckboxComponent
+  | APIOverflowMenuComponent
+  | APIMenuActionItemComponent;
 
 // ---------------------------------------------------------------------------------------------------------
 // The client's records (module 257249 `transformComponent`): camelCase, keyed by their position.
@@ -390,7 +462,8 @@ export interface TextInputComponent extends BaseComponent<typeof ComponentType.T
 
 export interface SectionComponent extends BaseComponent<typeof ComponentType.Section> {
   components: MessageComponent[];
-  accessory: MessageComponent;
+  /** `null` when the accessory couldn't be converted (e.g. an overflow menu without items). */
+  accessory: MessageComponent | null;
 }
 
 export interface TextDisplayComponent extends BaseComponent<typeof ComponentType.TextDisplay> {
@@ -460,6 +533,39 @@ export interface CheckboxComponent extends BaseComponent<typeof ComponentType.Ch
   default?: boolean;
 }
 
+export interface CollapsibleItem {
+  label: string;
+  description?: string;
+  expanded: boolean;
+  components: MessageComponent[];
+}
+
+export interface CollapsibleComponent extends BaseComponent<typeof ComponentType.Collapsible> {
+  items: CollapsibleItem[];
+}
+
+export interface OverflowMenuGroup {
+  label?: string;
+  components: MessageComponent[];
+}
+
+export interface OverflowMenuComponent extends BaseComponent<typeof ComponentType.OverflowMenu> {
+  /** The API `id`, which names the menu and its items in the DOM (the position `id` stands in without one). */
+  componentId?: number;
+  groups: OverflowMenuGroup[];
+}
+
+export interface MenuActionItemComponent extends BaseComponent<typeof ComponentType.MenuActionItem> {
+  componentId?: number;
+  customId?: string;
+  disabled?: boolean;
+  label: string;
+  style: MenuActionItemStyle;
+  description?: string;
+  url?: string;
+  emoji?: ComponentEmoji;
+}
+
 export type MessageComponent =
   | ActionRowComponent
   | ButtonComponent
@@ -480,7 +586,10 @@ export type MessageComponent =
   | FileUploadComponent
   | RadioGroupComponent
   | CheckboxGroupComponent
-  | CheckboxComponent;
+  | CheckboxComponent
+  | CollapsibleComponent
+  | OverflowMenuComponent
+  | MenuActionItemComponent;
 
 /** A component the client couldn't convert (an unknown type) renders as the "update Discord" notice. */
 export interface UnknownComponent {

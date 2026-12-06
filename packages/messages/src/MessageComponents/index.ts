@@ -5,6 +5,8 @@ export {
   ComponentVisualState,
   getInteractionData,
   useComponentState,
+  useExecuteInteraction,
+  useGetActionComponentState,
   type APIMessageComponentInteractionData,
   type ComponentState,
   type ComponentStateProviderProps,
@@ -15,6 +17,8 @@ export {
 export { MessageComponents, renderComponent, renderComponents, type MessageComponentsProps } from './MessageComponents';
 export { ComponentButton, type ComponentButtonSKU } from './ComponentButton';
 export { StringSelect } from './StringSelect';
+export { Collapsible, InContainerProvider, type CollapsibleProps } from './Collapsible';
+export { OverflowMenu } from './OverflowMenu';
 export { ComponentSearchableSelect } from './SearchableSelect';
 export {
   ActionRow,

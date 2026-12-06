@@ -13,6 +13,7 @@ import { useMediaContext } from '../media/MediaContext';
 import { MediaImage } from '../media/MediaRenderers/MediaRenderers';
 import { MediaLayoutType } from '../media/constants';
 import { ObscuredContent, ObscuredContentTypes } from '../media/ObscuredContent/ObscuredContent';
+import { InContainerProvider } from './Collapsible';
 import { AutoMeasuredNestedContainer, useIsWidthLimited, useMeasuredWidth } from './ComponentLayout';
 import { ComponentError } from './ComponentStatus';
 import { useComponentContext } from './ComponentState';
@@ -275,16 +276,18 @@ export const Section = ({
   const context = useComponentContext();
   const [ref, outerWidth] = useMeasuredWidth();
   const restrictWidth = useIsWidthLimited(outerWidth);
-  const centered = accessory.type === ComponentType.Button;
+  const centered = accessory?.type === ComponentType.Button || accessory?.type === ComponentType.OverflowMenu;
   return (
     <div className={sectionStyles.section} ref={ref}>
       <div className={sectionStyles.children}>
         <div className={clsx(sectionStyles.textChildren, { [sectionStyles.verticallyCenterAlign]: centered })}>
           {renderComponents(components)}
         </div>
-        <div className={clsx(sectionStyles.accessory, { [sectionStyles.restrictWidth]: restrictWidth })}>
-          {renderAccessory(accessory)}
-        </div>
+        {accessory != null ? (
+          <div className={clsx(sectionStyles.accessory, { [sectionStyles.restrictWidth]: restrictWidth })}>
+            {renderAccessory(accessory)}
+          </div>
+        ) : null}
       </div>
       {context?.message != null ? <ComponentError component={component} /> : null}
     </div>
@@ -310,7 +313,9 @@ export const Container = ({
           })}
           style={{ '--__accent-color': accentColor != null ? getEmbedColor(accentColor) : undefined } as CSSProperties}
         >
-          <TextDisplayStyleProvider size="reduced">{renderComponents(components)}</TextDisplayStyleProvider>
+          <InContainerProvider>
+            <TextDisplayStyleProvider size="reduced">{renderComponents(components)}</TextDisplayStyleProvider>
+          </InContainerProvider>
         </div>
       )}
     </AutoMeasuredNestedContainer>

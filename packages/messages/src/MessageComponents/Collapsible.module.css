@@ -1,0 +1,62 @@
+.collapsibleGroup {
+  display: flex;
+  flex-direction: column;
+}
+.collapsibleGroup.standalone {
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: var(--space-16) var(--space-16);
+}
+:global(.custom-theme-background) .collapsibleGroup.standalone {
+  background-color: var(--background-mod-subtle);
+}
+.collapsibleGroup.inContainer:not(:last-child) {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-8);
+}
+.collapsibleItem {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: var(--space-8) 0;
+}
+.collapsibleItem:first-child {
+  padding-top: 0;
+}
+.collapsibleItem:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.trigger {
+  all: unset;
+  align-items: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-8);
+  justify-content: space-between;
+  width: 100%;
+}
+.chevron {
+  flex-shrink: 0;
+  transform: rotate(0deg);
+}
+:global(.full-motion) .chevron {
+  transition: transform 0.2s ease-out;
+}
+.chevronCollapsed {
+  transform: rotate(-90deg);
+}
+.panel {
+  height: var(--__panel-height, 0);
+  overflow: hidden;
+}
+:global(.full-motion) .panel {
+  transition: height 0.2s ease-in-out;
+}
+.panelContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
+}

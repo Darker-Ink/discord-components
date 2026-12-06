@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useMessageI18n } from '../Message/messageI18n';
-import { getComponentParents, isActionComponent } from './createComponents';
+import { getComponentChildren, getComponentParents, isActionComponent } from './createComponents';
 import type { APIResolvedData, APIResolvedUser, APIResolvedRole, APIResolvedChannel } from './resolvers';
 import {
   ComponentType,
@@ -489,6 +489,40 @@ export const useComponentState = <S extends ComponentState = ComponentState>(
   };
 };
 
+/**
+ * The client's `useGetActionComponentState`: how each action component looks while an interaction is in flight
+ * (overflow menus ask for each of their items).
+ */
+export const useGetActionComponentState = () => {
+  const context = useRequiredContext();
+  const { interaction, shouldDisableInteractiveComponents, modal } = context;
+  return useCallback(
+    (component: MessageComponent): ComponentVisualState => {
+      if (modal != null) return ComponentVisualState.NORMAL;
+      let state: ComponentVisualState = ComponentVisualState.NORMAL;
+      if (interaction != null && interaction.status !== 'failed') {
+        if (interaction.componentId === component.id) state = ComponentVisualState.LOADING;
+        else if (isActionComponent(component)) state = ComponentVisualState.DISABLED;
+      }
+      if (shouldDisableInteractiveComponents && isActionComponent(component)) state = ComponentVisualState.DISABLED;
+      return state;
+    },
+    [interaction, shouldDisableInteractiveComponents, modal],
+  );
+};
+
+/** Sends a component's interaction without local state (a menu action item's click). */
+export const useExecuteInteraction = () => {
+  const { sendInteraction } = useRequiredContext();
+  return useCallback(
+    (component: MessageComponent) => {
+      if (!('customId' in component) || component.customId == null) return;
+      sendInteraction(component);
+    },
+    [sendInteraction],
+  );
+};
+
 /** The failed interaction's error to show under a row or section that contains the failed component. */
 export const useComponentError = (container: MessageComponent) => {
   const context = useComponentContext();
@@ -496,9 +530,7 @@ export const useComponentError = (container: MessageComponent) => {
   const interaction = context?.interaction;
   if (interaction == null || interaction.status !== 'failed') return null;
   const contains = (component: MessageComponent): boolean =>
-    component.id === interaction.componentId ||
-    ('components' in component && component.components.some(contains)) ||
-    ('accessory' in component && contains(component.accessory));
+    component.id === interaction.componentId || getComponentChildren(component).some(contains);
   return contains(container) ? (interaction.error ?? i18n.INTERACTION_FAILED) : null;
 };
 
