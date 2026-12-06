@@ -24,7 +24,7 @@ export interface PreviewCard {
 }
 
 interface MessageLike {
-  author?: { username?: string; global_name?: string | null };
+  author?: { id?: string; username?: string; global_name?: string | null };
   content?: string;
   embeds?: { title?: string; description?: string; components?: unknown[] }[];
   components?: unknown[];
@@ -60,14 +60,24 @@ export const clip = (text: string, max: number) => {
         .trimEnd()}…`;
 };
 
+/** The server nickname of a user in a preview's `members`. */
+const findNick = (members: readonly unknown[] | undefined, userId: string | undefined) => {
+  if (members == null || userId == null) return null;
+  for (const item of members) {
+    const member = item as { user?: { id?: string }; nick?: string | null } | null;
+    if (member?.user?.id === userId) return member.nick || null;
+  }
+  return null;
+};
+
 /** The opening message of a (normalized, chronological) message list, for the card. */
-export const summarizeMessages = (messages: readonly unknown[]): PreviewCard['first'] => {
+export const summarizeMessages = (messages: readonly unknown[], members?: readonly unknown[]): PreviewCard['first'] => {
   for (const item of messages) {
     if (item == null || typeof item !== 'object') continue;
     const message = item as MessageLike;
     const text = messageText(message);
     if (text == null) continue;
-    const author = message.author?.global_name || message.author?.username;
+    const author = findNick(members, message.author?.id) || message.author?.global_name || message.author?.username;
     if (author == null) continue;
     return { author: clip(author, 80), excerpt: clip(text, MAX_EXCERPT_LENGTH) };
   }

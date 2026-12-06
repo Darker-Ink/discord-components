@@ -1,5 +1,5 @@
 import { DEMO_PREVIEW_ID, readOptions, type Limits, type PreviewContent, type PreviewSummary } from '../shared/api';
-import { EXAMPLE_MESSAGES, withOrigin } from '../shared/example';
+import { EXAMPLE_DATA, withOrigin } from '../shared/example';
 import { gzipText, hmacSign, hmacVerify, randomBase62 } from './crypto';
 import { HttpError, notFound } from './http';
 import type { ApiKeyRow } from './keys';
@@ -22,7 +22,10 @@ const ID_RE = /^[0-9A-Za-z]{16}$/;
 
 export const previewPath = (id: string) => `/p/${id}`;
 
-/** Where a preview's messages live in the PAYLOADS bucket: gzipped JSON of the normalized message array. */
+/**
+ * Where a preview's data lives in the PAYLOADS bucket: gzipped JSON of `{ messages, members?, roles?, guild? }`
+ * (previews stored before members existed hold just the message array).
+ */
 export const payloadKey = (id: string) => `previews/${id}.json.gz`;
 
 /** Deletes payloads from R2, at most 1000 keys per call as R2 allows. */
@@ -84,7 +87,8 @@ export const checkAccess = async (env: Env, row: PreviewRow, url: URL): Promise<
 export const createPreview = async (env: Env, key: ApiKeyRow, body: unknown, limits: Limits, origin: string) => {
   const now = new Date();
   const input = parseCreateBody(body, limits, now);
-  const json = JSON.stringify(input.messages);
+  // `messages` first: the content endpoint splices the stored object into its response as it streams.
+  const json = JSON.stringify({ messages: input.messages, ...input.server });
   const size = new TextEncoder().encode(json).byteLength;
   const id = randomBase62(16);
   const createdAt = now.getTime();
@@ -118,7 +122,7 @@ export const createPreview = async (env: Env, key: ApiKeyRow, body: unknown, lim
   }
   // The row reserves the quota first; if the upload fails, it is released again.
   try {
-    const first = summarizeMessages(input.messages);
+    const first = summarizeMessages(input.messages, input.server.members);
     await env.PAYLOADS.put(payloadKey(id), await gzipText(json), {
       httpMetadata: { contentType: 'application/json', contentEncoding: 'gzip' },
       // The link preview's opening message, so pages don't have to read the payload.
@@ -208,13 +212,13 @@ export const deletePreview = async (env: Env, key: ApiKeyRow, id: string) => {
 // Previews stored before their summary was are read for it, up to this size.
 const MAX_SUMMARY_READ_BYTES = 2 * 1024 * 1024;
 
-const demoMessages = (origin: string, limits: Limits) =>
+const demoContent = (origin: string, limits: Limits) =>
   // Normalized like any preview, but not held to the deployment's message limit.
   parseCreateBody(
-    { data: withOrigin(EXAMPLE_MESSAGES, origin) },
-    { ...limits, maxMessagesPerPreview: Math.max(limits.maxMessagesPerPreview, EXAMPLE_MESSAGES.length) },
+    { data: withOrigin(EXAMPLE_DATA, origin) },
+    { ...limits, maxMessagesPerPreview: Math.max(limits.maxMessagesPerPreview, EXAMPLE_DATA.messages.length) },
     new Date(),
-  ).messages;
+  );
 
 const DEMO_OPTIONS = readOptions({ interactions: true, title: 'support-tickets' });
 
@@ -227,8 +231,12 @@ export const getPreviewCard = async (
   limits: Limits,
 ): Promise<PreviewCard | null> => {
   if (id === DEMO_PREVIEW_ID) {
-    const messages = demoMessages(origin, limits);
-    return { title: DEMO_OPTIONS.title, messageCount: messages.length, first: summarizeMessages(messages) };
+    const { messages, server } = demoContent(origin, limits);
+    return {
+      title: DEMO_OPTIONS.title,
+      messageCount: messages.length,
+      first: summarizeMessages(messages, server.members),
+    };
   }
   if (row == null || row.secret === 1) return null;
   const card: PreviewCard = { title: readOptions(row.options).title, messageCount: row.message_count, first: null };
@@ -240,7 +248,11 @@ export const getPreviewCard = async (
     const object = await env.PAYLOADS.get(payloadKey(row.id));
     if (object == null) return card;
     const text = await new Response(object.body.pipeThrough(new DecompressionStream('gzip'))).text();
-    return { ...card, first: summarizeMessages(JSON.parse(text) as unknown[]) };
+    const payload = JSON.parse(text) as unknown[] | { messages: unknown[]; members?: unknown[] };
+    return {
+      ...card,
+      first: Array.isArray(payload) ? summarizeMessages(payload) : summarizeMessages(payload.messages, payload.members),
+    };
   } catch {
     return card;
   }
@@ -258,6 +270,7 @@ const accessError = (result: Exclude<AccessResult, 'ok'>) =>
   );
 
 const encoder = new TextEncoder();
+const OPEN_BRACKET = 0x5b;
 
 /**
  * What the viewer renders: public previews to anyone, secret ones only with a valid signature. The stored messages
@@ -272,9 +285,11 @@ export const getPreviewContent = async (
   limits: Limits,
 ): Promise<ReadableStream | PreviewContent> => {
   if (id === DEMO_PREVIEW_ID) {
+    const { messages, server } = demoContent(url.origin, limits);
     return {
       id,
-      messages: demoMessages(url.origin, limits),
+      messages,
+      ...server,
       // The demo can be tried with the interactions SDK (`/p/demo?interactions=1`).
       options: DEMO_OPTIONS,
       createdAt: '2026-11-26T09:20:10.000Z',
@@ -294,19 +309,25 @@ export const getPreviewContent = async (
     createdAt: new Date(row.created_at).toISOString(),
     expiresAt: new Date(row.expires_at).toISOString(),
   };
-  // `{ ...head, "messages": <stored array> }`, assembled as a stream.
+  // `{ ...head, ...<stored object> }` (or `"messages": <stored array>` for older previews), assembled as a stream.
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const pump = async () => {
     const writer = writable.getWriter();
     try {
-      await writer.write(encoder.encode(`${JSON.stringify(head).slice(0, -1)},"messages":`));
       const reader = object.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+      let first = await reader.read();
+      while (!first.done && first.value.byteLength === 0) first = await reader.read();
+      if (first.done) throw new Error('Empty payload');
+      const isArray = first.value[0] === OPEN_BRACKET;
+      await writer.write(encoder.encode(`${JSON.stringify(head).slice(0, -1)},${isArray ? '"messages":' : ''}`));
+      // The stored object's own `{` is dropped; its closing `}` closes the response.
+      await writer.write(isArray ? first.value : first.value.subarray(1));
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
         await writer.write(value);
       }
-      await writer.write(encoder.encode('}'));
+      if (isArray) await writer.write(encoder.encode('}'));
       await writer.close();
     } catch (error) {
       await writer.abort(error);

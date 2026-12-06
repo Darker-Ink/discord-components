@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isHttpUrl } from './urls';
 
 // Messages are validated in the Discord API format `<Message>` renders: the fields it reads are type-checked
 // (with Discord's own length caps), anything else is passed through untouched and only ever rendered as text.
@@ -13,12 +14,25 @@ export const isSafeUrl = (value: string) => {
   }
 };
 
+const IMAGE_HASH_RE = /^\w{1,64}$/;
+
+/** An image: Discord's hash (loaded from Discord's CDN, like the client does) or an absolute http(s) URL. */
+export const imageRef = z
+  .string()
+  .max(2048)
+  .refine(
+    (value) => IMAGE_HASH_RE.test(value) || isHttpUrl(value),
+    'Expected an image hash or an absolute http(s) URL',
+  );
+
 export const snowflake = z.string().regex(/^\d{1,20}$/, 'Expected a snowflake (a numeric string)');
 export const url = z.string().max(2048).refine(isSafeUrl, 'Expected an absolute http(s) URL');
-const timestamp = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'Expected an ISO 8601 timestamp');
+export const timestamp = z
+  .string()
+  .refine((value) => !Number.isNaN(Date.parse(value)), 'Expected an ISO 8601 timestamp');
 export const int = (min = 0, max = Number.MAX_SAFE_INTEGER) => z.int().min(min).max(max);
 
-const user = z.looseObject({
+export const userSchema = z.looseObject({
   id: snowflake,
   username: z.string().min(1).max(80),
   global_name: z.string().max(80).nullish(),
@@ -26,11 +40,8 @@ const user = z.looseObject({
     .string()
     .regex(/^\d{1,4}$/)
     .optional(),
-  // An avatar hash, put into a cdn.discordapp.com path.
-  avatar: z
-    .string()
-    .regex(/^[\w]{1,64}$/, 'Expected an avatar hash')
-    .nullish(),
+  // An avatar hash, put into a cdn.discordapp.com path, or an absolute http(s) URL.
+  avatar: imageRef.nullish(),
   avatar_url: url.optional(),
   bot: z.boolean().optional(),
   system: z.boolean().optional(),
@@ -146,13 +157,13 @@ const reaction = z.looseObject({
 const messageShape = {
   id: snowflake.optional(),
   channel_id: snowflake.optional(),
-  author: user,
+  author: userSchema,
   content: z.string().max(4000).default(''),
   timestamp: timestamp.optional(),
   edited_timestamp: timestamp.nullish(),
   type: int(0, 255).default(0),
   flags: int().default(0),
-  mentions: z.array(user).max(100).optional(),
+  mentions: z.array(userSchema).max(100).optional(),
   mention_roles: z.array(snowflake).max(100).optional(),
   attachments: z.array(attachment).max(10).optional(),
   embeds: z.array(embed).max(10).optional(),

@@ -53,7 +53,17 @@ export interface PreviewSummary {
   url: string | null;
 }
 
-export interface PreviewContent {
+/**
+ * The server a preview's messages come from (`data.members`, `data.roles` and `data.guild`), in the API's shapes:
+ * see `shared/members.ts`. Each is left out when the creator didn't send it.
+ */
+export interface ServerData {
+  members?: unknown[];
+  roles?: unknown[];
+  guild?: Record<string, unknown> | null;
+}
+
+export interface PreviewContent extends ServerData {
   id: string;
   messages: unknown[];
   options: PreviewOptions;

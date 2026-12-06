@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { THEMES, type Limits, type PreviewOptions } from '../shared/api';
+import { THEMES, type Limits, type PreviewOptions, type ServerData } from '../shared/api';
+import { serverDataShape } from '../shared/members';
 import { formatIssues, int, messageSchema, NestingError, normalizeMessages, scrubUrls } from '../shared/messages';
 import { HttpError } from './http';
 
@@ -37,7 +38,10 @@ const createBody = (limits: Limits) => {
     .min(1, 'A preview needs at least one message')
     .max(limits.maxMessagesPerPreview, `A preview holds at most ${limits.maxMessagesPerPreview} messages`);
   return z.strictObject({
-    data: z.strictObject({ messages }, 'Expected an array of messages or `{ messages: [...] }`'),
+    data: z.strictObject(
+      { messages, ...serverDataShape },
+      'Expected an array of messages or `{ messages: [...], members?, roles?, guild? }`',
+    ),
     secret: z.boolean().default(false),
     options,
     expiresIn: int(60, limits.maxPreviewTtlSeconds).optional(),
@@ -60,7 +64,7 @@ const parse = <T>(schema: z.ZodType<T>, value: unknown, formatPath = (path: stri
 
 const scrub = (value: unknown) => {
   try {
-    return scrubUrls(value) as unknown[];
+    return scrubUrls(value);
   } catch (error) {
     if (error instanceof NestingError) throw new HttpError(400, 'invalid_body', error.message);
     throw error;
@@ -82,7 +86,12 @@ export const parseCreateBody = (value: unknown, limits: Limits, now: Date) => {
     theme: body.options.theme ?? null,
   };
   return {
-    messages: scrub(normalizeMessages(messages, now)),
+    messages: scrub(normalizeMessages(messages, now)) as unknown[],
+    server: {
+      members: scrub(body.data.members) as unknown[] | undefined,
+      roles: scrub(body.data.roles) as unknown[] | undefined,
+      guild: scrub(body.data.guild) as Record<string, unknown> | null | undefined,
+    } satisfies ServerData,
     secret: body.secret,
     options: previewOptions,
     expiresIn: body.expiresIn ?? limits.defaultPreviewTtlSeconds,

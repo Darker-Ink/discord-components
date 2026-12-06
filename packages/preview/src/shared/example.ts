@@ -1,6 +1,17 @@
 // The demo preview (`/p/demo`) and the request body the docs show. Media lives on this site's own origin,
 // as a creator's would live on their CDN.
 
+const GUILD = { id: '1300000000000000001', name: 'discord-mana', icon: null };
+
+const ROLES = [
+  { id: '1300000000000000010', name: 'Staff', color: 0x5865f2, position: 3 },
+  { id: '1300000000000000011', name: 'Support', color: 0x57f287, position: 2 },
+  { id: '1300000000000000012', name: 'Bots', color: 0xeb459e, position: 1 },
+  { id: '1300000000000000013', name: 'Members', color: 0, position: 0 },
+];
+
+const [STAFF, SUPPORT, BOTS, MEMBERS] = ROLES.map((role) => role.id);
+
 const WUMPUS = {
   id: '1000000000000000001',
   username: 'wumpus',
@@ -24,6 +35,44 @@ const NELLY = {
   global_name: 'Nelly',
   avatar: null,
 };
+
+// Server members: the user as Discord sends it on a member (with a decoration and a server tag), the member's
+// nickname, roles and join date, then the optional profile and presence data a fuller popout shows.
+const EXAMPLE_MEMBERS = [
+  {
+    user: { ...WUMPUS, accent_color: 0xeb459e },
+    roles: [MEMBERS],
+    joined_at: '2026-11-25T16:01:10.000Z',
+    presence: {
+      status: 'online',
+      activities: [{ type: 4, name: 'Custom Status', state: 'Waiting on a fix', emoji: { name: '⏳' } }],
+    },
+  },
+  {
+    user: HELPER,
+    roles: [BOTS],
+    joined_at: '2025-03-02T10:00:00.000Z',
+    bio: 'Opens and tracks support tickets.',
+    presence: { status: 'online' },
+  },
+  {
+    user: {
+      ...NELLY,
+      avatar_decoration_data: { asset: '{{origin}}/example/decoration.svg' },
+      primary_guild: { identity_guild_id: GUILD.id, tag: 'MANA', badge: '{{origin}}/example/tag-badge.svg' },
+    },
+    nick: 'Nelly (support)',
+    roles: [STAFF, SUPPORT, MEMBERS],
+    joined_at: '2024-06-14T12:00:00.000Z',
+    bio: 'I fix the bugs you find. Open a ticket if something looks off.',
+    pronouns: 'she/her',
+    banner: '{{origin}}/example/landscape.png',
+    presence: {
+      status: 'idle',
+      activities: [{ type: 4, name: 'Custom Status', state: 'On ticket duty', emoji: { name: '🎫' } }],
+    },
+  },
+];
 
 export const EXAMPLE_MESSAGES = [
   {
@@ -64,6 +113,7 @@ export const EXAMPLE_MESSAGES = [
     content: '',
     timestamp: '2026-11-25T16:03:05.000Z',
     flags: 32768,
+    mention_roles: [SUPPORT],
     components: [
       {
         type: 17,
@@ -73,7 +123,7 @@ export const EXAMPLE_MESSAGES = [
             type: 9,
             components: [
               { type: 10, content: 'Ticket #1042 opened' },
-              { type: 10, content: 'A staff member will be with you shortly. Meanwhile, pick a category.' },
+              { type: 10, content: `<@&${SUPPORT}> will be with you shortly. Meanwhile, pick a category.` },
             ],
             accessory: {
               type: 11,
@@ -111,7 +161,8 @@ export const EXAMPLE_MESSAGES = [
   {
     id: '1310000000000000004',
     author: NELLY,
-    content: 'Thanks for the screenshot! That was a caching bug on our side, it is fixed now.',
+    content: 'Thanks for the screenshot, <@1000000000000000001>! That was a caching bug on our side, it is fixed now.',
+    mentions: [WUMPUS],
     timestamp: '2026-11-26T09:14:00.000Z',
     type: 19,
     message_reference: { message_id: '1310000000000000002', channel_id: '1300000000000000000' },
@@ -165,6 +216,9 @@ export const EXAMPLE_MESSAGES = [
     timestamp: '2026-11-26T09:20:10.000Z',
   },
 ];
+
+/** The demo's `data`: its messages and the server they come from. */
+export const EXAMPLE_DATA = { messages: EXAMPLE_MESSAGES, members: EXAMPLE_MEMBERS, roles: ROLES, guild: GUILD };
 
 export const withOrigin = <T>(value: T, origin: string): T =>
   JSON.parse(JSON.stringify(value).replaceAll('{{origin}}', origin)) as T;
