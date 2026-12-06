@@ -1,0 +1,55 @@
+{
+  "story": "message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "message": {
+      "content": "https://watchanimeattheoffice.com/labyrinth",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      },
+      "embeds": [
+        {
+          "type": "components",
+          "url": "https://watchanimeattheoffice.com/labyrinth",
+          "components": [
+            {
+              "type": 17,
+              "components": [
+                {
+                  "type": 9,
+                  "components": [
+                    {
+                      "type": 10,
+                      "content": "## Dungeon Delvers Wiki"
+                    },
+                    {
+                      "type": 10,
+                      "content": "Step by step guide on how to navigate the hardest maze in the game."
+                    }
+                  ],
+                  "accessory": {
+                    "type": 11,
+                    "media": {
+                      "url": "{{assets}}/square.png",
+                      "proxy_url": "{{assets}}/square.png",
+                      "width": 512,
+                      "height": 512,
+                      "content_type": "image/png",
+                      "loading_state": 2
+                    },
+                    "description": "The labyrinth entrance"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
