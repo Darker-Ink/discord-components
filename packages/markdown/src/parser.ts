@@ -43,6 +43,13 @@ const withLinkFallback = (rules: MarkdownRules): MarkdownRules =>
         link: { ...rules.link, react: (node: ASTNode, output: any, state: any) => output(node.content, state) },
       };
 
+// The text rule splits unicode emoji out of the text (like the client's), so with the emoji rule turned off they
+// are shown as the plain characters they are.
+const withEmojiFallback = (rules: MarkdownRules): MarkdownRules =>
+  rules.emoji?.react != null
+    ? rules
+    : { ...rules, emoji: { ...rules.emoji, react: (node: ASTNode) => node.surrogate } };
+
 const DEFAULT_REACT_OPTIONS: ReactRuleOptions = { enableEmojiClick: true };
 const LINK_RULES = ['url', 'autolink', 'link', 'mailto', 'tel'];
 
@@ -274,7 +281,7 @@ export const getMarkdownRules = (preset: MarkdownPreset, toggles?: MarkdownRuleT
       }
     }
   }
-  return withLinkFallback(rules);
+  return withEmojiFallback(withLinkFallback(rules));
 };
 
 const compiled = (preset: MarkdownPreset, toggles?: MarkdownRuleToggles) => {
