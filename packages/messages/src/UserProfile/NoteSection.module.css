@@ -1,0 +1,81 @@
+.container {
+  --custom-preview-inline-padding: 6px;
+  margin-inline: calc((var(--custom-preview-inline-padding) + 1px) * -1);
+  position: relative;
+}
+:global(.custom-user-profile-theme) .container {
+  --text-feedback-warning: var(--text-default);
+}
+.container.compact {
+  --custom-preview-inline-padding: var(--space-4);
+}
+.container.growWidth {
+  flex-grow: 1;
+  min-width: 0;
+}
+.preview {
+  align-items: stretch;
+  display: flex;
+  min-height: 0;
+}
+.editable {
+  align-items: flex-start;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-grow: 1;
+  min-width: 0;
+  padding-block: var(--space-4);
+  padding-inline-end: calc(var(--space-32) + var(--custom-preview-inline-padding));
+  padding-inline-start: var(--custom-preview-inline-padding);
+  transition:
+    border-color 0.1s ease,
+    background-color 0.1s ease;
+}
+.editable > * {
+  min-width: 0;
+}
+.editable:hover,
+:global(.keyboard-mode) .editable:has(:focus) {
+  background-color: var(--input-background-default);
+  border-color: var(--border-strong);
+}
+.editable.hasError {
+  background-color: var(--input-background-error-default);
+  outline: 2px solid var(--input-border-error-default);
+  outline-offset: -2px;
+}
+.editable.hasError:has(:focus),
+.editable.hasError:hover {
+  background-color: var(--input-background-error-default);
+  border-color: transparent;
+}
+.editable.hasWarning {
+  background-color: var(--background-feedback-mod-warning);
+  border-color: var(--border-feedback-warning);
+}
+.editable.hasWarning:has(:focus),
+.editable.hasWarning:hover {
+  background-color: var(--background-feedback-mod-warning);
+  border-color: var(--border-feedback-warning);
+  outline: 2px solid var(--border-feedback-warning);
+  outline-offset: -2px;
+}
+.placeholder {
+  font-style: italic;
+}
+.errorIcon {
+  color: var(--icon-feedback-critical);
+}
+.warningIcon {
+  color: var(--icon-feedback-warning);
+}
+.previewError {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: auto 1fr;
+  padding-block-start: var(--space-4);
+}

@@ -1,0 +1,88 @@
+.chipletContainerInner {
+  align-items: center;
+  background: var(--background-mod-strong);
+  border-radius: 4px;
+  display: inline-flex;
+  line-height: 16px !important;
+  padding: 0 4px;
+  position: relative;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  vertical-align: middle;
+}
+span.messageChipletContainerInner,
+span.messageText {
+  display: inline;
+  line-height: 2px !important;
+  vertical-align: middle;
+}
+img.messageBadge {
+  margin-bottom: -3px;
+  margin-top: -6px;
+}
+.chipletContainerInline {
+  margin-top: -2px;
+}
+.clickable {
+  cursor: pointer;
+  transition: background 0.1s ease-in-out;
+}
+.clickable:hover {
+  background: var(--background-mod-muted);
+}
+.text {
+  align-items: center;
+  display: inline-flex;
+  line-height: 16px !important;
+  max-width: 70px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.copyOnlyText {
+  font-size: 0;
+  height: 1px;
+  line-height: 0;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: relative;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  width: 1px;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+  white-space: normal;
+}
+.badge {
+  margin-inline-end: 2px;
+  margin-top: 0;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  vertical-align: middle;
+}
+.badgePlaceholder {
+  display: inline;
+  vertical-align: middle;
+}
+.tooltip {
+  background: var(--background-surface-highest);
+  border-radius: 8px;
+}
+.tooltip,
+.tooltipContainer {
+  max-width: 360px;
+  padding: 0;
+}
+.chipletContainerInner.noTooltip:hover {
+  background: var(--background-mod-strong);
+}
+.tagText {
+  text-indent: 0;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}

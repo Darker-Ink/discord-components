@@ -1,0 +1,14 @@
+.overflow {
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lineClamp2Plus,
+.overflow {
+  overflow: hidden;
+  position: relative;
+}
+.lineClamp2Plus {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+}

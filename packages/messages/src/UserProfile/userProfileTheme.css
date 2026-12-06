@@ -1,0 +1,2999 @@
+/* The client blends every theme token with a themed profile's colors (`--custom-theme-base-color` and
+   `--custom-theme-text-color`, set inline by the profile). Generated from Discord build 688118's themes over
+   our token values; do not edit by hand. */
+@supports (color: color-mix(in lch, red, blue)) {
+  :where(.custom-user-profile-theme).theme-darker {
+    --ansi-black: color-mix(
+      in oklab,
+      var(--black) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-blue: color-mix(
+      in oklab,
+      var(--blue-new-47) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-black: color-mix(
+      in oklab,
+      var(--neutral-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-bright-blue: color-mix(
+      in oklab,
+      var(--illo-blue-40) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-cyan: color-mix(
+      in oklab,
+      var(--teal-new-35) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-green: color-mix(
+      in oklab,
+      var(--illo-green-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-magenta: color-mix(
+      in oklab,
+      var(--illo-pink-40) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-red: color-mix(
+      in oklab,
+      var(--red-new-31) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-white: color-mix(
+      in oklab,
+      var(--white) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-bright-yellow: color-mix(
+      in oklab,
+      var(--illo-yellow-60) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-cyan: color-mix(
+      in oklab,
+      var(--teal-new-48) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-green: color-mix(
+      in oklab,
+      var(--green-new-47) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-magenta: color-mix(
+      in oklab,
+      var(--pink-58) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-red: color-mix(
+      in oklab,
+      var(--red-new-44) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-white: color-mix(
+      in oklab,
+      var(--neutral-20) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-yellow: color-mix(
+      in oklab,
+      var(--yellow-new-65) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --app-frame-background: color-mix(
+      in oklab,
+      var(--neutral-97) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --app-frame-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --app-message-embed-secondary-text: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.7) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.7) var(--custom-theme-text-color-amount, 0%)
+    );
+    --background-accent: color-mix(
+      in oklab,
+      var(--plum-15) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-base-low: color-mix(
+      in oklab,
+      var(--neutral-82) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-base-lower: color-mix(
+      in oklab,
+      var(--neutral-86) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-base-lowest: color-mix(
+      in oklab,
+      var(--neutral-92) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-code: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-code-addition: color-mix(
+      in oklab,
+      hsl(var(--opacity-green-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-code-deletion: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-critical: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-info: color-mix(
+      in oklab,
+      hsl(var(--opacity-blue-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-positive: color-mix(
+      in oklab,
+      hsl(var(--opacity-green-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-warning: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-scrim: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-72-hsl)/0.7215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.7215686274509804) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-scrim-lightbox: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-92-hsl)/0.9215686274509803) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9215686274509803) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-secondary-alt: color-mix(
+      in oklab,
+      var(--plum-15) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-surface-high: color-mix(
+      in oklab,
+      var(--neutral-79) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-surface-higher: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-surface-highest: color-mix(
+      in oklab,
+      var(--neutral-73) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-tile-gradient-pink-end: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-70-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-tile-gradient-pink-start: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --bg-surface-raised: color-mix(
+      in oklab,
+      var(--plum-18) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --border-feedback-critical: color-mix(
+      in oklab,
+      var(--red-new-28) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-feedback-info: color-mix(
+      in oklab,
+      var(--blue-new-31) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-feedback-positive: color-mix(
+      in oklab,
+      var(--green-new-31) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-feedback-warning: color-mix(
+      in oklab,
+      var(--yellow-new-53) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-focus: color-mix(
+      in oklab,
+      var(--blue-new-30) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-muted: color-mix(
+      in oklab,
+      hsl(var(--opacity-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-normal: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-strong: color-mix(
+      in oklab,
+      hsl(var(--opacity-44-hsl)/0.4392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-subtle: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --card-background-default: color-mix(
+      in oklab,
+      var(--neutral-79) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --card-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --card-primary-pressed-bg: color-mix(
+      in oklab,
+      var(--plum-19) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --card-secondary-bg: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --card-secondary-pressed-bg: color-mix(
+      in oklab,
+      var(--plum-21) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --channel-background-default: color-mix(
+      in oklab,
+      var(--neutral-86) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --channel-icon: color-mix(
+      in oklab,
+      var(--neutral-35) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --channel-text-area-placeholder: color-mix(
+      in oklab,
+      var(--plum-11) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --channels-default: color-mix(
+      in oklab,
+      var(--neutral-35) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --channeltextarea-background: color-mix(
+      in oklab,
+      var(--plum-15) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --chat-background: color-mix(
+      in oklab,
+      var(--plum-16) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --chat-background-default: color-mix(
+      in oklab,
+      var(--neutral-80) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --chat-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --chat-text-muted: color-mix(
+      in oklab,
+      var(--neutral-35) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --content-inventory-media-seekbar-container: color-mix(
+      in oklab,
+      hsl(var(--plum-6-hsl)/0.24) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.24) var(--custom-theme-base-color-amount, 0%)
+    );
+    --content-inventory-overlay-text-primary: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.85) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.85) var(--custom-theme-text-color-amount, 0%)
+    );
+    --content-inventory-overlay-text-secondary: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.7) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.7) var(--custom-theme-text-color-amount, 0%)
+    );
+    --context-menu-backdrop-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-72-hsl)/0.7215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.7215686274509804) var(--custom-theme-base-color-amount, 0%)
+    );
+    --control-brand-foreground: color-mix(
+      in oklab,
+      var(--brand-360) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --control-brand-foreground-new: color-mix(
+      in oklab,
+      var(--brand-360) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --control-secondary-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --control-secondary-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --datepicker-range-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-40-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4) var(--custom-theme-base-color-amount, 0%)
+    );
+    --datepicker-range-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-60-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6) var(--custom-theme-base-color-amount, 0%)
+    );
+    --embed-background: color-mix(
+      in oklab,
+      var(--neutral-79) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --embed-background-alternate: color-mix(
+      in oklab,
+      var(--neutral-79) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --experimental-avatar-embed-bg: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-blue-end: color-mix(
+      in oklab,
+      hsl(var(--illo-blue-60-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-blue-start: color-mix(
+      in oklab,
+      hsl(var(--illo-blue-40-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-green-end: color-mix(
+      in oklab,
+      hsl(var(--illo-green-70-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-green-start: color-mix(
+      in oklab,
+      hsl(var(--illo-green-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-green-end: color-mix(
+      in oklab,
+      hsl(var(--illo-nitro-blue-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-green-start: color-mix(
+      in oklab,
+      hsl(var(--illo-green-50-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-pink-end: color-mix(
+      in oklab,
+      hsl(var(--illo-nitro-blue-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-pink-start: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-60-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-pink-end: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-70-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-pink-start: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-purple-end: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-60-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-purple-start: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-40-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-bronze-end: color-mix(
+      in oklab,
+      hsl(var(--illo-orange-70-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-bronze-start: color-mix(
+      in oklab,
+      hsl(var(--illo-orange-30-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-diamond-end: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-diamond-start: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-40-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-emerald-end: color-mix(
+      in oklab,
+      hsl(var(--illo-green-60-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-emerald-start: color-mix(
+      in oklab,
+      hsl(var(--illo-green-40-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-gold-end: color-mix(
+      in oklab,
+      hsl(var(--yellow-new-41-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-gold-start: color-mix(
+      in oklab,
+      hsl(var(--illo-yellow-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-opal-end: color-mix(
+      in oklab,
+      hsl(var(--blue-new-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-opal-start: color-mix(
+      in oklab,
+      hsl(var(--teal-new-30-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-platinum-end: color-mix(
+      in oklab,
+      hsl(var(--teal-new-60-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-platinum-start: color-mix(
+      in oklab,
+      hsl(var(--teal-new-20-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-ruby-end: color-mix(
+      in oklab,
+      hsl(var(--red-new-80-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-ruby-start: color-mix(
+      in oklab,
+      hsl(var(--red-new-44-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-silver-end: color-mix(
+      in oklab,
+      hsl(var(--neutral-58-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-silver-start: color-mix(
+      in oklab,
+      hsl(var(--neutral-12-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --global-banner-nitro-icon: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --gradient-progress-pill-background: color-mix(
+      in oklab,
+      var(--neutral-56) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --guild-profile-banner-background-default: color-mix(
+      in oklab,
+      var(--neutral-92) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --home-background: color-mix(
+      in oklab,
+      var(--plum-18) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --icon-brand: color-mix(
+      in oklab,
+      var(--blurple-36) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-critical: color-mix(
+      in oklab,
+      var(--red-new-28) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-info: color-mix(
+      in oklab,
+      var(--blue-new-31) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-positive: color-mix(
+      in oklab,
+      var(--green-new-31) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-warning: color-mix(
+      in oklab,
+      var(--yellow-new-53) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-invert: color-mix(
+      in oklab,
+      var(--neutral-71) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-link: color-mix(
+      in oklab,
+      var(--blue-new-37) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-muted: color-mix(
+      in oklab,
+      var(--neutral-29) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-overlay-dark: color-mix(
+      in oklab,
+      var(--neutral-100) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-overlay-light: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-dnd: color-mix(
+      in oklab,
+      var(--red-new-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-idle: color-mix(
+      in oklab,
+      var(--yellow-new-22) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-offline: color-mix(
+      in oklab,
+      var(--neutral-27) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-online: color-mix(
+      in oklab,
+      var(--green-new-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-strong: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-subtle: color-mix(
+      in oklab,
+      var(--neutral-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-transparent: color-mix(
+      in oklab,
+      hsl(var(--transparent-hsl)/0) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-voice-connected: color-mix(
+      in oklab,
+      var(--green-new-34) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-voice-disconnected: color-mix(
+      in oklab,
+      var(--red-new-28) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-voice-speaking: color-mix(
+      in oklab,
+      var(--green-new-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --inlinenotice-border-critical: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --inlinenotice-border-info: color-mix(
+      in oklab,
+      hsl(var(--opacity-blue-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --inlinenotice-border-positive: color-mix(
+      in oklab,
+      hsl(var(--opacity-green-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --inlinenotice-border-warning: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-32-hsl)/0.3215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --input-background-error-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098) var(--custom-theme-base-color-amount, 0%)
+    );
+    --input-border-active: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-error-default: color-mix(
+      in oklab,
+      var(--red-new-28) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-readonly: color-mix(
+      in oklab,
+      hsl(var(--opacity-white-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-icon-default: color-mix(
+      in oklab,
+      var(--neutral-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --input-placeholder-text-default: color-mix(
+      in oklab,
+      var(--neutral-31) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --input-text-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --input-text-error-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-accent-background-active: color-mix(
+      in oklab,
+      var(--blurple-65) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-accent-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-accent-background-hover: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-accent-background-selected: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-selected: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-icon-active: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-icon-default: color-mix(
+      in oklab,
+      var(--neutral-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-muted: color-mix(
+      in oklab,
+      var(--plum-13) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-text-active: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-text-default: color-mix(
+      in oklab,
+      var(--neutral-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-text-hover: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --keyword-highlight-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --logo-primary: color-mix(
+      in oklab,
+      var(--white) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --mention-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --mention-foreground: color-mix(
+      in oklab,
+      var(--blurple-19) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --message-automod-background-default: color-mix(
+      in oklab,
+      hsl(var(--red-345-hsl)/0.08) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.08) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-automod-background-hover: color-mix(
+      in oklab,
+      hsl(var(--red-400-hsl)/0.1) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-highlight-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-highlight-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-mentioned-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-mentioned-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098) var(--custom-theme-base-color-amount, 0%)
+    );
+    --modal-background: color-mix(
+      in oklab,
+      var(--neutral-79) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --modal-footer-background: color-mix(
+      in oklab,
+      var(--neutral-79) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --navigator-header-tint: color-mix(
+      in oklab,
+      var(--white) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --overlay-backdrop-lightbox: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-92-hsl)/0.9215686274509803) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9215686274509803) var(--custom-theme-base-color-amount, 0%)
+    );
+    --panel-bg: color-mix(
+      in oklab,
+      var(--neutral-86) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --premium-nitro-pink-text: color-mix(
+      in oklab,
+      var(--pink-51) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --profile-gradient-note-background: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-overlay: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-overlay-synced-with-user-theme: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-role-pill-background: color-mix(
+      in oklab,
+      hsl(var(--primary-660-hsl)/0.5) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-role-pill-border: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --profile-gradient-section-box: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0.45) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.45) var(--custom-theme-base-color-amount, 0%)
+    );
+    --progressbar-indicator-background: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --progressbar-track-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-reacted-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-reacted-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-44-hsl)/0.4392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-border-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-border-reacted-default: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-text-active: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --reaction-text-default: color-mix(
+      in oklab,
+      var(--neutral-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --reaction-text-hover: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --reaction-text-reacted-default: color-mix(
+      in oklab,
+      var(--blurple-14) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-pink-for-gradient: color-mix(
+      in oklab,
+      var(--premium-tier-2-pink-for-gradients) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-pressed-background: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0.1) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-purple-for-gradient: color-mix(
+      in oklab,
+      var(--premium-tier-2-purple-for-gradients) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-purple-for-gradient-2: color-mix(
+      in oklab,
+      var(--premium-tier-2-purple-for-gradients-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-tertiary-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-1-hsl)/0.000196078431372549) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.000196078431372549) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-tertiary-pressed-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-tertiary-pressed-text: color-mix(
+      in oklab,
+      var(--plum-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --redesign-button-tertiary-text: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --scrollbar-auto-scrollbar-color-thumb: color-mix(
+      in oklab,
+      var(--neutral-45) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-auto-scrollbar-color-track: color-mix(
+      in oklab,
+      var(--neutral-94) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-auto-thumb: color-mix(
+      in oklab,
+      var(--neutral-43) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-auto-track: color-mix(
+      in oklab,
+      hsl(var(--transparent-hsl)/0) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-thin-thumb: color-mix(
+      in oklab,
+      var(--neutral-45) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-thin-track: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0) var(--custom-theme-base-color-amount, 0%)
+    );
+    --slider-track-background: color-mix(
+      in oklab,
+      var(--neutral-55) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --spine-default: color-mix(
+      in oklab,
+      var(--neutral-55) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --spoiler-hidden-background: color-mix(
+      in oklab,
+      var(--neutral-43) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --spoiler-hidden-background-hover: color-mix(
+      in oklab,
+      var(--neutral-34) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --spoiler-revealed-background: color-mix(
+      in oklab,
+      hsl(var(--plum-11-hsl)/0.16) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.16) var(--custom-theme-base-color-amount, 0%)
+    );
+    --tabs-indicator-default: color-mix(
+      in oklab,
+      var(--blurple-36) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --tabs-indicator-overlay: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --text-brand: color-mix(
+      in oklab,
+      var(--blurple-36) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code: color-mix(
+      in oklab,
+      var(--neutral-8) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-addition: color-mix(
+      in oklab,
+      var(--green-new-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-attribute: color-mix(
+      in oklab,
+      var(--blue-new-24) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-builtin: color-mix(
+      in oklab,
+      var(--yellow-new-51) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-bullet: color-mix(
+      in oklab,
+      var(--blue-new-24) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-comment: color-mix(
+      in oklab,
+      var(--neutral-28) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-decorator: color-mix(
+      in oklab,
+      var(--yellow-new-51) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-deletion: color-mix(
+      in oklab,
+      var(--red-new-21) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-error: color-mix(
+      in oklab,
+      var(--red-new-21) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-escape: color-mix(
+      in oklab,
+      var(--pink-29) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-keyword: color-mix(
+      in oklab,
+      var(--red-new-21) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-link: color-mix(
+      in oklab,
+      var(--blue-new-24) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-namespace: color-mix(
+      in oklab,
+      var(--blue-new-24) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-number: color-mix(
+      in oklab,
+      var(--orange-new-22) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-operator: color-mix(
+      in oklab,
+      var(--red-new-15) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-property: color-mix(
+      in oklab,
+      var(--teal-new-25) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-regexp: color-mix(
+      in oklab,
+      var(--green-new-25) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-section: color-mix(
+      in oklab,
+      var(--red-new-21) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-string: color-mix(
+      in oklab,
+      var(--green-new-25) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-tag: color-mix(
+      in oklab,
+      var(--pink-29) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-title: color-mix(
+      in oklab,
+      var(--blurple-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-type: color-mix(
+      in oklab,
+      var(--pink-29) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-variable: color-mix(
+      in oklab,
+      var(--neutral-8) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-critical: color-mix(
+      in oklab,
+      var(--red-new-28) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-info: color-mix(
+      in oklab,
+      var(--blue-new-31) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-positive: color-mix(
+      in oklab,
+      var(--green-new-31) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-warning: color-mix(
+      in oklab,
+      var(--yellow-new-53) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-invert: color-mix(
+      in oklab,
+      var(--neutral-71) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-link: color-mix(
+      in oklab,
+      var(--blue-new-37) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-muted: color-mix(
+      in oklab,
+      var(--neutral-29) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-dnd: color-mix(
+      in oklab,
+      var(--red-new-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-idle: color-mix(
+      in oklab,
+      var(--yellow-new-22) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-offline: color-mix(
+      in oklab,
+      var(--neutral-27) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-online: color-mix(
+      in oklab,
+      var(--green-new-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-strong: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-subtle: color-mix(
+      in oklab,
+      var(--neutral-23) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-voice-connected: color-mix(
+      in oklab,
+      var(--green-new-34) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-voice-disconnected: color-mix(
+      in oklab,
+      var(--red-new-28) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-voice-speaking: color-mix(
+      in oklab,
+      var(--green-new-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --textbox-markdown-syntax: color-mix(
+      in oklab,
+      var(--plum-9) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --thread-channel-spine: color-mix(
+      in oklab,
+      var(--plum-13) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-background-selected: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-background-selected-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-background-selected-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-84-hsl)/0.8392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-border-selected: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-critical-background-selected: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-critical-background-selected-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-critical-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-32-hsl)/0.3215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-critical-icon-active: color-mix(
+      in oklab,
+      var(--red-new-46) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-selected: color-mix(
+      in oklab,
+      var(--red-new-46) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-selected-hover: color-mix(
+      in oklab,
+      var(--red-new-46) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-active: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-active: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-default: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-selected: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-selected-hover: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-selected: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-selected-hover: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --user-profile-activity-toolbar-background: color-mix(
+      in oklab,
+      var(--neutral-73) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --user-profile-note-background-focus: color-mix(
+      in oklab,
+      var(--neutral-92) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-overlay-background: color-mix(
+      in oklab,
+      var(--neutral-73) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-overlay-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-toolbar-background: color-mix(
+      in oklab,
+      var(--neutral-73) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-toolbar-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+  }
+  :where(.custom-user-profile-theme).theme-light {
+    --ansi-black: color-mix(
+      in oklab,
+      var(--black) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-blue: color-mix(
+      in oklab,
+      var(--blue-new-42) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-black: color-mix(
+      in oklab,
+      var(--neutral-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-bright-blue: color-mix(
+      in oklab,
+      var(--illo-blue-40) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-cyan: color-mix(
+      in oklab,
+      var(--teal-new-55) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-green: color-mix(
+      in oklab,
+      var(--illo-green-60) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-magenta: color-mix(
+      in oklab,
+      var(--illo-pink-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-red: color-mix(
+      in oklab,
+      var(--red-new-52) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-bright-white: color-mix(
+      in oklab,
+      var(--white) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-bright-yellow: color-mix(
+      in oklab,
+      var(--illo-yellow-70) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-cyan: color-mix(
+      in oklab,
+      var(--teal-new-42) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-green: color-mix(
+      in oklab,
+      var(--green-new-41) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-magenta: color-mix(
+      in oklab,
+      var(--pink-55) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-red: color-mix(
+      in oklab,
+      var(--red-new-39) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --ansi-white: color-mix(
+      in oklab,
+      var(--neutral-20) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --ansi-yellow: color-mix(
+      in oklab,
+      var(--yellow-new-62) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --app-frame-background: color-mix(
+      in oklab,
+      var(--neutral-7) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --app-frame-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-28-hsl)/0.2784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --app-message-embed-secondary-text: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.7) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.7) var(--custom-theme-text-color-amount, 0%)
+    );
+    --background-accent: color-mix(
+      in oklab,
+      var(--primary-430) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-base-low: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-base-lower: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-base-lowest: color-mix(
+      in oklab,
+      var(--neutral-4) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-code: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-code-addition: color-mix(
+      in oklab,
+      hsl(var(--opacity-green-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-code-deletion: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-critical: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-info: color-mix(
+      in oklab,
+      hsl(var(--opacity-blue-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-positive: color-mix(
+      in oklab,
+      hsl(var(--opacity-green-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-feedback-mod-warning: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-scrim: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-scrim-lightbox: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-92-hsl)/0.9215686274509803) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9215686274509803) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-secondary-alt: color-mix(
+      in oklab,
+      var(--primary-160) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-surface-high: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-surface-higher: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-surface-highest: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-tile-gradient-pink-end: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-30-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --background-tile-gradient-pink-start: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-10-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --bg-surface-raised: color-mix(
+      in oklab,
+      var(--white) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --border-feedback-critical: color-mix(
+      in oklab,
+      var(--red-new-56) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-feedback-info: color-mix(
+      in oklab,
+      var(--blue-new-58) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-feedback-positive: color-mix(
+      in oklab,
+      var(--green-new-58) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-feedback-warning: color-mix(
+      in oklab,
+      var(--yellow-new-72) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-focus: color-mix(
+      in oklab,
+      var(--blue-new-40) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-muted: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-normal: color-mix(
+      in oklab,
+      hsl(var(--opacity-40-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-strong: color-mix(
+      in oklab,
+      hsl(var(--opacity-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --border-subtle: color-mix(
+      in oklab,
+      hsl(var(--opacity-28-hsl)/0.2784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --card-background-default: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --card-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-28-hsl)/0.2784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --card-primary-pressed-bg: color-mix(
+      in oklab,
+      var(--primary-160) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --card-secondary-bg: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --card-secondary-pressed-bg: color-mix(
+      in oklab,
+      var(--primary-160) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --channel-background-default: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --channel-icon: color-mix(
+      in oklab,
+      var(--neutral-43) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --channel-text-area-placeholder: color-mix(
+      in oklab,
+      var(--primary-400) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --channels-default: color-mix(
+      in oklab,
+      var(--neutral-43) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --channeltextarea-background: color-mix(
+      in oklab,
+      var(--primary-160) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --chat-background: color-mix(
+      in oklab,
+      var(--white) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --chat-background-default: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --chat-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-28-hsl)/0.2784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --chat-text-muted: color-mix(
+      in oklab,
+      var(--neutral-40) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --content-inventory-media-seekbar-container: color-mix(
+      in oklab,
+      hsl(var(--plum-6-hsl)/0.24) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.24) var(--custom-theme-base-color-amount, 0%)
+    );
+    --content-inventory-overlay-text-primary: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.85) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.85) var(--custom-theme-text-color-amount, 0%)
+    );
+    --content-inventory-overlay-text-secondary: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.7) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.7) var(--custom-theme-text-color-amount, 0%)
+    );
+    --context-menu-backdrop-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804) var(--custom-theme-base-color-amount, 0%)
+    );
+    --control-brand-foreground: color-mix(
+      in oklab,
+      var(--brand-500) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --control-brand-foreground-new: color-mix(
+      in oklab,
+      var(--brand-500) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --control-secondary-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --control-secondary-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --datepicker-range-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-40-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4) var(--custom-theme-base-color-amount, 0%)
+    );
+    --datepicker-range-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-60-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6) var(--custom-theme-base-color-amount, 0%)
+    );
+    --embed-background: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --embed-background-alternate: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --experimental-avatar-embed-bg: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-blue-end: color-mix(
+      in oklab,
+      hsl(var(--illo-blue-30-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-blue-start: color-mix(
+      in oklab,
+      hsl(var(--illo-blue-10-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-green-end: color-mix(
+      in oklab,
+      hsl(var(--illo-green-30-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-green-start: color-mix(
+      in oklab,
+      hsl(var(--illo-green-10-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-green-end: color-mix(
+      in oklab,
+      hsl(var(--illo-blue-40-hsl)/0.9) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-green-start: color-mix(
+      in oklab,
+      hsl(var(--illo-green-10-hsl)/0.9) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-pink-end: color-mix(
+      in oklab,
+      hsl(var(--illo-blue-40-hsl)/0.9) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-nitro-pink-start: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-30-hsl)/0.9) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-pink-end: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-30-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-pink-start: color-mix(
+      in oklab,
+      hsl(var(--illo-pink-10-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-purple-end: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-30-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-purple-start: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-10-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-bronze-end: color-mix(
+      in oklab,
+      hsl(var(--illo-orange-70-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-bronze-start: color-mix(
+      in oklab,
+      hsl(var(--illo-orange-30-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-diamond-end: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-diamond-start: color-mix(
+      in oklab,
+      hsl(var(--illo-purple-40-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-emerald-end: color-mix(
+      in oklab,
+      hsl(var(--illo-green-60-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-emerald-start: color-mix(
+      in oklab,
+      hsl(var(--illo-green-40-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-gold-end: color-mix(
+      in oklab,
+      hsl(var(--yellow-new-41-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-gold-start: color-mix(
+      in oklab,
+      hsl(var(--illo-yellow-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-opal-end: color-mix(
+      in oklab,
+      hsl(var(--blue-new-50-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-opal-start: color-mix(
+      in oklab,
+      hsl(var(--teal-new-30-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-platinum-end: color-mix(
+      in oklab,
+      hsl(var(--teal-new-60-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-platinum-start: color-mix(
+      in oklab,
+      hsl(var(--teal-new-20-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-ruby-end: color-mix(
+      in oklab,
+      hsl(var(--red-new-80-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-ruby-start: color-mix(
+      in oklab,
+      hsl(var(--red-new-44-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-silver-end: color-mix(
+      in oklab,
+      hsl(var(--neutral-58-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --expressive-gradient-tenure-badge-silver-start: color-mix(
+      in oklab,
+      hsl(var(--neutral-12-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --global-banner-nitro-icon: color-mix(
+      in oklab,
+      var(--neutral-100) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --gradient-progress-pill-background: color-mix(
+      in oklab,
+      var(--neutral-18) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --guild-profile-banner-background-default: color-mix(
+      in oklab,
+      var(--neutral-40) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --home-background: color-mix(
+      in oklab,
+      var(--primary-100) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --icon-brand: color-mix(
+      in oklab,
+      var(--blurple-53) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-critical: color-mix(
+      in oklab,
+      var(--red-new-56) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-info: color-mix(
+      in oklab,
+      var(--blue-new-58) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-positive: color-mix(
+      in oklab,
+      var(--green-new-58) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-feedback-warning: color-mix(
+      in oklab,
+      var(--yellow-new-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-invert: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-link: color-mix(
+      in oklab,
+      var(--blue-new-53) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-muted: color-mix(
+      in oklab,
+      var(--neutral-41) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-overlay-dark: color-mix(
+      in oklab,
+      var(--neutral-100) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-overlay-light: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-dnd: color-mix(
+      in oklab,
+      var(--red-new-50) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-idle: color-mix(
+      in oklab,
+      var(--yellow-new-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-offline: color-mix(
+      in oklab,
+      var(--neutral-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-status-online: color-mix(
+      in oklab,
+      var(--green-new-55) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-strong: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-subtle: color-mix(
+      in oklab,
+      var(--neutral-47) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-transparent: color-mix(
+      in oklab,
+      hsl(var(--transparent-hsl)/0) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-voice-connected: color-mix(
+      in oklab,
+      var(--green-new-55) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-voice-disconnected: color-mix(
+      in oklab,
+      var(--red-new-56) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --icon-voice-speaking: color-mix(
+      in oklab,
+      var(--green-new-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --inlinenotice-border-critical: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-60-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --inlinenotice-border-info: color-mix(
+      in oklab,
+      hsl(var(--opacity-blue-60-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --inlinenotice-border-positive: color-mix(
+      in oklab,
+      hsl(var(--opacity-green-60-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --inlinenotice-border-warning: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-36-hsl)/0.3607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3607843137254902)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-1-hsl)/0.0196078431372549) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0196078431372549) var(--custom-theme-base-color-amount, 0%)
+    );
+    --input-background-error-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098) var(--custom-theme-base-color-amount, 0%)
+    );
+    --input-border-active: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-40-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-error-default: color-mix(
+      in oklab,
+      var(--red-new-56) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-40-hsl)/0.4) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.4)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-border-readonly: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-4-hsl)/0.0392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --input-icon-default: color-mix(
+      in oklab,
+      var(--neutral-47) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --input-placeholder-text-default: color-mix(
+      in oklab,
+      var(--neutral-42) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --input-text-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --input-text-error-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-accent-background-active: color-mix(
+      in oklab,
+      var(--blurple-65) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-accent-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-accent-background-hover: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-accent-background-selected: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-background-selected: color-mix(
+      in oklab,
+      hsl(var(--opacity-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --interactive-icon-active: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-icon-default: color-mix(
+      in oklab,
+      var(--neutral-47) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-muted: color-mix(
+      in oklab,
+      var(--primary-300) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-text-active: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-text-default: color-mix(
+      in oklab,
+      var(--neutral-47) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --interactive-text-hover: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --keyword-highlight-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --logo-primary: color-mix(
+      in oklab,
+      var(--brand-500) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --mention-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --mention-foreground: color-mix(
+      in oklab,
+      var(--blurple-71) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --message-automod-background-default: color-mix(
+      in oklab,
+      hsl(var(--red-400-hsl)/0.05) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.05) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-automod-background-hover: color-mix(
+      in oklab,
+      hsl(var(--red-400-hsl)/0.1) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-highlight-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-highlight-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-mentioned-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-8-hsl)/0.0784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.0784313725490196) var(--custom-theme-base-color-amount, 0%)
+    );
+    --message-mentioned-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-yellow-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --modal-background: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --modal-footer-background: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --navigator-header-tint: color-mix(
+      in oklab,
+      var(--primary-500) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --overlay-backdrop-lightbox: color-mix(
+      in oklab,
+      hsl(var(--opacity-black-92-hsl)/0.9215686274509803) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.9215686274509803) var(--custom-theme-base-color-amount, 0%)
+    );
+    --panel-bg: color-mix(
+      in oklab,
+      var(--neutral-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --premium-nitro-pink-text: color-mix(
+      in oklab,
+      var(--pink-61) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --profile-gradient-note-background: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.3) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-overlay: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.6) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.6) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-overlay-synced-with-user-theme: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.8) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-role-pill-background: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.5) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5) var(--custom-theme-base-color-amount, 0%)
+    );
+    --profile-gradient-role-pill-border: color-mix(
+      in oklab,
+      hsl(var(--primary-660-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --profile-gradient-section-box: color-mix(
+      in oklab,
+      hsl(var(--white-hsl)/0.45) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.45) var(--custom-theme-base-color-amount, 0%)
+    );
+    --progressbar-indicator-background: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --progressbar-track-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-reacted-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-background-reacted-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --reaction-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-52-hsl)/0.5215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.5215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-border-default: color-mix(
+      in oklab,
+      hsl(var(--opacity-28-hsl)/0.2784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-border-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-border-reacted-default: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --reaction-text-active: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --reaction-text-default: color-mix(
+      in oklab,
+      var(--neutral-47) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --reaction-text-hover: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --reaction-text-reacted-default: color-mix(
+      in oklab,
+      var(--blurple-75) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-pink-for-gradient: color-mix(
+      in oklab,
+      var(--premium-tier-2-pink-for-gradients) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-pressed-background: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0.1) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-purple-for-gradient: color-mix(
+      in oklab,
+      var(--premium-tier-2-purple-for-gradients) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-premium-primary-purple-for-gradient-2: color-mix(
+      in oklab,
+      var(--premium-tier-2-purple-for-gradients-2) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-tertiary-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-1-hsl)/0.000196078431372549) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.000196078431372549) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-tertiary-pressed-background: color-mix(
+      in oklab,
+      hsl(var(--opacity-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --redesign-button-tertiary-pressed-text: color-mix(
+      in oklab,
+      var(--primary-500) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --redesign-button-tertiary-text: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --scrollbar-auto-scrollbar-color-thumb: color-mix(
+      in oklab,
+      var(--neutral-33) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-auto-scrollbar-color-track: color-mix(
+      in oklab,
+      var(--neutral-5) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-auto-thumb: color-mix(
+      in oklab,
+      var(--neutral-31) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-auto-track: color-mix(
+      in oklab,
+      hsl(var(--transparent-hsl)/0) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-thin-thumb: color-mix(
+      in oklab,
+      var(--neutral-32) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --scrollbar-thin-track: color-mix(
+      in oklab,
+      hsl(var(--black-hsl)/0) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0) var(--custom-theme-base-color-amount, 0%)
+    );
+    --slider-track-background: color-mix(
+      in oklab,
+      var(--neutral-16) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --spine-default: color-mix(
+      in oklab,
+      var(--neutral-16) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --spoiler-hidden-background: color-mix(
+      in oklab,
+      var(--neutral-31) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --spoiler-hidden-background-hover: color-mix(
+      in oklab,
+      var(--neutral-40) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --spoiler-revealed-background: color-mix(
+      in oklab,
+      var(--primary-160) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --tabs-indicator-default: color-mix(
+      in oklab,
+      var(--blurple-53) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --tabs-indicator-overlay: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --text-brand: color-mix(
+      in oklab,
+      var(--blurple-53) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code: color-mix(
+      in oklab,
+      var(--neutral-66) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-addition: color-mix(
+      in oklab,
+      var(--green-new-65) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-attribute: color-mix(
+      in oklab,
+      var(--blue-new-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-builtin: color-mix(
+      in oklab,
+      var(--yellow-new-75) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-bullet: color-mix(
+      in oklab,
+      var(--blue-new-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-comment: color-mix(
+      in oklab,
+      var(--neutral-42) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-decorator: color-mix(
+      in oklab,
+      var(--yellow-new-75) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-deletion: color-mix(
+      in oklab,
+      var(--red-new-63) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-error: color-mix(
+      in oklab,
+      var(--red-new-60) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-escape: color-mix(
+      in oklab,
+      var(--pink-70) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-keyword: color-mix(
+      in oklab,
+      var(--red-new-60) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-link: color-mix(
+      in oklab,
+      var(--blue-new-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-namespace: color-mix(
+      in oklab,
+      var(--blue-new-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-number: color-mix(
+      in oklab,
+      var(--orange-new-61) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-operator: color-mix(
+      in oklab,
+      var(--red-new-65) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-property: color-mix(
+      in oklab,
+      var(--teal-new-63) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-regexp: color-mix(
+      in oklab,
+      var(--green-new-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-section: color-mix(
+      in oklab,
+      var(--red-new-60) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-string: color-mix(
+      in oklab,
+      var(--green-new-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-tag: color-mix(
+      in oklab,
+      var(--pink-70) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-title: color-mix(
+      in oklab,
+      var(--blurple-62) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-type: color-mix(
+      in oklab,
+      var(--pink-70) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-code-variable: color-mix(
+      in oklab,
+      var(--neutral-66) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-critical: color-mix(
+      in oklab,
+      var(--red-new-56) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-info: color-mix(
+      in oklab,
+      var(--blue-new-58) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-positive: color-mix(
+      in oklab,
+      var(--green-new-58) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-feedback-warning: color-mix(
+      in oklab,
+      var(--yellow-new-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-invert: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-link: color-mix(
+      in oklab,
+      var(--blue-new-53) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-muted: color-mix(
+      in oklab,
+      var(--neutral-41) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-dnd: color-mix(
+      in oklab,
+      var(--red-new-50) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-idle: color-mix(
+      in oklab,
+      var(--yellow-new-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-offline: color-mix(
+      in oklab,
+      var(--neutral-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-status-online: color-mix(
+      in oklab,
+      var(--green-new-55) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-strong: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-subtle: color-mix(
+      in oklab,
+      var(--neutral-47) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-voice-connected: color-mix(
+      in oklab,
+      var(--green-new-55) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-voice-disconnected: color-mix(
+      in oklab,
+      var(--red-new-56) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --text-voice-speaking: color-mix(
+      in oklab,
+      var(--green-new-45) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --textbox-markdown-syntax: color-mix(
+      in oklab,
+      var(--primary-530) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --thread-channel-spine: color-mix(
+      in oklab,
+      var(--primary-300) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-background-selected: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-background-selected-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-background-selected-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-24-hsl)/0.23921568627450981) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.23921568627450981) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-blurple-84-hsl)/0.8392156862745098) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.8392156862745098)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-border-selected: color-mix(
+      in oklab,
+      var(--blurple-50) 100%,
+      var(--custom-theme-base-color, #000)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-critical-background-selected: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-critical-background-selected-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-16-hsl)/0.1607843137254902) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.1607843137254902) var(--custom-theme-base-color-amount, 0%)
+    );
+    --togglebutton-critical-border-active: color-mix(
+      in oklab,
+      hsl(var(--opacity-red-32-hsl)/0.3215686274509804) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.3215686274509804)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --togglebutton-critical-icon-active: color-mix(
+      in oklab,
+      var(--red-new-50) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-selected: color-mix(
+      in oklab,
+      var(--red-new-50) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-critical-icon-selected-hover: color-mix(
+      in oklab,
+      var(--red-new-50) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-active: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-active: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-default: color-mix(
+      in oklab,
+      var(--neutral-72) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-hover: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-selected: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-only-icon-selected-hover: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-selected: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --togglebutton-icon-selected-hover: color-mix(
+      in oklab,
+      var(--neutral-76) 100%,
+      var(--custom-theme-text-color, #000) var(--custom-theme-text-color-amount, 0%)
+    );
+    --user-profile-activity-toolbar-background: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-28-hsl)/0.2784313725490196) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2784313725490196)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+    --user-profile-note-background-focus: color-mix(
+      in oklab,
+      var(--neutral-4) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-overlay-background: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-overlay-background-hover: color-mix(
+      in oklab,
+      hsl(var(--opacity-12-hsl)/0.12156862745098039) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.12156862745098039) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-toolbar-background: color-mix(
+      in oklab,
+      var(--neutral-1) 100%,
+      var(--custom-theme-base-color, #000) var(--custom-theme-base-color-amount, 0%)
+    );
+    --user-profile-toolbar-border: color-mix(
+      in oklab,
+      hsl(var(--opacity-20-hsl)/0.2) 100%,
+      hsl(var(--custom-theme-base-color-hsl, 0 0% 0%)/0.2)
+        var(--custom-theme-border-color-amount, var(--custom-theme-base-color-amount, 0%))
+    );
+  }
+}
+.custom-theme-background .theme-dark,
+.theme-dark.custom-theme-background {
+  --custom-theme-base-color: var(--custom-theme-base-color-dark);
+  --custom-theme-text-color: var(--custom-theme-text-color-dark);
+  --custom-theme-base-color-hsl: var(--custom-theme-base-color-dark-hsl);
+}
+.custom-theme-background .theme-light,
+.theme-light.custom-theme-background {
+  --custom-theme-base-color: var(--custom-theme-base-color-light);
+  --custom-theme-text-color: var(--custom-theme-text-color-light);
+  --custom-theme-base-color-hsl: var(--custom-theme-base-color-light-hsl);
+}

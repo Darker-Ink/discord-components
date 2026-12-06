@@ -1,0 +1,27 @@
+.mutuals {
+  -moz-column-gap: 6px;
+  column-gap: 6px;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.mutuals,
+.section {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+}
+.section {
+  cursor: pointer;
+  gap: 4px;
+  padding: var(--space-4) 0;
+}
+.section:focus-visible .text,
+.section:hover .text {
+  text-decoration: underline;
+}
+.spacer {
+  background-color: var(--interactive-text-default);
+  border-radius: var(--radius-round);
+  height: 4px;
+  width: 4px;
+}

@@ -1,0 +1,14 @@
+.footer {
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  margin-bottom: calc(var(--space-4) * -1);
+  padding: var(--space-8);
+  padding-inline-start: var(--space-16);
+  position: relative;
+}
+.popoutInner:has(.footer) {
+  border-end-end-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+  isolation: isolate;
+}

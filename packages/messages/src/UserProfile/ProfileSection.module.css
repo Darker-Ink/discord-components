@@ -1,0 +1,17 @@
+:where(.section) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+:where(.section):empty,
+:where(.section):has(> .headings:only-child) {
+  display: none;
+}
+.header {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+}
+.headingIcon {
+  display: block;
+}

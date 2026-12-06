@@ -1,0 +1,20 @@
+.container {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+.text {
+  font-family: var(--font-code);
+}
+.bar {
+  background-color: var(--background-mod-normal);
+  border-radius: 2px;
+  flex: 1;
+  height: 2px;
+}
+.progress {
+  background-color: var(--interactive-text-active);
+  border-radius: inherit;
+  height: inherit;
+  min-width: 4px;
+}

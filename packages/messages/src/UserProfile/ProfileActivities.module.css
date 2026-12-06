@@ -1,0 +1,63 @@
+.container {
+  --custom-lift-hover: 2px;
+  --custom-peek-base: 8px;
+  --custom-peek-hover: 2px;
+  --custom-expanded-total: calc(var(--custom-lift-hover) + var(--custom-peek-base) + var(--custom-peek-hover));
+  --custom-transition-duration: 200ms;
+}
+.container:has(.hasMultipleCards) {
+  padding-bottom: var(--custom-peek-base);
+}
+.cardsList,
+.firstCardContainer {
+  position: relative;
+}
+.hasMultipleCards .firstCardContainer .card {
+  box-shadow: var(--shadow-low);
+  z-index: var(--custom-user-profile-middle-layer-z-index);
+}
+:global(.full-motion) .hasMultipleCards .firstCardContainer .card {
+  transition: transform var(--custom-transition-duration) ease-in-out;
+}
+.hasMultipleCards:focus-within .firstCardContainer .card,
+.hasMultipleCards:hover .firstCardContainer .card {
+  transform: translateY(calc(var(--custom-lift-hover) * -1));
+}
+.backgroundCardContainer {
+  box-sizing: border-box;
+  cursor: pointer;
+  height: var(--custom-peek-base);
+  overflow: hidden;
+  padding-inline: 8px;
+  position: absolute;
+  top: 100%;
+  width: 100%;
+}
+:global(.full-motion) .backgroundCardContainer {
+  --custom-transition-height-delay: var(--custom-transition-duration);
+  transition:
+    transform var(--custom-transition-duration) ease-in-out,
+    height 0s var(--custom-transition-height-delay) linear;
+}
+.cardsList:focus-within .backgroundCardContainer,
+.cardsList:hover .backgroundCardContainer {
+  --custom-transition-height-delay: 0ms;
+  height: var(--custom-expanded-total);
+  transform: translateY(calc(var(--custom-lift-hover) * -1));
+}
+.backgroundCardContainer .backgroundCard {
+  height: calc(var(--custom-expanded-total) * 2);
+  transform: translateY(calc(-100% + var(--custom-peek-base)));
+  z-index: var(--custom-user-profile-bottom-layer-z-index);
+}
+:global(.full-motion) .backgroundCardContainer .backgroundCard {
+  transition: transform var(--custom-transition-duration) ease-in-out;
+}
+.backgroundCardContainer .backgroundCard:focus-within,
+.backgroundCardContainer .backgroundCard:hover {
+  background: var(--user-profile-overlay-background-hover);
+}
+.cardsList:focus-within .backgroundCardContainer .backgroundCard,
+.cardsList:hover .backgroundCardContainer .backgroundCard {
+  transform: translateY(calc(-100% + var(--custom-expanded-total)));
+}

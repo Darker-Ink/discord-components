@@ -1,0 +1,19 @@
+.button {
+  box-sizing: border-box;
+  color: var(--icon-subtle);
+  cursor: pointer;
+  height: 24px;
+  opacity: 0;
+  padding: var(--space-4);
+  transition: color 50ms ease-in;
+  width: 24px;
+}
+.button:focus-visible,
+.button:hover {
+  color: var(--icon-strong);
+  transition: color 0.15s ease-out;
+}
+.button.visible,
+.button:focus-visible {
+  opacity: 1;
+}

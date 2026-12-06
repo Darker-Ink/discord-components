@@ -1,0 +1,41 @@
+.banner {
+  display: inline-block;
+  flex-shrink: 0;
+}
+.banner,
+.fill {
+  position: relative;
+}
+.fill {
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  height: 100%;
+  -webkit-mask-image: radial-gradient(
+    circle var(--custom-cutout-radius) at var(--custom-cutout-x) var(--custom-cutout-y),
+    transparent 0,
+    transparent calc(var(--custom-cutout-radius) - 0.5px),
+    #000 var(--custom-cutout-radius)
+  );
+  mask-image: radial-gradient(
+    circle var(--custom-cutout-radius) at var(--custom-cutout-x) var(--custom-cutout-y),
+    transparent 0,
+    transparent calc(var(--custom-cutout-radius) - 0.5px),
+    #000 var(--custom-cutout-radius)
+  );
+  width: 100%;
+}
+.fill:hover .gifTag {
+  opacity: 0;
+}
+.gifTag {
+  inset-inline-start: var(--space-8);
+  opacity: 1;
+  pointer-events: none;
+  position: absolute;
+  top: var(--space-8);
+  z-index: 1;
+}
+:global(.enable-forced-colors) .fill {
+  forced-color-adjust: none;
+}

@@ -1,0 +1,31 @@
+.container {
+  height: 40px;
+}
+.content {
+  align-items: center;
+  background-color: var(--background-surface-highest);
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-high);
+  color: var(--text-strong);
+  display: flex;
+  line-height: 24px;
+  margin-bottom: 12px;
+  padding: var(--space-10) var(--space-16);
+}
+.content[data-type='success'] {
+  background-color: var(--notice-background-positive);
+  color: var(--notice-text-positive);
+}
+.content[data-type='failure'] {
+  background-color: var(--notice-background-critical);
+  color: var(--notice-text-critical);
+}
+.icon {
+  height: 20px;
+  margin-inline-end: var(--space-8);
+  width: 20px;
+}
+.actionButton {
+  margin-inline-start: var(--space-32);
+}

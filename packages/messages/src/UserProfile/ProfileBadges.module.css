@@ -1,0 +1,154 @@
+.container {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 1px 0;
+  width: -moz-fit-content;
+  width: fit-content;
+}
+.container:empty {
+  visibility: hidden;
+}
+.managed {
+  border-radius: var(--radius-sm);
+  isolation: isolate;
+  padding: 1px 3px;
+  position: relative;
+}
+.managed:before {
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  content: '';
+  inset: -1px;
+  position: absolute;
+  transition:
+    background 0.1s ease-in-out,
+    inset-inline-end 0.15s ease-in-out;
+  z-index: -1;
+}
+:global(.custom-user-profile-theme):global(.theme-light) .managed:before {
+  background: var(--opacity-white-24);
+}
+.managed:hover:before {
+  background: var(--background-mod-strong);
+}
+:global(.custom-user-profile-theme):global(.theme-light) .managed:hover:before {
+  background: var(--opacity-white-40);
+}
+.hasAppendedEditSlot:has(:focus-visible):before,
+.hasAppendedEditSlot:hover:before {
+  inset-inline-end: calc(var(--space-16) * -1);
+}
+.container > :has(.editButton) {
+  margin-inline-start: -2px;
+}
+.customizable {
+  cursor: pointer;
+  position: relative;
+}
+.emptyState {
+  background: none;
+  border: none;
+  cursor: pointer;
+  gap: 2px;
+}
+.emptyState,
+.overflowSlot {
+  align-items: center;
+  color: var(--text-default);
+  display: flex;
+  height: 20px;
+  padding: 0 2px;
+}
+.overflowSlot {
+  box-sizing: border-box;
+  justify-content: center;
+  min-width: 20px;
+  position: relative;
+}
+.overflowButton {
+  background: none;
+}
+.customizable:has(:focus-visible) .hiddenCount,
+.customizable:hover .hiddenCount {
+  opacity: 0;
+}
+.editButton {
+  align-items: center;
+  background: none;
+  box-sizing: border-box;
+  color: var(--text-default);
+  display: flex;
+  height: 20px;
+  inset-block-start: 50%;
+  justify-content: center;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  transform: translateY(-50%);
+  transition: opacity 0.1s ease-in-out;
+  width: 20px;
+}
+.editButtonOverlay {
+  inset-inline-end: 3px;
+  transition: none;
+}
+.editButtonAppended {
+  inset-inline-end: calc(var(--space-16) * -1);
+}
+.customizable:has(:focus-visible) .editButton,
+.customizable:hover .editButton {
+  opacity: 1;
+}
+.badge,
+.editIcon {
+  display: block;
+}
+.badge {
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: saturate(var(--saturation-factor, 1));
+  height: 20px;
+  -o-object-fit: cover;
+  object-fit: cover;
+  overflow: hidden;
+  pointer-events: none;
+  width: 20px;
+}
+.badge:active {
+  opacity: 0.8;
+}
+.badge:before {
+  background-color: var(--user-profile-border);
+  border-radius: 50%;
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.hasUnreadDot {
+  position: relative;
+}
+.hasUnreadDot:before {
+  -webkit-mask: radial-gradient(circle at calc(100% - 3px) 3px, transparent 5px, #000 0);
+  mask: radial-gradient(circle at calc(100% - 3px) 3px, transparent 5px, #000 0);
+}
+.unreadDot {
+  background: var(--badge-primary-background);
+  border-radius: 50%;
+  height: var(--space-6);
+  inset-block-start: -1px;
+  inset-inline-end: -1px;
+  pointer-events: none;
+  position: absolute;
+  transition: inset-inline-end 0.15s ease-in-out;
+  width: var(--space-6);
+}
+.hasAppendedEditSlot:has(:focus-visible) .unreadDot,
+.hasAppendedEditSlot:hover .unreadDot {
+  inset-inline-end: calc(var(--space-16) * -1);
+}

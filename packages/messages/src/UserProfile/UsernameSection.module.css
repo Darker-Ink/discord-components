@@ -1,0 +1,137 @@
+.displayNameRow {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+  line-height: 24px;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+.displayNameRow.lg {
+  line-height: 30px;
+}
+.displayNameRow .botTag {
+  vertical-align: baseline;
+}
+.displayNameTrailing {
+  align-items: center;
+  align-self: flex-start;
+  display: flex;
+  height: 1lh;
+}
+.clickable {
+  cursor: pointer;
+}
+.displayName {
+  max-height: 3lh;
+  word-break: break-word;
+}
+.displayName.noStyles {
+  overflow: hidden;
+}
+.clickable:focus-visible .displayName.noStyles,
+.clickable:hover .displayName.noStyles {
+  text-decoration: underline;
+}
+.usernameAndPronounsRow {
+  align-items: center;
+  -moz-column-gap: 9.33px;
+  column-gap: 9.33px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+:global(.user-profile-embed) .usernameAndPronounsRow,
+:global(.user-profile-popout) .usernameAndPronounsRow,
+:global(.user-profile-sidebar) .usernameAndPronounsRow {
+  row-gap: 2px;
+}
+:global(.user-profile-modal-v2) .usernameAndPronounsRow {
+  row-gap: 4px;
+}
+.usernameAndPronounsRow.hasPronouns,
+.usernameAndPronounsRow.isBot {
+  -moz-column-gap: 6px;
+  column-gap: 6px;
+}
+.usernameAndPronounsRow.isBot {
+  margin-block-start: 8px;
+}
+.userTag {
+}
+.userTagClickable {
+  align-items: center;
+  display: flex;
+  height: 24px;
+}
+.pronounsTooltip {
+  min-width: 0;
+}
+.pronouns {
+  margin-inline-end: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.userTagUsername {
+  color: var(--text-strong);
+  display: inline;
+  text-overflow: unset;
+  vertical-align: top;
+  white-space: normal;
+  word-break: break-all;
+}
+.clickable:focus-visible .userTagUsername,
+.clickable:hover .userTagUsername {
+  text-decoration: underline;
+}
+.userTagDiscriminator {
+  color: var(--text-strong);
+  vertical-align: top;
+}
+.dotSpacer {
+  background-color: var(--text-default);
+  border-radius: var(--radius-round);
+  height: 4px;
+  margin-inline: 1px;
+  width: 4px;
+}
+:global(.enable-forced-colors) .dotSpacer {
+  background-color: CanvasText;
+}
+.guildTagPill.guildTagPill {
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  height: 24px;
+  margin: 0 auto;
+  padding-inline: var(--space-8);
+  transition: background 50ms ease-in;
+}
+:global(.custom-user-profile-theme):global(.theme-light) .guildTagPill.guildTagPill {
+  background: var(--opacity-white-24);
+}
+.guildTagPill.guildTagPill:hover {
+  background-color: var(--background-mod-strong);
+  transition: background 0.15s ease-out;
+}
+:global(.custom-user-profile-theme):global(.theme-light) .guildTagPill.guildTagPill:hover {
+  background-color: var(--opacity-white-40);
+}
+:global(.enable-forced-colors) .displayName {
+  color: CanvasText;
+  forced-color-adjust: none;
+}
+:global(.enable-forced-colors) .clickable .displayName {
+  forced-color-adjust: auto;
+}
+:global(.enable-forced-colors) .clickable:focus-visible .displayName,
+:global(.enable-forced-colors) .clickable:hover .displayName {
+  color: CanvasText;
+  forced-color-adjust: none;
+}

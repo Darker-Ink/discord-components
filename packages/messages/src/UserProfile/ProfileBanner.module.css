@@ -1,0 +1,16 @@
+:where(.banner) {
+  transition: background-color 0.1s;
+}
+:not(:global(.custom-user-profile-theme)):global(.user-profile-popout) :where(.banner) {
+  border-radius: var(--custom-user-profile-banner-radius, var(--radius-sm) var(--radius-sm) 0 0);
+}
+:global(.user-profile-modal-v2) :where(.banner) {
+  border-radius: var(--custom-user-profile-banner-radius, var(--radius-lg) var(--radius-lg) 0 0);
+}
+:where(.banner):before {
+  border-bottom: 1px solid var(--border-muted);
+  bottom: 0;
+  content: '';
+  position: absolute;
+  width: 100%;
+}

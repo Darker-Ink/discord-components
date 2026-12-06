@@ -13,6 +13,7 @@ export * from './Message';
 export * from './SystemMessage';
 export * from './Poll';
 export * from './MessageComponents';
+export * from './UserProfile';
 export { Emoji, EMOJI_SIZES, type EmojiProps, type EmojiSize } from './Emoji/Emoji';
 export * from './InteractionModal';
 export { default as embedStyles } from './Embed/Embed.module.css';

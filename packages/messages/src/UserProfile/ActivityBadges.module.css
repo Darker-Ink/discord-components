@@ -1,0 +1,35 @@
+.badgeContainer {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.badgeContainer svg {
+  flex-shrink: 0;
+}
+.badgeLabel {
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:where(.badgesContainer) {
+  align-items: center;
+  display: flex;
+  gap: 0 8px;
+}
+:where(.badgesContainer):empty {
+  display: none;
+}
+.badgesContainerCard > :nth-child(n + 3) {
+  display: none;
+}
+.badgesContainerCard > :nth-child(2) {
+  flex-shrink: 1;
+}
+.badgesContainerGameProfile,
+.badgesContainerPopout {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

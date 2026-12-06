@@ -1,0 +1,239 @@
+.container {
+  --custom-status-bubble-background-color: var(--background-surface-highest);
+  --custom-status-bubble-background: var(--custom-status-bubble-background-color);
+  height: -moz-fit-content;
+  height: fit-content;
+  position: absolute;
+  width: -moz-fit-content;
+  width: fit-content;
+  z-index: var(--custom-user-profile-middle-layer-z-index);
+}
+:global(.theme-dark) .container {
+  --custom-status-bubble-overlay-color: 255 255 255;
+}
+:global(.theme-light) .container {
+  --custom-status-bubble-overlay-color: 0 0 0;
+}
+.container.editable:hover {
+  --custom-status-bubble-background:
+    linear-gradient(
+      rgb(var(--custom-status-bubble-overlay-color)/0.04),
+      rgb(var(--custom-status-bubble-overlay-color)/0.04)
+    ),
+    var(--custom-status-bubble-background-color);
+}
+.container.hoisted {
+  z-index: var(--custom-user-profile-scrim-z-index);
+}
+:global(.user-profile-popout) .container {
+  inset-inline-start: 105px;
+  top: calc(var(--custom-user-profile-banner-height) - 7px);
+}
+:global(.user-profile-modal-v2) .container {
+  inset-block-start: calc(var(--custom-user-profile-banner-height) - var(--space-8));
+  inset-inline-end: var(--space-16);
+  inset-inline-start: calc(
+    var(--custom-modal-v2-profile-card-padding) + var(--custom-user-profile-avatar-size) + var(--space-20)
+  );
+}
+:global(.user-profile-sidebar) .container {
+  inset-inline-start: 109px;
+  top: calc(var(--custom-user-profile-banner-height) - 7px);
+}
+.referenceContainer {
+  pointer-events: none;
+  position: relative;
+  visibility: hidden;
+}
+.referenceContainer.withLabel {
+  margin-top: -24px;
+}
+:global(.user-profile-popout) .referenceContainer {
+  margin-top: -10px;
+  margin-inline: 109px 12px;
+}
+:global(.user-profile-popout) .referenceContainer.withLabel {
+  margin-top: -24px;
+}
+:global(.custom-user-profile-theme) :global(.user-profile-popout) .referenceContainer {
+  margin-inline: 105px 8px;
+}
+:global(.user-profile-modal-v2) .referenceContainer {
+  margin-top: -10px;
+  margin-inline: calc(
+      var(--custom-modal-v2-profile-card-padding) + var(--custom-user-profile-avatar-size) - var(--space-8)
+    )
+    12px;
+}
+:global(.user-profile-modal-v2) .referenceContainer.withLabel {
+  margin-top: -24px;
+}
+:global(.user-profile-sidebar) .referenceContainer {
+  margin-top: -10px;
+  margin-inline: 109px 8px;
+}
+:global(.user-profile-sidebar) .referenceContainer.withLabel {
+  margin-top: -24px;
+}
+.referenceContainer > .outer > .inner > .content {
+  max-width: 155px;
+}
+.referenceContainer > .outer {
+  max-width: none;
+  width: -moz-max-content;
+  width: max-content;
+}
+.outer {
+  background: var(--custom-status-bubble-background);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-low);
+  box-sizing: border-box;
+  max-width: 181px;
+  min-width: 42px;
+  overflow: hidden;
+}
+.outer:before {
+  background: inherit;
+  border: inherit;
+  border-radius: 50%;
+  box-shadow: inherit;
+  box-sizing: border-box;
+  content: '';
+  height: 20px;
+  inset-inline-start: 10px;
+  position: absolute;
+  top: -8px;
+  width: 20px;
+}
+.outer:after {
+  background: inherit;
+  border: inherit;
+  border-radius: 50%;
+  box-shadow: inherit;
+  box-sizing: border-box;
+  content: '';
+  height: 10px;
+  inset-inline-start: -3px;
+  position: absolute;
+  top: -15px;
+  width: 10px;
+}
+:global(.theme-dark) .outer {
+  border: 1px solid var(--border-muted);
+}
+:global(.custom-user-profile-theme):global(.theme-dark) .outer {
+  border: 1px solid var(--border-strong);
+}
+.inner {
+  background: var(--custom-status-bubble-background);
+  cursor: text;
+  display: block;
+  font-size: medium;
+  margin: 0 auto;
+  padding: 8px 12px;
+  position: relative;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  width: -moz-fit-content;
+  width: fit-content;
+  word-break: break-word;
+}
+.inner.clickable {
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.content {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-default);
+  overflow: hidden;
+}
+.content.unclamped {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.content.compactExpanded {
+  -webkit-line-clamp: 8;
+}
+.referenceMeasurement {
+  inset-inline-start: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.singleLineTextClamp {
+  -webkit-line-clamp: 1;
+}
+.ring {
+  border-radius: var(--radius-lg);
+}
+.expandCollapseButton {
+  align-items: center;
+  background: var(--custom-status-bubble-background);
+  color: var(--text-default);
+  display: flex;
+  height: var(--space-24);
+  inset-block-end: calc(var(--space-12) * -1);
+  inset-inline-end: var(--space-8);
+  justify-content: center;
+  margin-inline: auto;
+  position: absolute;
+  width: var(--space-24);
+}
+.expandCollapseButtonFocusRing {
+  border-radius: var(--radius-round);
+}
+.collapseIcon {
+  transform: rotate(180deg);
+}
+.statusText {
+  color: var(--text-default);
+}
+.statusEmoji:not(:has(~ .statusText)) {
+  max-height: 32px;
+  max-width: 32px;
+  min-height: 32px;
+  min-width: 32px;
+}
+.statusEmoji:has(~ .statusText) {
+  height: 16px;
+  margin-inline-end: 4px;
+  width: 16px;
+}
+.statusEmoji ~ .statusText {
+  display: inline;
+}
+.labelRow ~ .statusEmoji:not(:has(~ .statusText)) {
+  display: block;
+  margin-inline: auto;
+}
+.addStatusPrompt {
+  color: var(--text-muted);
+  display: inline;
+  vertical-align: middle;
+}
+.italicPrompt {
+  font-style: italic;
+  padding-inline-end: 1px;
+  padding-bottom: 1px;
+}
+.addStatusIcon {
+  display: inline;
+  margin-inline-end: 4px;
+  fill: var(--text-muted);
+  vertical-align: middle;
+}
+.outer:hover .addStatusPrompt {
+  color: var(--text-default);
+}
+.outer:hover .addStatusIconColor {
+  fill: var(--text-default);
+}
+.labelRow {
+  margin-bottom: 2px;
+}

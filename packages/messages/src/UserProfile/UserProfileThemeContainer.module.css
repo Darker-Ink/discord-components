@@ -1,0 +1,149 @@
+:where(.outer) {
+  background: var(--background-surface-high);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+:where(.outer):global(.user-profile-popout) {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  max-height: calc(100vh - 20px);
+  width: var(--custom-user-profile-popout-width);
+}
+:where(.outer):global(.user-profile-modal-v2) {
+  background: var(--background-base-lower);
+  box-sizing: border-box;
+}
+:where(.outer):global(.user-profile-sidebar) {
+  height: 100%;
+  width: 340px;
+}
+:where(.outer):global(.user-profile-sidebar):global(.user-profile-sidebar-redesign) {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-border);
+  height: auto;
+  padding: var(--custom-user-profile-theme-padding);
+  width: 300px;
+}
+:where(.outer):global(.user-profile-sidebar):global(.user-profile-sidebar-redesign):not(
+    :global(.custom-user-profile-theme)
+  ) {
+  background: var(--chat-background-default);
+}
+:where(.outer):global(.user-profile-popout):global(.custom-profile-frame),
+:where(.outer):global(.user-profile-sidebar):global(.user-profile-sidebar-redesign):global(.custom-profile-frame) {
+  box-shadow: unset;
+}
+:where(.outer):global(.user-profile-embed) {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-border);
+}
+:where(.outer):global(.custom-user-profile-theme) {
+  background: linear-gradient(
+    var(--profile-gradient-primary-color) var(--custom-user-profile-banner-height),
+    var(--profile-gradient-secondary-color) calc(100% - var(--custom-user-profile-footer-height))
+  );
+  padding: var(--custom-user-profile-theme-padding);
+}
+:where(.outer):global(.custom-user-profile-theme):global(.user-profile-modal-v2) {
+  background: linear-gradient(
+    var(--profile-gradient-modal-background-color),
+    var(--profile-gradient-modal-background-color)
+  );
+}
+.isPrivate {
+  --custom-user-profile-banner-top: 40px;
+  --custom-user-profile-banner-radius: 0;
+}
+.inner {
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  overflow: hidden;
+}
+:global(.user-profile-popout) .inner {
+  gap: 8px;
+  padding-bottom: 4px;
+}
+:global(.user-profile-modal-v2) .inner {
+  border-radius: inherit;
+  box-sizing: border-box;
+  flex-direction: row;
+  gap: 0;
+  height: 100%;
+  overflow: visible;
+  position: relative;
+  z-index: var(--custom-user-profile-base-layer-z-index);
+}
+:global(.user-profile-sidebar) .inner {
+  border-radius: 0;
+  height: 100%;
+}
+:global(.user-profile-sidebar) .inner:before {
+  height: 100%;
+  width: 100%;
+}
+:global(.user-profile-sidebar):global(.user-profile-sidebar-redesign) .inner {
+  border-radius: calc(var(--radius-sm) - var(--custom-user-profile-theme-padding));
+}
+:global(.custom-user-profile-theme):global(.user-profile-popout) .inner {
+  border-radius: calc(var(--radius-sm) - var(--custom-user-profile-theme-padding));
+}
+:global(.user-profile-embed) .inner {
+  border-radius: var(--radius-md);
+}
+:global(.custom-user-profile-theme):global(.user-profile-embed) .inner {
+  border-radius: calc(var(--radius-md) - var(--custom-user-profile-theme-padding));
+}
+:global(.custom-user-profile-theme) .inner {
+  --profile-gradient-start: color-mix(
+    in oklab,
+    var(--profile-gradient-overlay-color) 100%,
+    var(--profile-gradient-primary-color)
+  );
+  --profile-gradient-end: color-mix(
+    in oklab,
+    var(--profile-gradient-overlay-color) 100%,
+    var(--profile-gradient-secondary-color)
+  );
+  background: linear-gradient(
+    var(--profile-gradient-start),
+    var(--profile-gradient-start) var(--custom-user-profile-banner-height),
+    var(--profile-gradient-end)
+  );
+}
+:global(.custom-user-profile-theme):global(.user-profile-modal-v2) .inner {
+  background: linear-gradient(
+    color-mix(in oklab, var(--profile-gradient-overlay-color) 80%, var(--profile-gradient-modal-background-color)),
+    color-mix(in oklab, var(--profile-gradient-overlay-color) 20%, var(--profile-gradient-modal-background-color)) 300px
+  );
+}
+:where(.overlay) {
+  background: var(--user-profile-overlay-background);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+:global(.theme-light) :where(.overlay),
+:where(.overlay) :global(.theme-dark) {
+  border: 1px solid var(--border-muted);
+}
+:where(.overlay) ::-webkit-scrollbar-thumb {
+  background-color: var(--user-profile-border);
+}
+:global(.no-webkit-scrollbar) :where(.overlay) * {
+  scrollbar-color: var(--user-profile-border) var(--scrollbar-thin-track);
+}
+:global(.enable-forced-colors) :global(.user-profile-popout) .inner,
+:global(.enable-forced-colors) :global(.user-profile-popout).outer {
+  border: 2px solid CanvasText;
+}
+:global(.enable-forced-colors) .outer,
+:global(.enable-forced-colors) .outer:before,
+:global(.enable-forced-colors) .overlay {
+  background-color: Canvas;
+}

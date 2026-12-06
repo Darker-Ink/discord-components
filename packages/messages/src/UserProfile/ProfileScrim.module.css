@@ -1,0 +1,16 @@
+.scrim {
+  align-items: center;
+  background: var(--background-scrim);
+  border-radius: inherit;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transition:
+    opacity 0.15s,
+    visibility 0.15s;
+  visibility: hidden;
+  z-index: var(--custom-user-profile-scrim-z-index);
+}

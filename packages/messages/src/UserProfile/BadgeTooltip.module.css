@@ -1,0 +1,140 @@
+.content {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-12) var(--space-16);
+  position: relative;
+  width: 200px;
+}
+.rarityCorner {
+  inset-block-start: var(--space-12);
+  inset-inline-end: var(--space-12);
+  position: absolute;
+  z-index: 1;
+}
+.content:not(:has(.body)) {
+  padding-block-end: var(--space-24);
+}
+.graphic {
+  display: flex;
+  height: 64px;
+  justify-content: center;
+  margin: var(--space-16) auto 0;
+}
+.graphicAnimated {
+  position: relative;
+  transform: scale(1.4);
+  z-index: 0;
+}
+.titleGroup {
+  margin-top: var(--space-16);
+  position: relative;
+  z-index: 1;
+}
+.titleGroup:has(.eyebrow) {
+  margin-top: var(--space-12);
+}
+.title {
+  font-family: var(--font-display-marketing-header);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  text-transform: uppercase;
+  word-wrap: break-word;
+  width: 100%;
+}
+.titleNitro {
+  font-style: italic;
+}
+.body,
+.eyebrow {
+  text-align: center;
+  width: 100%;
+}
+:global(.full-motion) .unlockText {
+  opacity: 0;
+}
+:global(.full-motion) .unlockTextPlaying {
+  animation: unlockFadeIn 0.25s cubic-bezier(0.33, 0, 0.67, 1) var(--custom-badge-unlock-reveal) both;
+}
+:global(.full-motion) .title.unlockTextPlaying {
+  animation-name: unlockSlam;
+}
+:global(.full-motion) .graphicPending {
+  visibility: hidden;
+}
+.unlockLabel {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  text-align: center;
+}
+:global(.full-motion) .unlockLabel {
+  animation: unlockFadeIn 0.25s cubic-bezier(0.33, 0, 0.67, 1) both;
+}
+:global(.full-motion) .unlockLabelPlaying {
+  animation:
+    unlockFadeIn 0.25s cubic-bezier(0.33, 0, 0.67, 1) both,
+    unlockFadeOut 0.25s cubic-bezier(0.33, 0, 0.67, 1) calc(var(--custom-badge-unlock-reveal) - 0.25s) forwards;
+}
+.unlockNotice {
+  align-items: center;
+  background-color: var(--background-code);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  padding: var(--space-4) var(--space-8);
+}
+:global(.full-motion) .unlockNotice {
+  display: none;
+}
+@keyframes unlockFadeIn {
+  0% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes unlockFadeOut {
+  0% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes unlockSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.badgeImageContainer {
+  position: relative;
+}
+.compact {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+}
+.badgeImage {
+  display: block;
+  height: 90px;
+}
+.compact .badgeImage {
+  max-height: 100%;
+  max-width: 100%;
+}

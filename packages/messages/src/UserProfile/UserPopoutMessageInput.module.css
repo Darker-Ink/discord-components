@@ -1,0 +1,16 @@
+:global(.custom-user-profile-theme) .container {
+  border: none;
+}
+:global(.theme-light):global(.custom-user-profile-theme) .container {
+  background: var(--opacity-black-8);
+}
+:global(.theme-dark):global(.custom-user-profile-theme) .container {
+  background: var(--opacity-white-12);
+}
+.editor.editor {
+  --channel-text-area-placeholder: var(--text-muted);
+  font-size: 14px;
+}
+.container {
+  border-radius: var(--radius-sm);
+}

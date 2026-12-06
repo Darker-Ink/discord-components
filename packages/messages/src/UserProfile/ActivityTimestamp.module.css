@@ -1,0 +1,6 @@
+.fontCode {
+  font-family: var(--font-code);
+}
+.inlineTimestamp {
+  display: inline;
+}

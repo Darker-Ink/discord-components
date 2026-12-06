@@ -1,0 +1,49 @@
+:where(.avatar) {
+  border-radius: var(--radius-round);
+  position: absolute;
+  z-index: var(--custom-user-profile-base-layer-z-index);
+}
+:global(.user-profile-popout) :where(.avatar) {
+  inset-inline-start: 16px;
+  top: 61px;
+}
+:global(.custom-user-profile-theme):global(.user-profile-popout) :where(.avatar) {
+  inset-inline-start: 14px;
+  top: 59px;
+}
+:global(.user-profile-modal-v2) :where(.avatar) {
+  inset-block-start: calc(var(--custom-user-profile-banner-height) - var(--custom-user-profile-avatar-size) / 2);
+  inset-inline-start: var(--custom-modal-v2-profile-card-padding);
+}
+:global(.user-profile-sidebar) :where(.avatar) {
+  inset-inline-start: 16px;
+  top: 72px;
+}
+:global(.user-profile-sidebar):global(.user-profile-sidebar-redesign) :where(.avatar) {
+  inset-inline-start: 16px;
+  top: 57px;
+}
+:global(.custom-user-profile-theme):global(.user-profile-sidebar):global(.user-profile-sidebar-redesign)
+  :where(.avatar) {
+  inset-inline-start: 14px;
+  top: 55px;
+}
+.clickable {
+  cursor: pointer;
+}
+.overlay:after {
+  background-color: var(--opacity-black-40);
+  border-radius: var(--radius-round);
+  content: '';
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 50ms ease-in;
+}
+.clickable:hover .overlay:after {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+.focusRing {
+  border-radius: var(--radius-round);
+}

@@ -1,0 +1,176 @@
+.card {
+  --custom-activity-card-padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: visible;
+  padding: var(--custom-activity-card-padding);
+  position: relative;
+}
+:global(.high-contrast-mode) .card {
+  border: 1px solid var(--border-strong);
+}
+:global(.user-profile-modal-v2) .card {
+  --custom-activity-card-padding: 12px;
+  border-radius: var(--radius-md);
+}
+.header {
+  justify-content: space-between;
+}
+.header,
+.headerText {
+  display: flex;
+  gap: 4px;
+}
+.headerText {
+  align-items: center;
+  overflow: hidden;
+}
+.headerContextMenu:empty {
+  display: none;
+}
+.headerContextMenu.absolute {
+  align-self: flex-end;
+  display: inline-flex;
+  position: absolute;
+}
+.headerContextMenu.absolute ~ .body > .content > .details {
+  margin-inline-end: 24px;
+}
+.platformIcon {
+  background-color: var(--icon-muted);
+  height: 12px;
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  width: 12px;
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  gap: 8px;
+}
+:global(.user-profile-modal-v2) .content {
+  gap: 12px;
+}
+.details {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  width: 100%;
+}
+.actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+:global(.user-profile-modal-v2) .actions {
+  flex-wrap: wrap;
+}
+.actions .primaryButton {
+  flex: 1;
+}
+.actions .customButtons {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.actions .customButtons > button {
+  flex: 1 1 auto;
+  min-width: calc(50% - 8px);
+}
+.actions .fullWidth {
+  flex-grow: 1;
+}
+.actions:empty {
+  display: none;
+}
+.verticalStackedButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.verticalStackedButtons > * {
+  width: 100%;
+}
+.horizontalWrappingButtons {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.horizontalWrappingButtons > .customButtons {
+  flex: 0 0 auto;
+}
+.horizontalWrappingButtons > .customButtons > button {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.badges {
+  -moz-column-gap: 8px;
+  column-gap: 8px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.clickableContainer {
+  cursor: pointer;
+}
+.clickableContainer:hover > .card {
+  background: var(--user-profile-overlay-background-hover);
+}
+.clickableImage,
+.image {
+  border-radius: var(--radius-sm);
+}
+.clickableImage:after {
+  background-color: var(--black);
+  border-radius: var(--radius-sm);
+  content: '';
+  height: 100%;
+  inset-inline-end: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+:global(.full-motion) .clickableImage:after {
+  transition: opacity var(--custom-button-transition-duration) ease;
+}
+.clickableImage:hover:after {
+  opacity: 0.2;
+}
+.clickableText {
+  cursor: pointer;
+  max-width: 100%;
+  width: -moz-max-content;
+  width: max-content;
+}
+.clickableText:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--text-default);
+}
+.inline {
+  display: inline;
+}
+.gameState {
+  display: flex;
+  gap: 4px;
+}
+.contextMenu {
+  cursor: pointer;
+  display: flex;
+  margin-inline-end: 4px;
+}

@@ -1,0 +1,189 @@
+.role {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  display: flex;
+  min-height: 24px;
+  padding-block: 0;
+  padding-inline-end: 8px;
+  padding-inline-start: 2px;
+}
+:global(.custom-user-profile-theme) .role {
+  border-color: var(--user-profile-border);
+}
+.roleDot {
+  height: var(--space-20);
+  width: var(--space-20);
+}
+.connectionRoleIcon {
+  color: var(--icon-default);
+  margin-inline-end: 4px;
+}
+.roleIcon {
+  display: block;
+  line-height: 0;
+  margin-inline-start: 4px;
+}
+.roleTag {
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+  outline: none;
+}
+.hasRemoveButton {
+  padding-inline-end: 0;
+}
+.removeButton {
+  align-items: center;
+  background: transparent;
+  border-radius: var(--radius-xs);
+  box-sizing: border-box;
+  color: var(--icon-subtle);
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  height: 24px;
+  justify-content: center;
+  margin-block: -1px;
+  margin-inline-end: -1px;
+  padding: 0;
+  transition: color 50ms ease-in;
+  width: 24px;
+}
+.removeButton:hover {
+  color: var(--icon-strong);
+  transition: color 0.15s ease-out;
+}
+.roleListContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block-start: 2px;
+  position: relative;
+}
+.listContentsInteractive {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+}
+.listContentsStatic {
+  display: contents;
+}
+.roleName,
+.roleNameOverflow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pillButton {
+  background: transparent;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  min-width: 24px;
+  padding-inline: 4px;
+  transition:
+    background 50ms ease-in,
+    color 50ms ease-in;
+}
+.pillButton:hover {
+  background: var(--background-mod-subtle);
+  color: var(--interactive-text-hover);
+  transition:
+    background 0.15s ease-out,
+    color 0.15s ease-out;
+}
+.expandButton {
+  padding-inline-end: 8px;
+  padding-inline-start: 6px;
+}
+.addButton {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  gap: 2px;
+  height: 24px;
+  justify-content: center;
+  min-width: 24px;
+  transition: color 50ms ease-in;
+}
+.addButton:hover {
+  color: var(--interactive-text-hover);
+  transition: color 0.15s ease-out;
+}
+.addButton.showLabel {
+  padding-inline-end: 4px;
+}
+:global(.enable-forced-colors) .role {
+  border: 1px solid CanvasText;
+}
+:global(.enable-forced-colors) .removeButton {
+  background-color: ButtonFace;
+  border: 1px solid CanvasText;
+  border-inline-start: none;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: ButtonText;
+  margin-inline-start: 4px;
+}
+:global(.enable-forced-colors) .removeButton:hover {
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .pillButton,
+:global(.enable-forced-colors) .pillButton:hover {
+  background-color: ButtonFace;
+  border: 1px solid ButtonText;
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .addButton,
+:global(.enable-forced-colors) .addButton:hover {
+  background-color: ButtonFace;
+  border: 1px solid ButtonText;
+  color: ButtonText;
+}
+.svg {
+  display: inline-block;
+  flex-shrink: 0;
+  forced-color-adjust: none;
+  height: 1.25em;
+  vertical-align: text-bottom;
+  width: 1.25em;
+}
+.background {
+  fill: var(--background-mod-normal);
+}
+.dot,
+.dotBorderColor {
+}
+.dotBorderColor {
+  opacity: 0.4;
+}
+.roleCircle {
+  align-items: center;
+  border-radius: 50%;
+  display: flex;
+  flex-shrink: 0;
+  forced-color-adjust: none;
+  height: 12px;
+  justify-content: center;
+  margin: 0 4px;
+  padding: 0;
+  width: 12px;
+}
+.dotBorderBase {
+  fill: var(--text-strong);
+}
+html:global(.decorate-links) .lowSaturationUnderline {
+  text-decoration: underline !important;
+}
+.desaturate {
+  filter: saturate(var(--saturation-factor, 1));
+}
+:global(.desaturate-user-colors) .desaturateUserColors {
+  filter: saturate(var(--saturation-factor, 1)) contrast(var(--contrast, 1)) brightness(var(--brightness, 1));
+}
+:global(.desaturate-user-colors) .desaturateUserColors {
+  filter: saturate(var(--saturation-factor, 1)) contrast(var(--contrast, 1)) brightness(var(--brightness, 1));
+}

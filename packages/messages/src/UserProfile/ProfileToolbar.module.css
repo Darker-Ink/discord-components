@@ -1,0 +1,116 @@
+.popover.popover {
+  background-color: var(--user-profile-toolbar-background);
+  border: 1px solid var(--user-profile-toolbar-border);
+  border-radius: 100px;
+  box-shadow: var(--shadow-low);
+  display: inline-flex;
+  gap: 2px;
+  height: unset;
+  opacity: 0;
+  padding: 2px;
+  pointer-events: none;
+  position: absolute;
+  top: -16px;
+  z-index: var(--custom-user-profile-scrim-z-index);
+}
+:global(.custom-user-profile-theme):global(.theme-dark) .popover.popover {
+  -webkit-backdrop-filter: blur(36px);
+  backdrop-filter: blur(36px);
+}
+:global(.custom-user-profile-theme):global(.theme-light) .popover.popover {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+:global(.has-animated-banner) .popover.popover {
+  background-color: var(--background-surface-high);
+}
+.popover.popover.visible,
+.popover.popover:hover {
+  opacity: 1;
+}
+:global(.keyboard-mode) .popover.popover:focus-within {
+  opacity: 1;
+}
+:global(.reduce-motion) .popover.popover {
+  pointer-events: all;
+}
+.popover.popover > :first-child > .button {
+  border-radius: 100px 6px 6px 100px;
+  margin-inline-start: 0;
+  padding-inline-start: 6px;
+}
+.popover.popover > :last-child > .button {
+  border-radius: 6px 100px 100px 6px;
+  margin-inline-end: 0;
+  padding-inline-end: 6px;
+}
+.tooltipContainer:empty {
+  display: none;
+}
+.activityPopover {
+  background-color: var(--user-profile-activity-toolbar-background);
+  inset-inline-end: 8px;
+}
+:global(.custom-user-profile-theme) .activityPopover {
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.statusPopover {
+  inset-inline-end: min(8px, calc(50% - 29px));
+}
+.avatarPopover {
+  inset-inline: 0;
+  margin: auto;
+  width: -moz-fit-content;
+  width: fit-content;
+}
+:not(:global(.keyboard-mode)):global(.full-motion) .popover.visible,
+:not(:global(.keyboard-mode)):global(.full-motion) .popover:hover {
+  animation: fadeIn 0.15s ease forwards;
+  opacity: 0;
+}
+:not(:global(.keyboard-mode)):global(.full-motion) .popover.visible.expandable,
+:not(:global(.keyboard-mode)):global(.full-motion) .popover:hover.expandable {
+  animation-delay: 0.45s;
+}
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+    pointer-events: none;
+    top: -14px;
+  }
+  99% {
+    pointer-events: none;
+  }
+  to {
+    opacity: 1;
+    pointer-events: all;
+    top: -16px;
+  }
+}
+.button.button {
+  height: unset;
+  min-width: unset;
+  padding: 4px;
+}
+:global(.full-motion) .button.button .icon {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:global(.custom-user-profile-theme) .button.button .icon {
+  color: var(--icon-strong);
+}
+.button.button:hover {
+  background: var(--background-mod-normal);
+}
+.button.button:hover .icon {
+  fill: var(--interactive-text-hover);
+  transform: scale(1.1);
+}
+.button.button:active {
+  background: var(--background-mod-strong);
+  padding-block: 4px;
+}
+.button.button:active .icon {
+  fill: var(--interactive-text-active);
+  transform: scale(1);
+}

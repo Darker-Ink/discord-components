@@ -1,0 +1,9 @@
+.emoji + .truncated {
+  visibility: hidden;
+}
+.emoji {
+  flex: 0 0 auto;
+  height: var(--custom-activity-status-emoji-size);
+  margin-inline-end: 0;
+  width: var(--custom-activity-status-emoji-size);
+}

@@ -1,0 +1,43 @@
+.empty {
+  align-items: center;
+  flex: 1;
+  gap: 24px;
+  justify-content: safe center;
+  width: 100%;
+}
+.empty,
+.textContainer {
+  display: flex;
+  flex-direction: column;
+}
+.textContainer {
+  gap: 8px;
+  max-width: 320px;
+  text-align: center;
+}
+.connectionPlatforms {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  max-width: 324px;
+  padding: 8px 0;
+}
+.connectionIcon {
+  height: 36px;
+  width: 36px;
+}
+.buttonRow {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+.reportMissingActivity {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+  max-width: 324px;
+  width: 100%;
+  z-index: var(--custom-user-profile-top-layer-z-index);
+}

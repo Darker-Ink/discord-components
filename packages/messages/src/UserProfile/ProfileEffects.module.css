@@ -1,0 +1,43 @@
+.profileEffects {
+  border-radius: inherit;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.6s ease-in-out;
+  z-index: var(--custom-user-profile-middle-layer-z-index, 2);
+}
+:global(.custom-user-profile-theme):global(.user-profile-embed) .profileEffects,
+:global(.custom-user-profile-theme):global(.user-profile-popout) .profileEffects,
+:global(.custom-user-profile-theme):global(.user-profile-sidebar):global(.user-profile-sidebar-redesign)
+  .profileEffects {
+  inset: var(--custom-user-profile-theme-padding);
+}
+.hovered {
+  opacity: 0.35;
+}
+.inner {
+  height: 100%;
+  inset-inline-start: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+:global(.user-profile-popout) .inner {
+  border-radius: var(--radius-sm);
+}
+:global(.user-profile-modal-v2) .inner {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+:global(.custom-user-profile-theme):global(.user-profile-popout) .inner,
+:global(.custom-user-profile-theme):global(.user-profile-sidebar):global(.user-profile-sidebar-redesign) .inner {
+  border-radius: 0;
+}
+.effect {
+  border-radius: inherit;
+  inset-inline-start: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}

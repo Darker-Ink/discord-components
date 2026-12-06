@@ -1,0 +1,52 @@
+.clickable {
+  border-radius: inherit;
+  cursor: pointer;
+  max-width: 100%;
+  width: -moz-max-content;
+  width: max-content;
+}
+.clickable:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--text-default);
+}
+.imagePosition {
+  align-items: center;
+  border-radius: var(--radius-xs);
+  display: flex;
+  height: -moz-max-content;
+  height: max-content;
+  overflow: visible;
+  position: relative;
+}
+.aspectRatio {
+  aspect-ratio: 1/1;
+}
+.aspectRatio.crunchyroll {
+  aspect-ratio: 2/3;
+}
+.imageContainer {
+  border-radius: inherit;
+  display: flex;
+  justify-content: center;
+}
+.imageContainer .contentImage {
+  min-width: 60px;
+}
+.smallImagePosition {
+  border-radius: var(--radius-round);
+  bottom: -4px;
+  inset-inline-end: -4px;
+  position: absolute;
+}
+.smallImageContainer {
+  align-items: center;
+  border-radius: inherit;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+.contentImage {
+  border-radius: inherit;
+  -o-object-fit: cover;
+  object-fit: cover;
+}
