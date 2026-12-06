@@ -21,6 +21,9 @@ const HIDDEN = new Set([
   'FistBumpRive',
 ]);
 
+// Animations that stay blank until the pointer moves over them, as on the client's tabs and AI surfaces.
+const SHOWN_ON_HOVER = new Set(['AIVisualIdentitySmallSurfaceRive', 'TabHoverGradientRive']);
+
 // The artboard and view model values the client passes to the animations that show nothing without them.
 const ANIMATION_PROPS: Record<string, Record<string, unknown>> = {
   AIVisualIdentitySmallSurfaceRive: {
@@ -110,7 +113,7 @@ const AllAnimationsStory = () => {
               <Component style={{ width: '100%', height: '100%' }} {...ANIMATION_PROPS[name]} />
             </div>
             <Text variant="body-xs/normal" color="text-subtle" className={styles.label}>
-              {name}
+              {SHOWN_ON_HOVER.has(name) ? `${name} (hover it)` : name}
             </Text>
           </div>
         ))}
