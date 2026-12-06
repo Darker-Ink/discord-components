@@ -3,3 +3,8 @@
   Cache-Control: public, max-age=31536000, immutable
 /media-proxy-sw.js
   Cache-Control: no-cache
+# Link preview: the component embed Discord reads and its images (not hashed, so cached briefly).
+/discord-embed.json
+  Cache-Control: public, max-age=600
+/link-preview/*
+  Cache-Control: public, max-age=86400

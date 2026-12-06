@@ -1,0 +1,77 @@
+{
+  "component": {
+    "type": 17,
+    "accent_color": 5793266,
+    "components": [
+      {
+        "type": 9,
+        "components": [
+          {
+            "type": 10,
+            "content": "## discord-mana\nDiscord’s interface as React components, rebuilt from Discord’s web client and pixel-matched in all four themes."
+          }
+        ],
+        "accessory": {
+          "type": 11,
+          "media": {
+            "url": "https://discord-mana.dev/link-preview/logo.png"
+          },
+          "description": "discord-mana logo"
+        }
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://discord-mana.dev/link-preview/specimen.webp"
+            },
+            "description": "A message rendered with @discord-mana/messages"
+          }
+        ]
+      },
+      {
+        "type": 10,
+        "content": "```\nnpm i discord-mana\n```"
+      },
+      {
+        "type": 14
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Playground",
+            "url": "https://play.discord-mana.dev"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Builder",
+            "url": "https://builder.discord-mana.dev"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Preview API",
+            "url": "https://preview.discord-mana.dev"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "GitHub",
+            "url": "https://github.com/Darker-Ink/discord-components"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "npm",
+            "url": "https://www.npmjs.com/package/discord-mana"
+          }
+        ]
+      }
+    ]
+  }
+}

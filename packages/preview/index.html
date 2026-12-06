@@ -8,17 +8,29 @@
     <title>discord-mana preview</title>
     <meta
       name="description"
-      content="Send Discord message JSON and get back a page that renders it exactly like the Discord client. For ticket transcripts, logs and docs."
+      content="Post Discord message JSON and get a link that renders it like the Discord client. For ticket transcripts, logs and docs."
     />
+    <meta name="theme-color" content="#5865F2" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="discord-mana preview" />
+    <meta property="og:site_name" content="discord-mana" />
     <meta property="og:url" content="https://preview.discord-mana.dev/" />
-    <meta property="og:title" content="discord-mana preview: Discord messages as a link" />
+    <meta property="og:title" content="discord-mana preview" />
     <meta
       property="og:description"
-      content="Send Discord message JSON and get back a page that renders it exactly like the Discord client."
+      content="Post Discord message JSON and get a link that renders it like the Discord client. For ticket transcripts, logs and docs."
     />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://preview.discord-mana.dev/link-preview/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A support ticket transcript in the discord-mana preview viewer." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Discord's link preview, built from components: https://discord.com/developers/docs/link-previews/component-embeds -->
+    <link
+      rel="discord:component-embed"
+      type="application/json"
+      href="https://preview.discord-mana.dev/discord-embed.json"
+    />
   </head>
   <body>
     <div id="root"></div>

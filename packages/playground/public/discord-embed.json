@@ -1,0 +1,67 @@
+{
+  "component": {
+    "type": 17,
+    "accent_color": 5793266,
+    "components": [
+      {
+        "type": 9,
+        "components": [
+          {
+            "type": 10,
+            "content": "## discord-mana playground\nEvery component with live props, in Light, Ash, Dark and Onyx. Mana, messages, embeds and Components v2."
+          }
+        ],
+        "accessory": {
+          "type": 11,
+          "media": {
+            "url": "https://play.discord-mana.dev/link-preview/logo.png"
+          },
+          "description": "discord-mana logo"
+        }
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://play.discord-mana.dev/link-preview/components.webp"
+            },
+            "description": "A Components v2 message"
+          },
+          {
+            "media": {
+              "url": "https://play.discord-mana.dev/link-preview/modal.webp"
+            },
+            "description": "An app’s modal"
+          }
+        ]
+      },
+      {
+        "type": 14
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "label": "discord-mana.dev",
+            "url": "https://discord-mana.dev"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Builder",
+            "url": "https://builder.discord-mana.dev"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "GitHub",
+            "url": "https://github.com/Darker-Ink/discord-components"
+          }
+        ]
+      }
+    ]
+  }
+}
