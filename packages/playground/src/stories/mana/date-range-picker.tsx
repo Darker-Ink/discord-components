@@ -80,10 +80,10 @@ const dateRangePicker: StoryGroup = {
       controls: {
         label: { type: 'text', label: 'Label', defaultValue: 'Select a date range' },
         description: { type: 'text', label: 'Description', defaultValue: 'Choose your preferred date range' },
-        errorMessage: { type: 'text', label: 'Error Message', defaultValue: '' },
+        errorMessage: { type: 'text', label: 'Error message', defaultValue: '' },
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
         required: { type: 'boolean', label: 'Required', defaultValue: false },
-        showMinMax: { type: 'boolean', label: 'Show Min/Max (±1 week)', defaultValue: false },
+        showMinMax: { type: 'boolean', label: 'Limit to 1 week back and 2 weeks ahead', defaultValue: false },
       },
     },
   ],

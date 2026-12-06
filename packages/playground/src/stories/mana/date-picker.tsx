@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { getLocalTimeZone, parseDate, today, type DateValue } from '@internationalized/date';
+import { endOfMonth, getLocalTimeZone, startOfMonth, today, type DateValue } from '@internationalized/date';
 import { format } from 'date-fns';
 import { Button, DatePicker, Stack } from '@discord-mana/components';
 import type { StoryGroup } from '../../types';
@@ -32,8 +32,9 @@ const DatePickerStory = ({
     setValue(today(getLocalTimeZone()));
   }, []);
   const setChristmas = useCallback(() => {
-    setValue(parseDate('2024-12-25'));
+    setValue(today(getLocalTimeZone()).set({ month: 12, day: 25 }));
   }, []);
+  const now = today(getLocalTimeZone());
   return (
     <Stack direction="vertical" gap="md">
       <DatePicker
@@ -43,8 +44,8 @@ const DatePickerStory = ({
         onChange={onChange}
         disabled={disabled}
         required={required}
-        minValue={showMinMax ? parseDate('2024-01-01') : undefined}
-        maxValue={showMinMax ? parseDate('2024-12-31') : undefined}
+        minValue={showMinMax ? startOfMonth(now) : undefined}
+        maxValue={showMinMax ? endOfMonth(now.add({ months: 1 })) : undefined}
         errorMessage={errorMessage !== '' ? errorMessage : undefined}
         helperText={value != null ? format(value.toDate(getLocalTimeZone()), 'MMMM d, yyyy') : ''}
       />
@@ -69,10 +70,10 @@ const datePicker: StoryGroup = {
       controls: {
         label: { type: 'text', label: 'Label', defaultValue: 'Select a date' },
         description: { type: 'text', label: 'Description', defaultValue: 'Choose your preferred date' },
-        errorMessage: { type: 'text', label: 'Error Message', defaultValue: '' },
+        errorMessage: { type: 'text', label: 'Error message', defaultValue: '' },
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
         required: { type: 'boolean', label: 'Required', defaultValue: false },
-        showMinMax: { type: 'boolean', label: 'Show Min/Max (2024)', defaultValue: false },
+        showMinMax: { type: 'boolean', label: 'Limit to this month and next', defaultValue: false },
       },
     },
   ],

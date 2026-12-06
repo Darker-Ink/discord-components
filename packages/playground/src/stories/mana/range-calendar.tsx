@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { getLocalTimeZone, parseDate, today, type DateValue } from '@internationalized/date';
+import { endOfMonth, getLocalTimeZone, startOfMonth, today, type DateValue } from '@internationalized/date';
 import { format } from 'date-fns';
 import { Button, RangeCalendar, Stack, Text } from '@discord-mana/components';
 import type { StoryGroup } from '../../types';
@@ -30,9 +30,11 @@ const RangeCalendarStory = ({ disabled, readOnly, showMinMax }: RangeCalendarSto
     const start = today(getLocalTimeZone());
     setValue({ start, end: start.add({ days: 7 }) });
   }, []);
-  const setDecember = useCallback(() => {
-    setValue({ start: parseDate('2024-12-01'), end: parseDate('2024-12-31') });
+  const setNextMonth = useCallback(() => {
+    const nextMonth = today(getLocalTimeZone()).add({ months: 1 });
+    setValue({ start: startOfMonth(nextMonth), end: endOfMonth(nextMonth) });
   }, []);
+  const now = today(getLocalTimeZone());
   return (
     <Stack direction="vertical" gap="md">
       <RangeCalendar
@@ -40,8 +42,8 @@ const RangeCalendarStory = ({ disabled, readOnly, showMinMax }: RangeCalendarSto
         onChange={onChange}
         isDisabled={disabled}
         isReadOnly={readOnly}
-        minValue={showMinMax ? parseDate('2024-01-01') : undefined}
-        maxValue={showMinMax ? parseDate('2024-12-31') : undefined}
+        minValue={showMinMax ? startOfMonth(now) : undefined}
+        maxValue={showMinMax ? endOfMonth(now.add({ months: 1 })) : undefined}
         aria-label="Select a date range"
       />
       <Text variant="body-sm/normal">
@@ -50,7 +52,13 @@ const RangeCalendarStory = ({ disabled, readOnly, showMinMax }: RangeCalendarSto
       <Stack direction="horizontal" gap="sm">
         <Button variant="secondary" size="sm" text="Clear" onClick={clear} disabled={disabled || readOnly} />
         <Button variant="secondary" size="sm" text="This Week" onClick={setThisWeek} disabled={disabled || readOnly} />
-        <Button variant="secondary" size="sm" text="December" onClick={setDecember} disabled={disabled || readOnly} />
+        <Button
+          variant="secondary"
+          size="sm"
+          text="Set Next Month"
+          onClick={setNextMonth}
+          disabled={disabled || readOnly}
+        />
       </Stack>
     </Stack>
   );
@@ -67,8 +75,8 @@ const rangeCalendar: StoryGroup = {
       component: RangeCalendarStory,
       controls: {
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
-        readOnly: { type: 'boolean', label: 'Read Only', defaultValue: false },
-        showMinMax: { type: 'boolean', label: 'Show Min/Max (2024)', defaultValue: false },
+        readOnly: { type: 'boolean', label: 'Read only', defaultValue: false },
+        showMinMax: { type: 'boolean', label: 'Limit to this month and next', defaultValue: false },
       },
     },
   ],

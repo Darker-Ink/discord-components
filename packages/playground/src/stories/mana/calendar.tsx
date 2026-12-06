@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { getLocalTimeZone, parseDate, today, type DateValue } from '@internationalized/date';
+import { endOfMonth, getLocalTimeZone, startOfMonth, today, type DateValue } from '@internationalized/date';
 import { format } from 'date-fns';
 import { Button, Calendar, Stack, Text } from '@discord-mana/components';
 import type { StoryGroup } from '../../types';
@@ -22,8 +22,9 @@ const CalendarStory = ({ disabled, readOnly, showMinMax }: CalendarStoryProps) =
     setValue(today(getLocalTimeZone()));
   }, []);
   const setChristmas = useCallback(() => {
-    setValue(parseDate('2024-12-25'));
+    setValue(today(getLocalTimeZone()).set({ month: 12, day: 25 }));
   }, []);
+  const now = today(getLocalTimeZone());
   return (
     <Stack direction="vertical" gap="md">
       <Calendar
@@ -31,8 +32,8 @@ const CalendarStory = ({ disabled, readOnly, showMinMax }: CalendarStoryProps) =
         onChange={onChange}
         disabled={disabled}
         readOnly={readOnly}
-        minValue={showMinMax ? parseDate('2024-01-01') : undefined}
-        maxValue={showMinMax ? parseDate('2024-12-31') : undefined}
+        minValue={showMinMax ? startOfMonth(now) : undefined}
+        maxValue={showMinMax ? endOfMonth(now.add({ months: 1 })) : undefined}
         aria-label="Select a date"
       />
       <Text variant="body-sm/normal">
@@ -64,8 +65,8 @@ const calendar: StoryGroup = {
       component: CalendarStory,
       controls: {
         disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
-        readOnly: { type: 'boolean', label: 'Read Only', defaultValue: false },
-        showMinMax: { type: 'boolean', label: 'Show Min/Max (2024)', defaultValue: false },
+        readOnly: { type: 'boolean', label: 'Read only', defaultValue: false },
+        showMinMax: { type: 'boolean', label: 'Limit to this month and next', defaultValue: false },
       },
     },
   ],
