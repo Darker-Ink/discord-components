@@ -1,0 +1,48 @@
+.row {
+  align-items: center;
+  border-radius: 4px;
+  color: var(--text-default);
+  cursor: pointer;
+  display: flex;
+  font-weight: var(--font-weight-medium);
+  line-height: 30px;
+  margin-block: 1px;
+  margin-inline: 12px 0;
+  padding: 4px;
+}
+.row:hover {
+  background-color: var(--user-profile-background-hover);
+}
+.icon,
+.noIcon {
+  flex-shrink: 0;
+  margin-inline-end: 10px;
+}
+.noIcon {
+  background-color: var(--brand-500);
+  color: var(--white);
+}
+.details {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.details,
+.name {
+  overflow: hidden;
+}
+.name {
+  font-size: 16px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.avatar {
+  flex: 0 0 auto;
+  margin-inline-end: 4px;
+}
+.nick {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+  overflow: hidden;
+}

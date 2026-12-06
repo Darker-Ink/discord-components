@@ -52,6 +52,7 @@ import { ActivityFlags, ActivityTypes, type APIActivity, type APIActivityButton,
 import { useUserProfileActions, type SpotifyButton } from './UserProfileActions';
 import { UserProfileThemeContainer } from './UserProfileThemeContainer';
 import { useUserProfileI18n } from './userProfileI18n';
+import { OverflowTooltipText } from './OverflowTooltipText';
 import badgeStyles from './ActivityBadges.module.css';
 import styles from './ActivityCard.module.css';
 import imageStyles from './ActivityImage.module.css';
@@ -59,22 +60,8 @@ import linkStyles from './ActivityLink.module.css';
 import timeBarStyles from './ActivityTimeBar.module.css';
 import timestampStyles from './ActivityTimestamp.module.css';
 import contentImageStyles from './ContentImage.module.css';
-import overflowStyles from './OverflowTooltipText.module.css';
 
 const useIsModal = () => useUserProfileThemeContext().themeType === UserProfileThemeTypes.MODAL_V2;
-
-/** One line of text that shows its full text in a tooltip when it's cut off. */
-const OverflowTooltipText = ({ children }: { children: ReactNode }) => (
-  <>
-    <Tooltip text={typeof children === 'string' ? children : null} position="top" delay={500} overflowOnly ariaHidden>
-      <div className={overflowStyles.overflow}>{children}</div>
-    </Tooltip>
-    {/* The client's overflow tooltip leaves this empty anchor next to the text. */}
-    <span style={{ display: 'none' }} />
-  </>
-);
-
-OverflowTooltipText.displayName = 'OverflowTooltipText';
 
 /** Opens `href` in a new tab; the text it wraps stays as is without one. */
 const ActivityLink = ({ href, children }: { href: string | null | undefined; children: ReactNode }) =>
@@ -553,12 +540,17 @@ const ActivityButtons = ({ user, activity, isCurrentUser }: CardProps) => {
   const actions = useUserProfileActions();
   const isModal = useIsModal();
   if (isCurrentUser) return null;
-  const buttons = activity.buttons ?? [];
+  // A label-only button (the gateway sends no URL) can't do anything without `onActivityButtonClick`.
+  const buttons = (activity.buttons ?? [])
+    .map((button, index) => ({ button, index }))
+    .filter(
+      ({ button }) => actions.onActivityButtonClick != null || (typeof button !== 'string' && button.url != null),
+    );
   let content: ReactNode = null;
   if (buttons.length > 0) {
     content = (
       <div className={styles.customButtons}>
-        {buttons.map((button, index) => (
+        {buttons.map(({ button, index }) => (
           <Button
             key={index}
             variant="secondary"

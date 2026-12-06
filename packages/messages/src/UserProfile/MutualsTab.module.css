@@ -1,0 +1,29 @@
+.scroller {
+  margin-inline-start: -12px;
+}
+.friendsLoadingItem {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-block: 1px;
+  margin-inline: 8px 0;
+  padding: 4px;
+}
+.friendsLoadingItem > :first-child {
+  border-radius: var(--radius-round);
+  height: 40px;
+  margin: 0;
+}
+.guildsLoadingItem {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  margin-block: 1px;
+  margin-inline: 8px 0;
+  padding: 4px;
+}
+.guildsLoadingItem > :first-child {
+  border-radius: var(--radius-lg);
+  height: 40px;
+  margin: 0;
+}

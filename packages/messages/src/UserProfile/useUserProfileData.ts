@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import type { GuildIconGuild } from '@discord-mana/components';
 import { useMessageResolvers, type APIResolvedRole } from '../MessageComponents/resolvers';
+import { sortPresenceActivities } from './activities';
 import { getCustomStatus, getDisplayProfile, getUserDisplayName } from './profile';
 import type {
   APIActivity,
@@ -12,6 +12,7 @@ import type {
   ProfileEffectConfig,
   RelationshipType,
 } from './types';
+import type { UserProfileMutualFriend, UserProfileMutualGuild } from './UserProfileMutuals';
 
 /** Apps without a user account (webhooks) have the `0000` discriminator. */
 export const isNonUserBot = (user: Pick<APIProfileUser, 'bot' | 'discriminator'>) =>
@@ -44,10 +45,16 @@ export interface UserProfileDataProps {
   guild?: APIProfileGuild | null;
   /** The member's roles, in display order; overrides the profile's `guild_member.roles` looked up in the server. */
   roles?: APIResolvedRole[] | null;
-  /** Mutual servers; overrides the profile's `mutual_guilds` looked up with `resolveGuild`. */
-  mutualGuilds?: GuildIconGuild[] | null;
-  /** Mutual friends; overrides the profile's `mutual_friends`. */
-  mutualFriends?: APIProfileUser[] | null;
+  /**
+   * Mutual servers, with the user's `nick` there; overrides the profile's `mutual_guilds` looked up with
+   * `resolveGuild`.
+   */
+  mutualGuilds?: UserProfileMutualGuild[] | null;
+  /**
+   * Mutual friends, each with an optional `presence` (else `getUserPresence`); overrides the profile's
+   * `mutual_friends`. Without either, a `mutual_friends_count` above 0 shows the client's loading rows.
+   */
+  mutualFriends?: UserProfileMutualFriend[] | null;
   /** Member Since; defaults to the user's creation date (from the id). */
   memberSince?: Date | null;
   /** The profile effect's layers; overrides `getProfileEffect` for the profile's effect SKU. */
@@ -81,10 +88,23 @@ export const pickUserProfileDataProps = (props: UserProfileDataProps): UserProfi
   return picked as UserProfileDataProps;
 };
 
+/** A component's props without its `UserProfileDataProps`. */
+export const omitUserProfileDataProps = <T extends UserProfileDataProps>(props: T) => {
+  const rest = { ...props } as Record<string, unknown>;
+  for (const key of DATA_PROP_KEYS) delete rest[key];
+  return rest as Omit<T, keyof UserProfileDataProps>;
+};
+
 const DISCORD_EPOCH = 1420070400000;
 
 /** When a Discord id was created. */
 export const getSnowflakeDate = (id: string) => new Date(Number(BigInt(id) >> 22n) + DISCORD_EPOCH);
+
+/** The presence with its activities in the client's order (see `sortPresenceActivities`). */
+export const normalizePresence = (presence: APIPresence | null | undefined) =>
+  presence?.activities != null && presence.activities.length > 1
+    ? { ...presence, activities: sortPresenceActivities(presence.activities) }
+    : (presence ?? null);
 
 const pick = <T>(value: T | undefined, fallback: () => T): T => (value !== undefined ? value : fallback());
 
@@ -112,9 +132,11 @@ export const useUserProfileData = (
   const { memberSince, profileEffect: profileEffectProp, avatarDecoration } = props;
   const presence = useMemo(
     () =>
-      activities === undefined
-        ? resolvedPresence
-        : { status: 'online' as const, ...resolvedPresence, activities: activities ?? [] },
+      normalizePresence(
+        activities === undefined
+          ? resolvedPresence
+          : { status: 'online' as const, ...resolvedPresence, activities: activities ?? [] },
+      ),
     [resolvedPresence, activities],
   );
   return useMemo(() => {
@@ -129,9 +151,15 @@ export const useUserProfileData = (
     const mutualGuilds = pick(mutualGuildsProp, () =>
       profile?.mutual_guilds != null
         ? profile.mutual_guilds
-            .map(({ id }) => resolvers.resolveGuild?.(id) ?? null)
-            .filter((mutual): mutual is GuildIconGuild => mutual != null)
+            .map(({ id, nick }): UserProfileMutualGuild | null => {
+              const mutual = resolvers.resolveGuild?.(id);
+              return mutual != null ? { ...mutual, nick } : null;
+            })
+            .filter((mutual): mutual is UserProfileMutualGuild => mutual != null)
         : null,
+    );
+    const mutualFriends = pick(mutualFriendsProp, (): UserProfileMutualFriend[] | null =>
+      profile?.mutual_friends != null ? profile.mutual_friends : profile?.mutual_friends_count === 0 ? [] : null,
     );
     const customStatus = getCustomStatus(presence);
     const effectSkuId = displayProfile?.profileEffectSkuId;
@@ -150,7 +178,8 @@ export const useUserProfileData = (
       member,
       roles,
       mutualGuilds,
-      mutualFriends: pick(mutualFriendsProp, () => profile?.mutual_friends ?? null),
+      mutualFriends,
+      mutualFriendsCount: mutualFriends?.length ?? profile?.mutual_friends_count,
       memberSince: memberSince ?? getSnowflakeDate(profileUser.id),
       profileEffect,
       avatarDecoration,

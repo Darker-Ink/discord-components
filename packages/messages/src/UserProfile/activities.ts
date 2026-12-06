@@ -163,3 +163,44 @@ export const useNow = (interval: number) => {
   }, [interval]);
   return now;
 };
+
+const activityRank = (activity: APIActivity) => {
+  switch (activity.type) {
+    case ActivityTypes.CUSTOM_STATUS:
+      return 4;
+    case ActivityTypes.COMPETING:
+      return 3;
+    case ActivityTypes.STREAMING:
+      return 2;
+    case ActivityTypes.PLAYING:
+      return 1;
+    default:
+      return 0;
+  }
+};
+
+const isRichPresence = (activity: APIActivity) =>
+  activity.type !== ActivityTypes.CUSTOM_STATUS &&
+  (activity.details != null ||
+    (activity.assets != null && (activity.assets.large_image != null || activity.assets.small_text != null)) ||
+    activity.party != null ||
+    activity.secrets != null ||
+    activity.state != null);
+
+const compareActivities = (a: APIActivity, b: APIActivity) =>
+  activityRank(b) - activityRank(a) ||
+  Number(isRichPresence(b)) - Number(isRichPresence(a)) ||
+  (b.created_at ?? 0) - (a.created_at ?? 0);
+
+/**
+ * A presence's activities as the client's presence store keeps them: custom status, competing, streaming, then
+ * playing first, rich presence before plain, newest first, and only the first game.
+ */
+export const sortPresenceActivities = (activities: APIActivity[]) => {
+  if (activities.length <= 1) return activities;
+  const sorted = [...activities].sort(compareActivities);
+  const games = sorted.filter((activity) => activity.type === ActivityTypes.PLAYING);
+  return games.length <= 1
+    ? sorted
+    : sorted.filter((activity) => activity.type !== ActivityTypes.PLAYING || activity === games[0]);
+};

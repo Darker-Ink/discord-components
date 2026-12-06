@@ -1,14 +1,10 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import {
-  Avatar,
   Button,
   Clickable,
   EditableText,
-  GuildIcon,
-  GuildIconSizes,
   H,
-  Heading,
   HeadingLevel,
   HiddenVisually,
   Menu,
@@ -20,7 +16,6 @@ import {
   Text,
   Tooltip,
   getThemeClassName,
-  type GuildIconGuild,
   type ModalTransitionStateValue,
 } from '@discord-mana/components';
 import { ChatIcon, WarningIcon, MoreHorizontalIcon, UserPlusIcon, XSmallIcon } from '@discord-mana/icons';
@@ -35,6 +30,7 @@ import { USER_PROFILE_SPECS, UserProfileThemeTypes, useProfileThemeColors, usePr
 import { RelationshipTypes, type APIActivity, type APIProfileUser } from './types';
 import { UserBanner } from './UserBanner';
 import type { UserPopoutMessageInputProps } from './UserPopout';
+import { useOpenUserProfileModal } from './openUserProfileModal';
 import { UserProfileAvatar } from './UserProfileAvatar';
 import { useUserProfileActions } from './UserProfileActions';
 import { useUserProfileI18n } from './userProfileI18n';
@@ -44,6 +40,7 @@ import { UserProfileThemeContainer } from './UserProfileThemeContainer';
 import { UserProfileUsernameSection } from './UsernameSection';
 import {
   isNonUserBot,
+  normalizePresence,
   pickUserProfileDataProps,
   useUserProfileData,
   type UserProfileData,
@@ -51,11 +48,17 @@ import {
 } from './useUserProfileData';
 import { getLiveActivities } from './activities';
 import { UserProfileActivityCard } from './UserProfileActivityCard';
+import {
+  UserProfileEmptyState,
+  UserProfileMutualFriendsTab,
+  UserProfileMutualGuildsTab,
+  type UserProfileMutualFriend,
+  type UserProfileMutualGuild,
+} from './UserProfileMutuals';
 import activityTabStyles from './ActivityTab.module.css';
 import noteStyles from './NoteField.module.css';
 import scrimStyles from './ProfileScrim.module.css';
 import emptyStyles from './EmptyActivity.module.css';
-import mutualsStyles from './MutualsSection.module.css';
 import noticeStyles from './ProfileNotice.module.css';
 import tabBarStyles from './TabBar.module.css';
 import styles from './UserProfileModal.module.css';
@@ -185,6 +188,8 @@ const NoteSection = ({ data }: { data: UserProfileData }) => {
   const actions = useUserProfileActions();
   const [edited, setEdited] = useState<string>();
   const note = edited ?? data.note ?? '';
+  // Without `onUpdateNote` the note can't be written, so an empty one isn't shown.
+  if (actions.onUpdateNote == null && note === '') return null;
   return (
     <UserProfileSection
       heading={i18n.NOTE}
@@ -229,9 +234,11 @@ const ProfileColumn = ({
   data,
   isCurrentUser,
   guildId,
+  showNote,
   onSendMessage,
 }: {
   data: UserProfileData;
+  showNote: boolean;
   isCurrentUser: boolean;
   guildId: string | null;
   onSendMessage?: () => void;
@@ -330,7 +337,7 @@ const ProfileColumn = ({
             <UserProfileConnections connectedAccounts={connections} className={styles.profileAppConnections} />
           </UserProfileSection>
         )}
-        {!isCurrentUser && <NoteSection data={data} />}
+        {!isCurrentUser && showNote && <NoteSection data={data} />}
       </ScrollerThin>
       {data.profileEffect != null && (
         <ProfileEffects profileEffect={data.profileEffect} isHovering={isHoveringOrFocusing} />
@@ -349,36 +356,17 @@ const EmptyActivity = ({ data, onSendMessage }: { data: UserProfileData; onSendM
       i18n.NO_ACTIVITY_BODIES[0]!,
   );
   return (
-    <div className={emptyStyles.empty}>
-      <div className={emptyStyles.textContainer}>
-        <Heading variant="heading-sm/medium" color="text-strong">
-          {i18n.NO_ACTIVITY_TITLE(data.displayName)}
-        </Heading>
-        <Text variant="body-sm/normal" color="text-default">
-          {body(data.displayName)}
-        </Text>
-      </div>
+    <UserProfileEmptyState heading={i18n.NO_ACTIVITY_TITLE(data.displayName)} body={body(data.displayName)}>
       {onSendMessage != null && (
         <div className={emptyStyles.buttonRow}>
           <Button variant="secondary" size="sm" icon={ChatIcon} text={i18n.MESSAGE} onClick={onSendMessage} />
         </div>
       )}
-    </div>
+    </UserProfileEmptyState>
   );
 };
 
 EmptyActivity.displayName = 'UserProfileModalEmptyActivity';
-
-const MutualRow = ({ icon, name, onClick }: { icon: ReactNode; name: string; onClick?: () => void }) => (
-  <Clickable className={mutualsStyles.section} onClick={onClick}>
-    {icon}
-    <Text variant="body-md/medium" color="text-strong">
-      {name}
-    </Text>
-  </Clickable>
-);
-
-MutualRow.displayName = 'UserProfileModalMutualRow';
 
 /** The Activity tab's current activity: a card per activity. */
 const ActivityTab = ({
@@ -422,38 +410,31 @@ const TabPanelContent = ({
   data,
   isCurrentUser,
   onSendMessage,
+  onSelectFriend,
+  onSelectGuild,
 }: {
   section: UserProfileModalTabSection;
   data: UserProfileData;
   isCurrentUser: boolean;
   onSendMessage?: () => void;
+  onSelectFriend?: (friend: UserProfileMutualFriend) => void;
+  onSelectGuild?: (guild: UserProfileMutualGuild) => void;
 }) => {
-  const assets = useProfileAssets();
+  const resolvers = useMessageResolvers();
   switch (section) {
     case 'MUTUAL_FRIENDS':
       return (
-        <>
-          {(data.mutualFriends ?? []).map((friend) => (
-            <MutualRow
-              key={friend.id}
-              icon={<Avatar src={assets.avatarURL(friend, 40)} size="SIZE_40" aria-label={friend.username} />}
-              name={friend.global_name ?? friend.username}
-            />
-          ))}
-        </>
+        <UserProfileMutualFriendsTab
+          friends={data.mutualFriends}
+          count={data.mutualFriendsCount}
+          getPresence={(friend) =>
+            normalizePresence(friend.presence !== undefined ? friend.presence : resolvers.getUserPresence?.(friend.id))
+          }
+          onSelectFriend={onSelectFriend}
+        />
       );
     case 'MUTUAL_GUILDS':
-      return (
-        <>
-          {(data.mutualGuilds ?? []).map((guild: GuildIconGuild) => (
-            <MutualRow
-              key={guild.id}
-              icon={<GuildIcon guild={guild} size={GuildIconSizes.MEDIUM} />}
-              name={guild.name}
-            />
-          ))}
-        </>
-      );
+      return <UserProfileMutualGuildsTab guilds={data.mutualGuilds} onSelectGuild={onSelectGuild} />;
     default: {
       const status = data.presence?.status ?? 'offline';
       const activities = status === 'offline' || status === 'invisible' ? [] : getLiveActivities(data.presence);
@@ -473,15 +454,21 @@ const Tabs = ({
   isCurrentUser,
   initialTabSection,
   onSendMessage,
+  onSelectFriend,
+  onSelectGuild,
 }: {
   data: UserProfileData;
   isCurrentUser: boolean;
   initialTabSection?: UserProfileModalTabSection;
   onSendMessage?: () => void;
+  onSelectFriend?: (friend: UserProfileMutualFriend) => void;
+  onSelectGuild?: (guild: UserProfileMutualGuild) => void;
 }) => {
   const i18n = useUserProfileI18n();
-  const friendCount = data.mutualFriends?.length ?? 0;
-  const guildCount = data.mutualGuilds?.length ?? 0;
+  const friendCount = data.mutualFriendsCount;
+  const guildCount = data.mutualGuilds?.length;
+  const countLabel = (count: number | undefined, none: string, label: string, counted: (count: number) => string) =>
+    count === undefined ? label : count === 0 ? none : counted(count);
   const tabs: { section: UserProfileModalTabSection; label: string }[] = [
     { section: 'ACTIVITY', label: i18n.ACTIVITY },
     ...(isCurrentUser || data.user.bot === true
@@ -489,7 +476,7 @@ const Tabs = ({
       : [
           {
             section: 'MUTUAL_FRIENDS' as const,
-            label: friendCount > 0 ? i18n.MUTUAL_FRIENDS_COUNT(friendCount) : i18n.NO_MUTUAL_FRIENDS,
+            label: countLabel(friendCount, i18n.NO_MUTUAL_FRIENDS, i18n.MUTUAL_FRIENDS, i18n.MUTUAL_FRIENDS_COUNT),
           },
         ]),
     ...(isCurrentUser
@@ -497,7 +484,7 @@ const Tabs = ({
       : [
           {
             section: 'MUTUAL_GUILDS' as const,
-            label: guildCount > 0 ? i18n.MUTUAL_SERVERS_COUNT(guildCount) : i18n.NO_MUTUAL_SERVERS,
+            label: countLabel(guildCount, i18n.NO_MUTUAL_SERVERS, i18n.MUTUAL_SERVERS, i18n.MUTUAL_SERVERS_COUNT),
           },
         ]),
   ];
@@ -512,9 +499,6 @@ const Tabs = ({
         <div className={tabBarStyles.top} role="tablist" aria-orientation="horizontal">
           {tabs.map((tab) => {
             const isSelected = tab.section === current.section;
-            const disabled =
-              (tab.section === 'MUTUAL_FRIENDS' && friendCount === 0) ||
-              (tab.section === 'MUTUAL_GUILDS' && guildCount === 0);
             return (
               <Clickable
                 key={tab.section}
@@ -525,7 +509,7 @@ const Tabs = ({
                 aria-disabled={false}
                 tabIndex={isSelected ? 0 : -1}
                 aria-label={tab.label}
-                onClick={disabled ? undefined : () => setSelected(tab.section)}
+                onClick={() => setSelected(tab.section)}
               >
                 <Text variant="body-sm/semibold" color="none" className={tabBarStyles.itemText}>
                   {tab.label}
@@ -544,6 +528,8 @@ const Tabs = ({
           data={data}
           isCurrentUser={isCurrentUser}
           onSendMessage={onSendMessage}
+          onSelectFriend={onSelectFriend}
+          onSelectGuild={onSelectGuild}
         />
       </div>
     </div>
@@ -570,6 +556,8 @@ export interface UserProfileModalProps extends UserProfileDataProps {
   /** Opens a DM with the user (the Message buttons); defaults to `onSendMessage` from the profile actions. */
   onSendMessage?: () => void;
   renderMessageInput?: (props: UserPopoutMessageInputProps) => ReactNode;
+  /** Shows the Note section. Defaults to `true`. */
+  showNote?: boolean;
 }
 
 /**
@@ -585,6 +573,7 @@ export const UserProfileModal = ({
   transitionState,
   onClose,
   onSendMessage: onSendMessageProp,
+  showNote = true,
   ...props
 }: UserProfileModalProps) => {
   const i18n = useUserProfileI18n();
@@ -601,6 +590,19 @@ export const UserProfileModal = ({
   const avatarSrc = assets.profileAvatarURL({ user, canAnimate: false, size: 120 });
   const { theme, primaryColor, secondaryColor } = useProfileThemeColors({ displayProfile, avatarSrc });
   const { profileThemeStyle } = useProfileThemeStyle({ theme, themeType: null, primaryColor, secondaryColor });
+  const openModal = useOpenUserProfileModal();
+  const onSelectFriend = (friend: UserProfileMutualFriend) => {
+    onClose();
+    if (actions.onOpenMutualFriend != null) actions.onOpenMutualFriend(friend);
+    else openModal({ user: friend, currentUser, guildId, channelId: props.channelId, showNote });
+  };
+  const onSelectGuild =
+    actions.onOpenMutualGuild != null
+      ? (guild: UserProfileMutualGuild) => {
+          onClose();
+          actions.onOpenMutualGuild?.(guild.id);
+        }
+      : undefined;
   const onSendMessage =
     onSendMessageProp ??
     (actions.onSendMessage != null && !isCurrentUser
@@ -648,6 +650,7 @@ export const UserProfileModal = ({
                   data={data}
                   isCurrentUser={isCurrentUser}
                   guildId={guildId}
+                  showNote={showNote}
                   onSendMessage={onSendMessage}
                 />
                 <Tabs
@@ -655,6 +658,8 @@ export const UserProfileModal = ({
                   isCurrentUser={isCurrentUser}
                   initialTabSection={initialTabSection}
                   onSendMessage={onSendMessage}
+                  onSelectFriend={onSelectFriend}
+                  onSelectGuild={onSelectGuild}
                 />
               </div>
             </UserProfileThemeContainer>

@@ -49,6 +49,13 @@ export interface UserProfileActions {
   onSendMessage?: (user: APIProfileUser) => void;
   /** Opens the server profile behind a server tag. */
   onOpenGuildProfile?: (guildId: string) => void;
+  /** Goes to a mutual server (Mutual Servers tab); the profile closes first. */
+  onOpenMutualGuild?: (guildId: string) => void;
+  /**
+   * Opens a mutual friend's profile (Mutual Friends tab); the profile closes first. Defaults to opening their
+   * `UserProfileModal` with the same resolvers.
+   */
+  onOpenMutualFriend?: (user: APIProfileUser) => void;
   /** Opens a connected account's profile link (connections tab); without it links open in a new tab. */
   onOpenConnection?: (url: string) => void;
   /**

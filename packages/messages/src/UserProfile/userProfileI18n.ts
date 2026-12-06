@@ -124,6 +124,33 @@ export const DEFAULT_USER_PROFILE_I18N = {
   VIEW_ALL_ACTIVITY: 'View All Activity',
   REPORT_ISSUE: 'Report Issue',
   ACTIVITY_ACTION_MENU: 'User Profile Activity Action Menu',
+  NO_MUTUAL_FRIENDS_TITLE: "You don't have any friends in common",
+  /** The empty Mutual Friends tab picks one of these at random. */
+  NO_MUTUAL_FRIENDS_BODIES: [
+    'No mutual friends yet - perfect time to make a new connection',
+    'Join the same servers to meet more mutual friends 🤝',
+    'Your friend networks are like separate galaxies - time for them to collide!',
+    'Friendship multiverse detected - time for a crossover episode! 🎬',
+    "Your friends haven't met their friends yet - time for a legendary crossover! ⚡️",
+  ],
+  NO_MUTUAL_SERVERS_TITLE: "You don't have any servers in common",
+  /** The empty Mutual Servers tab picks one of these at random. */
+  NO_MUTUAL_SERVERS_BODIES: [
+    'Time to impress them with your taste...drop an invite link to your favorite server',
+    'No shared server = no shared emoji options...time to create a server for all your favorite memes together',
+    'Join the same servers to unlock shared emotes and more VC channels to hang in',
+    'Ask them to invite you to their favorite server so you can bond',
+    'Shared server inventory: empty but full of potential ✨',
+  ],
+  /** A mutual friend's row: their name, their status when shown. */
+  MUTUAL_FRIEND_LABEL: (name: string, presence: string | null) =>
+    presence != null ? `${name}, ${presence}, view profile` : `${name}, view profile`,
+  MUTUAL_SERVER_LABEL: (guildName: string) => `${guildName}, go to server`,
+  ACTIVITY_STATUS_PLAYING: (game: string) => `Playing ${game}`,
+  ACTIVITY_STATUS_LISTENING: (name: string) => `Listening to ${name}`,
+  ACTIVITY_STATUS_WATCHING: (name: string) => `Watching ${name}`,
+  ACTIVITY_STATUS_COMPETING: (name: string) => `Competing in ${name}`,
+  ACTIVITY_STATUS_STREAMING: (name: string) => `Streaming ${name}`,
   DATE_FORMAT: (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
 };
 

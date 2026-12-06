@@ -58,6 +58,7 @@ export {
   MessageGuildTagChip,
   UserGuildTag,
   type GuildTagBadgeSize,
+  type GuildTagBadgeValue,
   type GuildTagChipProps,
   type UserGuildTagProps,
 } from './GuildTag';
@@ -98,6 +99,7 @@ export { CONNECTED_ACCOUNT_PLATFORMS, UserProfileConnections } from './Connected
 export {
   getSnowflakeDate,
   isNonUserBot,
+  omitUserProfileDataProps,
   pickUserProfileDataProps,
   useUserProfileData,
   type UserProfileData,
@@ -133,3 +135,25 @@ export {
   useOpenUserProfileModal,
   type OpenUserProfileModalOptions,
 } from './openUserProfileModal';
+export { ActivityStatus, type ActivityStatusProps } from './ActivityStatus';
+export {
+  UserProfileEmptyState,
+  UserProfileMutualFriendsTab,
+  UserProfileMutualGuildsTab,
+  type UserProfileMutualFriend,
+  type UserProfileMutualGuild,
+} from './UserProfileMutuals';
+export { CONNECTED_ACCOUNT_ICONS, getDefaultConnectedAccountIconURL } from './connectionIcons';
+export {
+  GUILD_TAG_BADGES,
+  GUILD_TAG_BADGE_COLOR_PRESETS,
+  GUILD_TAG_BADGE_ORDER,
+  GUILD_TAG_BADGE_PACKS,
+  GuildTagBadgePresets,
+  getGuildTagBadgePresetSVG,
+  getGuildTagBadgePresetURL,
+  type GuildTagBadgeData,
+  type GuildTagBadgePreset,
+  type GuildTagBadgePresetOptions,
+  type GuildTagBadgeTintSlot,
+} from './guildTagBadges';
