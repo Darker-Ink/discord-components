@@ -499,8 +499,9 @@ const Content = () => (
       <H3 id="message-format">Message format</H3>
       <p className={styles.p}>
         Messages use Discord&apos;s API format, so you can pass what <InlineCode>GET /channels/:id/messages</InlineCode>{' '}
-        or a gateway event gave you. Content, embeds, attachments, reactions, replies and Components v2 all render. Text
-        is shown as written; markdown isn&apos;t parsed.
+        or a gateway event gave you. Content, embeds, attachments, reactions, replies, Components v2 and system messages
+        (joins, pins, boosts, calls and the rest, by <InlineCode>type</InlineCode>) all render. Text is shown as
+        written; markdown isn&apos;t parsed.
       </p>
       <ul className={styles.list}>
         <li>

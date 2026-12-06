@@ -27,6 +27,13 @@ const NELLY = {
 
 export const EXAMPLE_MESSAGES = [
   {
+    id: '1310000000000000000',
+    author: WUMPUS,
+    content: '',
+    timestamp: '2026-11-25T16:01:10.000Z',
+    type: 7,
+  },
+  {
     id: '1310000000000000001',
     author: WUMPUS,
     content: 'Hey! My preview embeds are showing the wrong colors since yesterday.',
@@ -117,6 +124,14 @@ export const EXAMPLE_MESSAGES = [
       edited_timestamp: null,
       type: 0,
     },
+  },
+  {
+    id: '1310000000000000007',
+    author: NELLY,
+    content: '',
+    timestamp: '2026-11-26T09:14:10.000Z',
+    type: 6,
+    message_reference: { message_id: '1310000000000000004', channel_id: '1300000000000000000' },
   },
   {
     id: '1310000000000000005',
