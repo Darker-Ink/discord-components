@@ -31,6 +31,13 @@ async (ref, data) => {
   ]);
   const h = ref.React.createElement;
   const req = ref.req;
+  // Menu items show their leading accessories (emojis) and trailing indicators like ours, which Discord does
+  // only with 2025-11-mana-context-menu; the rest of that experiment (separators, labels) stays off.
+  const { modules: factories } = window.__ref;
+  if (factories['165862'] != null && !String(factories['165862']).includes('W=!0,')) {
+    const source = String(factories['165862']).replace('W=R("MenuItem"),', 'W=!0,');
+    factories['165862'] = (0, eval)(`(${source})`);
+  }
   const { rh: createMessage } = req('432005');
   const { createChannelRecord } = req('95701');
   const channel = createChannelRecord(
@@ -52,7 +59,8 @@ async (ref, data) => {
   };
   const getUser = UserStore.getUser.bind(UserStore);
   // User selects search the guild's members; fixtures list them in `users`.
-  const mentions = req('997625').Ay;
+  // The search store moved between builds (997625 in 681377, 53799 in 688118).
+  const mentions = req('997625').Ay ?? req('53799').Ay;
   mentions.queryMentionResults = ({ query }) => ({
     users: [...users.values()]
       .filter((user) => user.id !== data.message?.author?.id && user.username.includes(query ?? ''))
