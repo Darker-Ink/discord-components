@@ -11,10 +11,22 @@ const AVATAR_SVG = fs.readFileSync(path.join(ROOT, 'packages/site/public/avatar.
 const FONTS = path.join(ROOT, 'packages/tokens/src/fonts');
 
 const SITES = [
-  { dir: 'packages/site', host: 'discord-mana.dev', headline: 'Discord’s interface, in React.' },
-  { dir: 'packages/playground', host: 'play.discord-mana.dev', headline: 'Every component, with live props.' },
-  { dir: 'packages/builder-site', host: 'builder.discord-mana.dev', headline: 'Build Discord messages.' },
-  { dir: 'packages/preview', host: 'preview.discord-mana.dev', headline: 'Share Discord messages as a link.' },
+  { dir: 'packages/site', host: 'discord-mana.dev', headline: 'Discord’s UI components for React.' },
+  {
+    dir: 'packages/playground',
+    host: 'play.discord-mana.dev',
+    headline: 'Try every discord-mana component in your browser.',
+  },
+  {
+    dir: 'packages/builder-site',
+    host: 'builder.discord-mana.dev',
+    headline: 'Make Discord messages and send them with a webhook.',
+  },
+  {
+    dir: 'packages/preview',
+    host: 'preview.discord-mana.dev',
+    headline: 'Turn Discord messages into a web page you can link to.',
+  },
 ];
 
 const fontFace = (weight, file) =>

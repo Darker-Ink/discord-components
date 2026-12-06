@@ -8,7 +8,7 @@
         "components": [
           {
             "type": 10,
-            "content": "## discord-mana preview\nTurn Discord message JSON into a link that renders it like the Discord client."
+            "content": "## discord-mana preview\nTurn Discord messages into a web page you can link to."
           }
         ],
         "accessory": {

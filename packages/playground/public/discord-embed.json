@@ -8,7 +8,7 @@
         "components": [
           {
             "type": 10,
-            "content": "## discord-mana playground\nEvery discord-mana component, with live props, in all four themes."
+            "content": "## discord-mana playground\nTry every discord-mana component in your browser."
           }
         ],
         "accessory": {
