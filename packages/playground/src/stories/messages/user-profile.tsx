@@ -7,7 +7,12 @@ import {
   MessageResolversContext,
   UserGuildTag,
   UserPopout,
+  DEFAULT_USER_PROFILE_I18N,
+  GUILD_TAG_BADGE_COLOR_PRESETS,
+  GuildTagBadgePresets,
+  getGuildTagBadgePresetURL,
   UserProfileActionsContext,
+  UserProfileI18nContext,
   UserProfileModal,
   ActivityFlags,
   ActivityTypes,
@@ -17,12 +22,14 @@ import {
   type APIPresence,
   type APIProfileGuild,
   type APIProfileUser,
+  type APIUserPrimaryGuild,
   type APIUserProfile,
   type MessageResolvers,
   type ProfileEffectConfig,
   type UserPopoutProps,
   type SpotifyButton,
   type UserProfileActions,
+  type UserProfileI18n,
   type UserProfileModalTabSection,
 } from '@discord-mana/messages';
 import { MessageMarkdownRendererContext } from '@discord-mana/messages';
@@ -37,6 +44,10 @@ interface UserProfileFixtureData {
   profile: Omit<APIUserProfile, 'user'> & { user?: APIProfileUser };
   presence?: APIPresence;
   guild?: APIProfileGuild;
+  /** Other servers the viewer is in (mutual servers). */
+  guilds?: APIProfileGuild[];
+  /** Mutual friends' presences by user id. */
+  friend_presences?: Record<string, APIPresence>;
   channel_id?: string;
   /** Image URLs for emojis by custom emoji id or unicode emoji (both sides use them). */
   emoji_urls?: Record<string, string>;
@@ -50,9 +61,14 @@ interface UserProfileFixtureData {
   spotify_buttons?: Partial<Record<SpotifyButton, { label?: string; tooltip?: string; disabled?: boolean }>>;
   /** The layers of the profile's effect (the client fetches them by SKU). */
   profile_effect?: ProfileEffectConfig & { sku_id: string };
+  /** Empty tabs show their first text instead of a random one (the reference harness does the same). */
+  pick_first?: boolean;
   relationship_type?: number;
   note?: string;
-  variant?: 'popout' | 'modal';
+  variant?: 'popout' | 'modal' | 'badges';
+  /** `badges`: the size and the color pairs (a row each; `null` for the badges' own colors). */
+  badge_size?: number;
+  badge_colors?: ({ primary: string; secondary: string } | null)[];
   tab?: UserProfileModalTabSection;
 }
 
@@ -90,10 +106,10 @@ const ME: APIProfileUser = {
 const createResolvers = (data: UserProfileFixtureData): MessageResolvers => ({
   getUserProfile: (userId) =>
     userId === data.user.id ? ({ ...data.profile, user: data.profile.user ?? data.user } as APIUserProfile) : null,
-  getUserPresence: (userId) => (userId === data.user.id ? data.presence : null),
+  getUserPresence: (userId) => (userId === data.user.id ? data.presence : data.friend_presences?.[userId]),
   getRelationshipType: (userId) => (userId === data.user.id ? (data.relationship_type as never) : null),
   getUserNote: (userId) => (userId === data.user.id ? data.note : null),
-  resolveGuild: (id) => (data.guild?.id === id ? data.guild : null),
+  resolveGuild: (id) => (data.guild?.id === id ? data.guild : (data.guilds?.find((guild) => guild.id === id) ?? null)),
   resolveRole: (id) => data.guild?.roles?.find((role) => role.id === id),
   getEmojiURL: ({ id, name }) => {
     const key = id ?? name;
@@ -172,9 +188,53 @@ const ProfileProviders = ({
 
 ProfileProviders.displayName = 'ProfileProviders';
 
+const PICK_FIRST_I18N: UserProfileI18n = {
+  ...DEFAULT_USER_PROFILE_I18N,
+  NO_ACTIVITY_BODIES: DEFAULT_USER_PROFILE_I18N.NO_ACTIVITY_BODIES.slice(0, 1),
+  NO_MUTUAL_FRIENDS_BODIES: DEFAULT_USER_PROFILE_I18N.NO_MUTUAL_FRIENDS_BODIES.slice(0, 1),
+  NO_MUTUAL_SERVERS_BODIES: DEFAULT_USER_PROFILE_I18N.NO_MUTUAL_SERVERS_BODIES.slice(0, 1),
+};
+
+/** Every preset server tag badge, a row per color pair. */
+const GuildTagBadgeGrid = ({
+  size,
+  colors,
+}: {
+  size: number;
+  colors: ({ primary: string; secondary: string } | null)[];
+}) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    {colors.map((pair, row) => (
+      <div key={row} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, width: 21 * (size + 8) }}>
+        {Object.values(GuildTagBadgePresets).map((badge) => (
+          <div key={badge} style={{ width: size, height: size, lineHeight: 0 }}>
+            <img
+              alt=""
+              width={size}
+              height={size}
+              src={
+                getGuildTagBadgePresetURL({
+                  badge,
+                  primaryColor: pair?.primary,
+                  secondaryColor: pair?.secondary,
+                  size,
+                }) ?? undefined
+              }
+            />
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
+GuildTagBadgeGrid.displayName = 'GuildTagBadgeGrid';
+
 const ProfileFixture = ({ data }: { data: UserProfileFixtureData }) => {
   const currentUser = data.current_user ?? ME;
-  return (
+  if (data.variant === 'badges')
+    return <GuildTagBadgeGrid size={data.badge_size ?? 32} colors={data.badge_colors ?? [null]} />;
+  const content = (
     <ProfileProviders
       data={data}
       actions={
@@ -203,6 +263,11 @@ const ProfileFixture = ({ data }: { data: UserProfileFixtureData }) => {
         />
       )}
     </ProfileProviders>
+  );
+  return data.pick_first ? (
+    <UserProfileI18nContext.Provider value={PICK_FIRST_I18N}>{content}</UserProfileI18nContext.Provider>
+  ) : (
+    content
   );
 };
 
@@ -255,12 +320,47 @@ const BASE_USER: APIProfileUser = {
   public_flags: 576,
 };
 
-const PRIMARY_GUILD = {
+const PRIMARY_GUILD: APIUserPrimaryGuild = {
   identity_guild_id: GUILD.id,
   identity_enabled: true,
   tag: 'WUMP',
   badge: '7060786766c9c840eb3019e725d2b358',
+  badge_preset: GuildTagBadgePresets.LEAF,
 };
+
+/** The server tag with a preset badge and one of the client's color pairs (`-1`: the badge's own colors). */
+const storyPrimaryGuild = (badge: string, colors: string, tag = PRIMARY_GUILD.tag): APIUserPrimaryGuild => {
+  const pair = GUILD_TAG_BADGE_COLOR_PRESETS[Number(colors)];
+  return {
+    ...PRIMARY_GUILD,
+    tag,
+    badge_preset: Number(badge),
+    badge_color_primary: pair?.primary ?? null,
+    badge_color_secondary: pair?.secondary ?? null,
+  };
+};
+
+const badgeOptions = Object.entries(GuildTagBadgePresets).map(([name, value]) => ({
+  label: name
+    .toLowerCase()
+    .split('_')
+    .map((word) => word[0]!.toUpperCase() + word.slice(1))
+    .join(' '),
+  value: String(value),
+}));
+
+const badgeColorOptions = [
+  { label: 'Badge colors', value: '-1' },
+  ...GUILD_TAG_BADGE_COLOR_PRESETS.map(({ primary, secondary }, index) => ({
+    label: `${primary} / ${secondary}`,
+    value: String(index),
+  })),
+];
+
+const BADGE_CONTROLS = {
+  badge: { label: 'Server tag badge', type: 'select', defaultValue: '6', options: badgeOptions },
+  badgeColors: { label: 'Badge colors', type: 'select', defaultValue: '-1', options: badgeColorOptions },
+} as const;
 
 const BADGES = [
   {
@@ -410,8 +510,57 @@ const VARIANTS = {
 
 type Variant = keyof typeof VARIANTS;
 
-const buildVariant = (variant: Variant): UserProfileFixtureData => {
-  const user: APIProfileUser = { ...BASE_USER, primary_guild: variant === 'regular' ? null : PRIMARY_GUILD };
+const STORY_GUILDS: APIProfileGuild[] = [
+  { id: '1100000000000000100', name: 'Block Builders', roles: [] },
+  { id: '1100000000000000200', name: 'Cats', roles: [] },
+];
+
+const STORY_FRIENDS: APIProfileUser[] = [
+  {
+    id: '300000000000000010',
+    username: 'aurora',
+    global_name: 'Aurora',
+    discriminator: '0',
+    avatar: null,
+    avatar_url: `${ASSETS}/avatar.png`,
+    primary_guild: { ...PRIMARY_GUILD, tag: 'CATS', badge_preset: GuildTagBadgePresets.CAT },
+  },
+  {
+    id: '300000000000000011',
+    username: 'breeze',
+    global_name: 'Breeze',
+    discriminator: '0',
+    avatar: null,
+    avatar_url: `${ASSETS}/avatar.png`,
+  },
+  {
+    id: '300000000000000012',
+    username: 'cosmo',
+    global_name: null,
+    discriminator: '0',
+    avatar: null,
+    avatar_url: `${ASSETS}/avatar.png`,
+  },
+];
+
+const STORY_FRIEND_PRESENCES: Record<string, APIPresence> = {
+  '300000000000000010': {
+    status: 'online',
+    client_status: { desktop: 'online' },
+    activities: [
+      { id: 'custom', type: 4, name: 'Custom Status', state: 'Exploring the caves', emoji: { name: '🔥' } },
+      { id: 'game', type: 0, name: 'Block Builder', application_id: '1200000000000000001' },
+    ],
+  },
+  '300000000000000011': {
+    status: 'idle',
+    client_status: { mobile: 'idle' },
+    activities: [{ id: 'watch', type: 3, name: 'Wumpus Adventures' }],
+  },
+};
+
+const buildVariant = (variant: Variant, primaryGuild: APIUserPrimaryGuild = PRIMARY_GUILD): UserProfileFixtureData => {
+  const user: APIProfileUser = { ...BASE_USER, primary_guild: variant === 'regular' ? null : primaryGuild };
   const data: UserProfileFixtureData = {
     user,
     guild: GUILD,
@@ -419,7 +568,11 @@ const buildVariant = (variant: Variant): UserProfileFixtureData => {
       user_profile: { bio: 'Hello **world**, I am _Wumpus_.\nI like https://discord.com', pronouns: 'they/them' },
       badges: BADGES,
       premium_type: 0,
-      mutual_guilds: [{ id: GUILD.id, nick: null }],
+      mutual_guilds: [
+        { id: GUILD.id, nick: null },
+        ...STORY_GUILDS.map(({ id }, index) => ({ id, nick: index === 0 ? 'Wumpy' : null })),
+      ],
+      mutual_friends: STORY_FRIENDS,
       guild_member: {
         nick: 'Wumpy',
         roles: GUILD.roles!.map((role) => role.id),
@@ -432,6 +585,8 @@ const buildVariant = (variant: Variant): UserProfileFixtureData => {
       client_status: { desktop: 'online' },
       activities: [{ id: 'custom', type: 4, name: 'Custom Status', state: 'Building things', emoji: { name: '🔥' } }],
     },
+    guilds: STORY_GUILDS,
+    friend_presences: STORY_FRIEND_PRESENCES,
     emoji_urls: { '🔥': `${ASSETS}/emoji/1f525.svg` },
     emoji_names: { '🔥': 'fire' },
   };
@@ -504,13 +659,25 @@ const buildVariant = (variant: Variant): UserProfileFixtureData => {
 
 const STORY_BANNER = `${ASSETS}/wide.png`;
 
-const useVariantData = (variant: Variant) =>
-  useMemo(() => {
-    const data = buildVariant(variant);
-    return data;
-  }, [variant]);
+const useVariantData = (variant: Variant, badge = '6', badgeColors = '-1') =>
+  useMemo(() => buildVariant(variant, storyPrimaryGuild(badge, badgeColors)), [variant, badge, badgeColors]);
 
-const VariantProviders = ({ data, children }: { data: UserProfileFixtureData; children: ReactNode }) => {
+interface BadgeControlProps {
+  badge: string;
+  badgeColors: string;
+}
+
+const NO_ACTIONS: UserProfileActions = {};
+
+const VariantProviders = ({
+  data,
+  actions = true,
+  children,
+}: {
+  data: UserProfileFixtureData;
+  actions?: boolean;
+  children: ReactNode;
+}) => {
   const resolvers = useMemo(
     (): MessageResolvers => ({
       ...createResolvers(data),
@@ -523,7 +690,9 @@ const VariantProviders = ({ data, children }: { data: UserProfileFixtureData; ch
   return (
     <MessageResolversContext.Provider value={resolvers}>
       <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
-        <UserProfileActionsContext.Provider value={STORY_ACTIONS}>{children}</UserProfileActionsContext.Provider>
+        <UserProfileActionsContext.Provider value={actions ? STORY_ACTIONS : NO_ACTIONS}>
+          {children}
+        </UserProfileActionsContext.Provider>
       </MessageMarkdownRendererContext.Provider>
     </MessageResolversContext.Provider>
   );
@@ -531,15 +700,23 @@ const VariantProviders = ({ data, children }: { data: UserProfileFixtureData; ch
 
 VariantProviders.displayName = 'VariantProviders';
 
-const UserPopoutStory = ({ variant, inGuild }: { variant: Variant; inGuild: boolean }) => {
-  const data = useVariantData(variant);
+const UserPopoutStory = ({
+  variant,
+  inGuild,
+  showNote,
+  actions,
+  badge,
+  badgeColors,
+}: { variant: Variant; inGuild: boolean; showNote: boolean; actions: boolean } & BadgeControlProps) => {
+  const data = useVariantData(variant, badge, badgeColors);
   return (
-    <VariantProviders data={data}>
+    <VariantProviders data={data} actions={actions}>
       <UserPopout
         user={data.user}
         currentUser={ME}
         guildId={inGuild ? GUILD.id : null}
-        renderMessageInput={renderMessageInput}
+        showNote={showNote}
+        renderMessageInput={actions ? renderMessageInput : undefined}
       />
     </VariantProviders>
   );
@@ -547,16 +724,29 @@ const UserPopoutStory = ({ variant, inGuild }: { variant: Variant; inGuild: bool
 
 UserPopoutStory.displayName = 'UserPopoutStory';
 
-const UserModalStory = ({ variant, tab }: { variant: Variant; tab: UserProfileModalTabSection }) => {
-  const data = useVariantData(variant);
+const UserModalStory = ({
+  variant,
+  tab,
+  showNote,
+  actions,
+  badge,
+  badgeColors,
+}: {
+  variant: Variant;
+  tab: UserProfileModalTabSection;
+  showNote: boolean;
+  actions: boolean;
+} & BadgeControlProps) => {
+  const data = useVariantData(variant, badge, badgeColors);
   return (
-    <VariantProviders data={data}>
+    <VariantProviders data={data} actions={actions}>
       <UserProfileModal
         key={tab}
         user={data.user}
         currentUser={ME}
         guildId={GUILD.id}
         initialTabSection={tab}
+        showNote={showNote}
         transitionState={ModalTransitionState.ENTERED}
         onClose={() => {}}
       />
@@ -592,8 +782,8 @@ const PopoutTriggerStory = () => {
 
 PopoutTriggerStory.displayName = 'PopoutTriggerStory';
 
-const MessageAuthorStory = ({ variant }: { variant: Variant }) => {
-  const data = useVariantData(variant);
+const MessageAuthorStory = ({ variant, badge, badgeColors }: { variant: Variant } & BadgeControlProps) => {
+  const data = useVariantData(variant, badge, badgeColors);
   const message = useMemo(
     (): APIMessage => ({
       id: '1400000000000000001',
@@ -660,7 +850,11 @@ const DirectPropsStory = ({
   relationshipType,
   effect,
   decoration,
+  showNote,
+  actions,
 }: {
+  showNote: boolean;
+  actions: boolean;
   activity: ActivityKind | 'none';
   status: 'online' | 'idle' | 'dnd' | 'offline';
   note: string;
@@ -687,8 +881,14 @@ const DirectPropsStory = ({
     relationshipType: Number(relationshipType) as never,
     guild: GUILD,
     roles: GUILD.roles!,
-    mutualGuilds: [GUILD],
-    mutualFriends: [ME],
+    mutualGuilds: [{ ...GUILD, nick: 'Wumpy' }],
+    mutualFriends: [
+      {
+        ...ME,
+        primary_guild: storyPrimaryGuild(String(GuildTagBadgePresets.HEART), '0', 'ME'),
+        presence: { status: 'idle' as const, activities: [buildActivity('listening', now)] },
+      },
+    ],
     memberSince: new Date('2017-04-07T00:00:00.000Z'),
     profileEffect: effect ? STORY_EFFECT : null,
     avatarDecoration: decoration ? { asset: 'a_decoration', sku_id: '1144308439720394944' } : null,
@@ -696,19 +896,20 @@ const DirectPropsStory = ({
   return (
     <MessageResolversContext.Provider value={ASSET_RESOLVERS}>
       <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
-        <UserProfileActionsContext.Provider value={STORY_ACTIONS}>
+        <UserProfileActionsContext.Provider value={actions ? STORY_ACTIONS : NO_ACTIONS}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
             <UserPopout
               {...dataProps}
               user={BASE_USER}
               currentUser={ME}
               guildId={GUILD.id}
-              renderMessageInput={renderMessageInput}
+              showNote={showNote}
+              renderMessageInput={actions ? renderMessageInput : undefined}
             />
             <Button
               text="openUserProfileModal"
               onClick={() =>
-                openUserProfileModal({ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id })
+                openUserProfileModal({ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id, showNote })
               }
             />
           </div>
@@ -720,13 +921,36 @@ const DirectPropsStory = ({
 
 DirectPropsStory.displayName = 'DirectPropsStory';
 
-const GuildTagStory = ({ tag }: { tag: string }) => (
+const GuildTagStory = ({ tag, badge, badgeColors }: { tag: string } & BadgeControlProps) => (
   <MessageResolversContext.Provider value={{}}>
-    <UserGuildTag primaryGuild={{ ...PRIMARY_GUILD, tag }} textVariant="body-xs/normal" />
+    <UserGuildTag primaryGuild={storyPrimaryGuild(badge, badgeColors, tag)} textVariant="body-xs/normal" />
   </MessageResolversContext.Provider>
 );
 
 GuildTagStory.displayName = 'GuildTagStory';
+
+const GuildTagBadgesStory = ({ badgeColors, size }: { badgeColors: string; size: string }) => (
+  <MessageResolversContext.Provider value={{}}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, max-content)', gap: 12 }}>
+        {badgeOptions.map(({ label, value }) => (
+          <div key={value} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <UserGuildTag primaryGuild={storyPrimaryGuild(value, badgeColors, 'WUMP')} textVariant="body-xs/normal" />
+            <span style={{ color: 'var(--text-muted)', fontSize: 12 }}>
+              {value} {label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <GuildTagBadgeGrid
+        size={Number(size)}
+        colors={[badgeColors === '-1' ? null : (GUILD_TAG_BADGE_COLOR_PRESETS[Number(badgeColors)] ?? null)]}
+      />
+    </div>
+  </MessageResolversContext.Provider>
+);
+
+GuildTagBadgesStory.displayName = 'GuildTagBadgesStory';
 
 const fixtureOptions = Object.keys(fixtures).map((name) => ({ label: name, value: name }));
 const variantOptions = Object.entries(VARIANTS).map(([value, label]) => ({ label, value }));
@@ -742,6 +966,9 @@ const userProfile: StoryGroup = {
       controls: {
         variant: { label: 'Variant', type: 'select', defaultValue: 'regular', options: variantOptions },
         inGuild: { label: 'In a server', type: 'boolean', defaultValue: true },
+        showNote: { label: 'Note', type: 'boolean', defaultValue: true },
+        actions: { label: 'Actions', type: 'boolean', defaultValue: false },
+        ...BADGE_CONTROLS,
       },
     },
     {
@@ -757,6 +984,7 @@ const userProfile: StoryGroup = {
       docs: 'A message whose author wears a server tag (the Avatar decoration variant adds a decoration around the avatar). With getUserProfile in the resolvers, clicking the name, the avatar or a mention of the author opens the built-in UserPopout.',
       controls: {
         variant: { label: 'Variant', type: 'select', defaultValue: 'clan', options: variantOptions },
+        ...BADGE_CONTROLS,
       },
     },
     {
@@ -776,13 +1004,16 @@ const userProfile: StoryGroup = {
             { label: 'Mutual Servers', value: 'MUTUAL_GUILDS' },
           ],
         },
+        showNote: { label: 'Note section', type: 'boolean', defaultValue: true },
+        actions: { label: 'Actions', type: 'boolean', defaultValue: false },
+        ...BADGE_CONTROLS,
       },
     },
     {
       name: 'Data From Props',
       id: 'user-profile-props',
       component: DirectPropsStory,
-      docs: 'UserPopout, UserProfileModal and openUserProfileModal take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since and profile effect as props; a prop left out falls back to its resolver. Only the image URLs come from resolvers here.',
+      docs: 'UserPopout, UserProfileModal and openUserProfileModal take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect and avatar decoration as props; a prop left out falls back to its resolver. showNote hides the note. Only the image URLs come from resolvers here.',
       controls: {
         activity: {
           label: 'Activity',
@@ -818,14 +1049,31 @@ const userProfile: StoryGroup = {
         },
         effect: { label: 'Profile effect', type: 'boolean', defaultValue: true },
         decoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: true },
+        showNote: { label: 'Note', type: 'boolean', defaultValue: true },
+        actions: { label: 'Actions', type: 'boolean', defaultValue: false },
       },
     },
     {
       name: 'Server Tag',
       id: 'guild-tag',
       component: GuildTagStory,
-      docs: 'A user’s server tag (primary_guild), as profiles and message headers show it.',
-      controls: { tag: { label: 'Tag', type: 'text', defaultValue: 'WUMP' } },
+      docs: 'A user’s server tag (primary_guild), as profiles and message headers show it. A badge_preset draws one of the client’s preset badges, tinted with badge_color_primary and badge_color_secondary, without loading anything; a badge hash loads from the CDN (or getGuildTagBadgeURL).',
+      controls: { tag: { label: 'Tag', type: 'text', defaultValue: 'WUMP' }, ...BADGE_CONTROLS },
+    },
+    {
+      name: 'Server Tag Badges',
+      id: 'guild-tag-badges',
+      component: GuildTagBadgesStory,
+      docs: 'Every preset badge a server can pick for its tag (GuildTagBadgePresets), in a tag chip and on its own, with the client’s color pairs.',
+      controls: {
+        badgeColors: BADGE_CONTROLS.badgeColors,
+        size: {
+          label: 'Size',
+          type: 'select',
+          defaultValue: '32',
+          options: ['12', '14', '16', '24', '32', '36'].map((value) => ({ label: `${value}px`, value })),
+        },
+      },
     },
     {
       name: 'Popout Fixtures',
