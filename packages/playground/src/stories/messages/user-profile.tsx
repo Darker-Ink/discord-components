@@ -356,7 +356,7 @@ const badgeOptions = Object.entries(GuildTagBadgePresets).map(([name, value]) =>
 }));
 
 const badgeColorOptions = [
-  { label: 'Badge colors', value: '-1' },
+  { label: 'The badge’s own colors', value: '-1' },
   ...GUILD_TAG_BADGE_COLOR_PRESETS.map(({ primary, secondary }, index) => ({
     label: `${primary} / ${secondary}`,
     value: String(index),
