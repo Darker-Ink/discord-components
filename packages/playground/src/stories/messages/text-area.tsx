@@ -1,6 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Text } from '@discord-mana/components';
-import { ChannelTextArea, ChatInputTypes, type ChatInputTypeName } from '@discord-mana/slate';
+import {
+  ChannelTextArea,
+  ChannelTextAreaButtons,
+  ChatInputTypes,
+  type ChannelTextAreaHandle,
+  type ChatInputTypeName,
+} from '@discord-mana/slate';
 import type { Controls, StoryGroup } from '../../types';
 import { SAMPLE_EDITOR_DATA, createEditorResolvers, type EditorFixtureData } from './text-area-data';
 
@@ -47,13 +53,38 @@ declare global {
   }
 }
 
+/**
+ * The input's buttons for the stories: the playground has no upload, GIF, sticker, gift or app pickers, so only
+ * the emoji button shows, and it adds an emoji where the picker would.
+ */
+export const useStoryInputButtons = (typeName: ChatInputTypeName, disabled = false) => {
+  const ref = useRef<ChannelTextAreaHandle>(null);
+  return {
+    ref,
+    renderAttachButton: () => null,
+    renderButtons: () => (
+      <ChannelTextAreaButtons
+        type={ChatInputTypes[typeName]}
+        disabled={disabled}
+        showGiftButton={false}
+        showAllButtons={false}
+        showAppLauncher={false}
+        onEmojiClick={() => {
+          ref.current?.insertEmoji({ emoji: { name: 'fire', surrogates: '🔥' }, addSpace: true });
+          ref.current?.focus();
+        }}
+      />
+    ),
+  };
+};
+
 const TextAreaFixture = ({ fixture }: { fixture: string }) => {
   const data = fixtures[fixture];
   const resolvers = useMemo(() => createEditorResolvers(data ?? {}), [data]);
   if (data == null) return null;
   window.__slateValue ??= data.value ?? '';
   return (
-    <div style={{ width: 640 }}>
+    <div style={{ width: '100%', maxWidth: 640 }}>
       <ChannelTextArea
         type={data.type ?? 'NORMAL'}
         defaultValue={data.value ?? ''}
@@ -75,7 +106,38 @@ const TextAreaFixture = ({ fixture }: { fixture: string }) => {
 
 TextAreaFixture.displayName = 'TextAreaFixture';
 
-const TYPE_OPTIONS = (Object.keys(ChatInputTypes) as ChatInputTypeName[]).map((name) => ({ label: name, value: name }));
+// Where the client uses each input type, as the option's label.
+const TYPE_LABELS: Record<ChatInputTypeName, string> = {
+  NORMAL: 'Chat',
+  OVERLAY: 'Game overlay',
+  OVERLAY_INLINE_REPLY: 'Game overlay reply',
+  SIDEBAR: 'Thread sidebar',
+  EDIT: 'Edit message',
+  FORM: 'Form',
+  VOICE_CHANNEL_STATUS: 'Voice channel status',
+  THREAD_CREATION: 'New thread',
+  USER_PROFILE: 'Profile message box',
+  USER_PROFILE_REPLY: 'Profile status reply',
+  PROFILE_BIO_INPUT: 'Profile bio',
+  GENERIC_RICH_TEXTAREA: 'Rich text area',
+  CUSTOM_GIFT: 'Gift message',
+  RULES_INPUT: 'Server rules',
+  CREATE_FORUM_POST: 'New forum post',
+  CREATE_GAME_INVITE_POST_DESCRIPTION: 'Game invite description',
+  CREATE_ANNOUNCEMENT_POST: 'New announcement post',
+  CREATE_POLL: 'Poll',
+  FORUM_CHANNEL_GUIDELINES: 'Forum guidelines',
+  CHANNEL_TOPIC: 'Channel topic',
+  ATOMIC_REACTOR_REPLY_INPUT: 'Inline reply',
+  FORWARD_MESSAGE_INPUT: 'Forward message',
+  SHARE_CUSTOM_CLIENT_THEME_INPUT: 'Share a theme',
+  GUILD_ROOM: 'Server room',
+};
+
+const TYPE_OPTIONS = (Object.keys(ChatInputTypes) as ChatInputTypeName[]).map((name) => ({
+  label: TYPE_LABELS[name],
+  value: name,
+}));
 
 const controls: Controls = {
   type: { type: 'select', label: 'Input type', defaultValue: 'NORMAL', options: TYPE_OPTIONS },
@@ -83,7 +145,13 @@ const controls: Controls = {
   value: { type: 'text', label: 'Initial value', defaultValue: '' },
   disabled: { type: 'boolean', label: 'Disabled', defaultValue: false },
   previewMarkdown: { type: 'boolean', label: 'Preview markdown while typing', defaultValue: true },
-  maxCharacterCount: { type: 'number', label: 'Max length', defaultValue: 2000 },
+  maxCharacterCount: {
+    type: 'number',
+    label: 'Max length',
+    hint: 'The count shows once you get close to it',
+    defaultValue: 2000,
+    minValue: 1,
+  },
   highlighted: { type: 'boolean', label: 'Highlighted', defaultValue: false },
 };
 
@@ -109,9 +177,11 @@ const ChatInputStory = ({
   const resolvers = useMemo(() => createEditorResolvers(SAMPLE_EDITOR_DATA), []);
   const [text, setText] = useState(value);
   const [sent, setSent] = useState<string[]>([]);
+  const buttons = useStoryInputButtons(type, disabled);
   return (
-    <div style={{ width: 640, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 280 }}>
+    <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 280 }}>
       <ChannelTextArea
+        {...buttons}
         key={value}
         type={type}
         defaultValue={value}
@@ -142,14 +212,23 @@ ChatInputStory.displayName = 'ChatInputStory';
 
 const EditMessageStory = ({ value }: { value: string }) => {
   const resolvers = useMemo(() => createEditorResolvers(SAMPLE_EDITOR_DATA), []);
-  const [saved, setSaved] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  // Escape cancels: the input starts over from the message.
+  const [edits, setEdits] = useState(0);
+  const buttons = useStoryInputButtons('EDIT');
   return (
-    <div style={{ width: 640, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <ChannelTextArea
-        key={value}
+        {...buttons}
+        key={`${value}:${edits}`}
         type="EDIT"
         defaultValue={value}
-        onSubmit={setSaved}
+        onSubmit={(saved) => setStatus(`saved: ${JSON.stringify(saved)}`)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return;
+          setEdits((count) => count + 1);
+          setStatus('canceled');
+        }}
         guildId={SAMPLE_EDITOR_DATA.guild_id}
         channelId={SAMPLE_EDITOR_DATA.channel_id}
         resolvers={resolvers}
@@ -158,9 +237,9 @@ const EditMessageStory = ({ value }: { value: string }) => {
       <Text variant="body-xs/normal" color="text-muted">
         escape to cancel • enter to save
       </Text>
-      {saved != null ? (
+      {status != null ? (
         <Text variant="mono-md/normal" color="text-muted">
-          saved: {JSON.stringify(saved)}
+          {status}
         </Text>
       ) : null}
     </div>

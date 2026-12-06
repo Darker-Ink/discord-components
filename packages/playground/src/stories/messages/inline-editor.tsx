@@ -38,7 +38,13 @@ const RULES_BY_KIND: Record<EmbedMarkdownContext['kind'], InlineEditorRuleSet> =
 const controls: Controls = {
   previewMarkdown: { type: 'boolean', label: 'Style markdown while typing', defaultValue: true },
   showPreview: { type: 'boolean', label: 'Show rendered markdown until focused', defaultValue: true },
-  saveDelay: { type: 'number', label: 'Save after (ms) of no typing', defaultValue: 500 },
+  saveDelay: {
+    type: 'number',
+    label: 'Save delay (ms)',
+    hint: 'Saves once you stop typing for this long',
+    defaultValue: 500,
+    minValue: 0,
+  },
 };
 
 interface InlineEmbedEditorProps {
@@ -108,7 +114,7 @@ const InlineEmbedEditor = ({ previewMarkdown, showPreview, saveDelay }: InlineEm
   return (
     <EditorResolversContext.Provider value={context}>
       <MessageResolversContext.Provider value={resolvers}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: 520 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%', maxWidth: 520 }}>
           <MessageEmbeds embeds={embeds} renderMarkdown={renderMarkdown} />
           <Text variant="body-sm/semibold" color="text-muted">
             Saved
@@ -129,7 +135,7 @@ InlineEmbedEditor.displayName = 'InlineEmbedEditor';
 const fieldControls: Controls = {
   multiline: { type: 'boolean', label: 'Multi-line', defaultValue: false },
   placeholder: { type: 'text', label: 'Placeholder', defaultValue: 'Click to add a title' },
-  maxLength: { type: 'number', label: 'Max length', defaultValue: 256 },
+  maxLength: { type: 'number', label: 'Max length', defaultValue: 256, minValue: 1 },
 };
 
 const InlineFieldStory = ({
@@ -145,7 +151,7 @@ const InlineFieldStory = ({
   const [value, setValue] = useState('');
   const [saved, setSaved] = useState('');
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 480 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', maxWidth: 480 }}>
       <Text variant="heading-xl/semibold" tag="div">
         <InlineEditor
           value={value}
