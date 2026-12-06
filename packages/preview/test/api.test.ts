@@ -125,6 +125,48 @@ describe('creating previews', () => {
     expect(content.messages[0].channel_id).toBe('0');
   });
 
+  it('accepts collapsibles and overflow menus, and fills media inside collapsible items', async () => {
+    const key = await newKey();
+    const thumbnail = { type: 11, media: { url: 'https://example.com/a.png' } };
+    const menu = {
+      type: 25,
+      groups: [{ components: [{ type: 26, style: 3, label: 'Docs', url: 'https://example.com/docs' }] }],
+    };
+    const items = Array.from({ length: 12 }, (_, index) => ({
+      label: `Item ${index + 1}`,
+      components: [{ type: 9, components: [{ type: 10, content: 'Text' }], accessory: thumbnail }],
+    }));
+    const { id } = await createPreview(key, {
+      data: [
+        message({
+          content: undefined,
+          flags: 1 << 15,
+          components: [
+            { type: 24, items },
+            { type: 9, components: [{ type: 10, content: 'Text' }], accessory: menu },
+          ],
+        }),
+      ],
+    });
+    const content = (await (await call(`/api/previews/${id}/content`)).json()) as {
+      messages: { components: { items: { components: { accessory: { media: { proxy_url: string } } }[] }[] }[] }[];
+    };
+    expect(content.messages[0].components[0].items[11].components[0].accessory.media.proxy_url).toBe(
+      'https://example.com/a.png',
+    );
+    // Galleries keep their cap of 10 items.
+    const gallery = {
+      type: 12,
+      items: Array.from({ length: 11 }, () => ({ media: { url: 'https://example.com/a.png' } })),
+    };
+    const response = await post(
+      '/api/previews',
+      { data: [message({ content: undefined, flags: 1 << 15, components: [gallery] })] },
+      { key },
+    );
+    expect(response.status).toBe(400);
+  });
+
   it('rejects garbage with the path of each problem', async () => {
     const key = await newKey();
     const response = await post(

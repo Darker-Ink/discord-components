@@ -89,22 +89,43 @@ export interface Component {
   [key: string]: unknown;
 }
 
+const COLLAPSIBLE = 24;
+
 export const componentSchema: z.ZodType<Component> = z.lazy(() =>
-  z.looseObject({
-    type: int(1, 255),
-    id: int().optional(),
-    url: url.optional(),
-    label: z.string().max(80).optional(),
-    content: z.string().max(4000).optional(),
-    components: z.array(componentSchema).max(40).optional(),
-    accessory: componentSchema.optional(),
-    media: media.optional(),
-    items: z
-      .array(z.looseObject({ media, description: z.string().max(1024).nullish() }))
-      .max(10)
-      .optional(),
-    file: media.partial({ url: true }).extend({ url: url.optional() }).optional(),
-  }),
+  z
+    .looseObject({
+      type: int(1, 255),
+      id: int().optional(),
+      url: url.optional(),
+      label: z.string().max(80).optional(),
+      content: z.string().max(4000).optional(),
+      components: z.array(componentSchema).max(40).optional(),
+      accessory: componentSchema.optional(),
+      media: media.optional(),
+      // A gallery's media items, or a collapsible's items (not documented yet, so without Discord's caps).
+      items: z
+        .array(
+          z.union([
+            z.looseObject({ media, description: z.string().max(1024).nullish() }),
+            z.looseObject({
+              label: z.string(),
+              description: z.string().nullish(),
+              expanded: z.boolean().optional(),
+              components: z.array(componentSchema).max(40),
+            }),
+          ]),
+        )
+        .optional(),
+      // An overflow menu's groups of menu items (not documented yet either).
+      groups: z
+        .array(z.looseObject({ label: z.string().nullish(), components: z.array(componentSchema).max(40) }))
+        .optional(),
+      file: media.partial({ url: true }).extend({ url: url.optional() }).optional(),
+    })
+    .refine((component) => component.type === COLLAPSIBLE || (component.items?.length ?? 0) <= 10, {
+      message: 'Too big: expected array to have <=10 items',
+      path: ['items'],
+    }),
 );
 
 const reaction = z.looseObject({
@@ -224,7 +245,13 @@ const fillComponents = (components: Component[] | undefined): Component[] | unde
     if (node.media != null) out.media = fillUnfurledMedia(node.media);
     if (node.file != null) out.file = fillUnfurledMedia(node.file);
     if (Array.isArray(node.items)) {
-      out.items = node.items.map((item: { media?: unknown }) => ({ ...item, media: fillUnfurledMedia(item.media) }));
+      out.items =
+        node.type === COLLAPSIBLE
+          ? node.items.map((item: { components?: Component[] }) => ({
+              ...item,
+              components: fillComponents(item.components),
+            }))
+          : node.items.map((item: { media?: unknown }) => ({ ...item, media: fillUnfurledMedia(item.media) }));
     }
     if (Array.isArray(node.components)) out.components = fillComponents(node.components as Component[]);
     if (node.accessory != null) out.accessory = fillComponents([node.accessory as Component])?.[0];
