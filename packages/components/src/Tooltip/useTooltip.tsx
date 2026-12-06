@@ -234,14 +234,12 @@ const useTriggerElement = (
   if (describedById != null && describedById !== '') {
     handlers['aria-describedby'] = mergeIds(props['aria-describedby'], describedById);
   }
+  // Only one ref prop: components spread unknown props onto their element, so a `ref` next to
+  // `buttonRef` would replace the ref the component attaches itself.
   if (typeof element.type === 'string') handlers.ref = ref;
-  else if ('buttonRef' in props) {
-    handlers.buttonRef = mergedButtonRef;
-    handlers.ref = ref;
-  } else if ('innerRef' in props) {
-    handlers.innerRef = mergedInnerRef;
-    handlers.ref = ref;
-  } else {
+  else if ('buttonRef' in props) handlers.buttonRef = mergedButtonRef;
+  else if ('innerRef' in props) handlers.innerRef = mergedInnerRef;
+  else {
     handlers.ref = ref;
     const type = element.type as { prototype?: { isReactComponent?: unknown } };
     if (typeof element.type === 'function' && type.prototype?.isReactComponent != null) handlers.innerRef = ref;

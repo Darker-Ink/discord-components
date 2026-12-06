@@ -185,14 +185,16 @@ const SettingsMenu = (settings: Settings) => {
       )}
     >
       {(props) => (
-        <IconButton
-          size="sm"
-          variant="icon-only"
-          icon={{ type: 'icon', asset: SettingsIcon }}
-          aria-label="Settings"
-          buttonRef={ref}
-          {...props}
-        />
+        <Tooltip text="Settings" position="bottom">
+          <IconButton
+            size="sm"
+            variant="icon-only"
+            icon={{ type: 'icon', asset: SettingsIcon }}
+            aria-label="Settings"
+            buttonRef={ref}
+            {...props}
+          />
+        </Tooltip>
       )}
     </Popout>
   );
