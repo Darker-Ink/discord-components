@@ -1,5 +1,29 @@
 # discord-mana
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [f79a0a3]
+- Updated dependencies [073cb6a]
+- Updated dependencies [0c9aca9]
+- Updated dependencies [9df5af3]
+- Updated dependencies [fd5c8cf]
+- Updated dependencies [6e8e5ba]
+- Updated dependencies [595e175]
+- Updated dependencies [0d69486]
+- Updated dependencies [07d0c26]
+- Updated dependencies [bd485be]
+- Updated dependencies [603606e]
+- Updated dependencies [4a0820e]
+  - @discord-mana/components@1.1.0
+  - @discord-mana/builders@1.1.0
+  - @discord-mana/messages@1.1.0
+  - @discord-mana/markdown@1.1.0
+  - @discord-mana/slate@1.1.0
+  - @discord-mana/icons@1.1.0
+  - @discord-mana/tokens@1.1.0
+
 ## 1.0.0
 
 ### Major Changes
