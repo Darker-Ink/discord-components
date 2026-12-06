@@ -396,6 +396,9 @@ export const Avatar = (props: AvatarProps) => {
       ariaLabel={ariaLabel}
       ariaHidden={ariaHidden}
       status={status}
+      isMobile={isMobile}
+      isVR={isVR}
+      isTyping={isTyping}
       specs={specs}
       typingOffset={typingOffset}
     >
