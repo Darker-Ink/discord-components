@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   MediaViewerProvider,
   MessageAttachments,
@@ -6,7 +6,7 @@ import {
   type APIAttachment,
   type MediaViewerItem,
 } from '@discord-mana/messages';
-import { closeModal } from '@discord-mana/components';
+import { Button, closeModal } from '@discord-mana/components';
 import type { StoryGroup } from '../../types';
 
 interface ViewerFixtureData {
@@ -94,12 +94,24 @@ const MediaViewerStory = ({ count, includeVideo, startingIndex, shouldHideMediaO
     if (includeVideo) list.splice(1, 0, video());
     return list;
   }, [count, includeVideo]);
+  const index = Math.max(0, Math.min(startingIndex, items.length - 1));
+  const reopened = useRef<string[]>([]);
+  // Viewers opened with the button close with the story too.
+  useEffect(() => {
+    const keys = reopened.current;
+    return () => {
+      keys.forEach((key) => closeModal(key));
+      keys.length = 0;
+    };
+  }, []);
   return (
-    <OpenOnMount
-      items={items}
-      startingIndex={Math.min(startingIndex, items.length - 1)}
-      shouldHideMediaOptions={shouldHideMediaOptions}
-    />
+    <>
+      <OpenOnMount items={items} startingIndex={index} shouldHideMediaOptions={shouldHideMediaOptions} />
+      <Button
+        text="Open the viewer"
+        onClick={() => reopened.current.push(openMediaViewer({ items, startingIndex: index, shouldHideMediaOptions }))}
+      />
+    </>
   );
 };
 
