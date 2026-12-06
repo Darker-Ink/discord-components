@@ -1,3 +1,4 @@
+export { AnimatedAvatar, type AnimatedAvatarProps } from './AnimatedAvatar';
 export {
   Avatar,
   AvatarImg,

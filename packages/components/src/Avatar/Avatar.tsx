@@ -94,7 +94,7 @@ export const getStatusRect = (specs: AvatarSpecs, status: StatusType, options: S
   return { ...rect, x, y: specs.size - rect.height - specs.offset };
 };
 
-const renderStatusBackdrop = (
+export const renderStatusBackdrop = (
   color: StatusBackdropColor | string,
   specs: AvatarSpecs,
   status: StatusType,
@@ -217,7 +217,7 @@ export const AvatarImg = ({
 
 AvatarImg.displayName = 'AvatarImg';
 
-interface AvatarInteractionProps {
+export interface AvatarInteractionProps {
   onClick?: MouseEventHandler<HTMLElement>;
   onMouseDown?: MouseEventHandler<HTMLElement>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
@@ -229,7 +229,7 @@ interface AvatarInteractionProps {
   avatarDecoration?: string | null;
 }
 
-interface AvatarWrapperProps extends AvatarInteractionProps {
+export interface AvatarWrapperProps extends AvatarInteractionProps {
   children: ReactNode;
   size: AvatarSize;
   ariaLabel?: string;
@@ -244,7 +244,7 @@ interface AvatarWrapperProps extends AvatarInteractionProps {
 
 // The sized box around an avatar: clickable when it has a click handler, an image otherwise, with the
 // optional avatar decoration on top.
-const AvatarWrapper = ({
+export const AvatarWrapper = ({
   children,
   size,
   onClick,
