@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type Ref, type RefObject } from 'react';
 import clsx from 'clsx';
 import {
+  BaseModal,
   BasePopover,
   Button,
   Graphic,
@@ -10,6 +11,7 @@ import {
   PopoverHeader,
   Text,
   VideoPopover,
+  openModal,
   type BadgeType,
   type ButtonProps,
   type GraphicProps,
@@ -66,7 +68,7 @@ const PopoverStory = ({
   const targetRef = useRef<HTMLButtonElement>(null);
   const alignment = { alignmentStrategy, align } as PopoverAlignment;
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '400px' }}>
+    <div className={styles.stage}>
       <Popover
         key={position}
         {...props}
@@ -99,11 +101,19 @@ interface VideoPopoverStoryProps {
   assetUrl: string;
 }
 
+// Discord opens the video in its media viewer; here it plays in a plain modal.
+const openVideo = (src: string) =>
+  openModal((renderProps) => (
+    <BaseModal {...renderProps} size="lg" aria-label="Video">
+      <video className={styles.video} src={src} controls autoPlay />
+    </BaseModal>
+  ));
+
 const VideoPopoverStory = ({ showActions, previewUrl, assetUrl, ...props }: VideoPopoverStoryProps) => {
   const [shouldShow, setShouldShow] = useState(false);
   const targetRef = useRef<HTMLButtonElement>(null);
   return (
-    <div>
+    <div className={styles.stage}>
       <VideoPopover
         key={(props as { position?: string }).position}
         {...props}
@@ -116,6 +126,7 @@ const VideoPopoverStory = ({ showActions, previewUrl, assetUrl, ...props }: Vide
         previewUrl={previewUrl === '' ? undefined : previewUrl}
         badge="new"
         action={showActions ? { text: 'Learn More', onClick: () => setShouldShow(false) } : undefined}
+        onWatchVideo={() => openVideo(assetUrl)}
       />
       <Button
         variant="primary"
@@ -133,7 +144,6 @@ interface MultiStepPopoverStep {
   title: string;
   body: string;
   graphic?: GraphicProps;
-  asset?: ReactNode;
   badge?: BadgeType;
   action?: Partial<ButtonProps> & { text?: string };
   onCta?: () => void;
@@ -247,7 +257,7 @@ const MultiStepPopoverStory = ({ showExpressive, ...props }: MultiStepPopoverSto
     {
       title: 'Welcome to the Feature!',
       body: 'This is the first step of our multi-step introduction.',
-      asset: <img src={POPOVER_ASSET} alt="Step 1" />,
+      graphic: { type: 'image', src: POPOVER_ASSET },
       badge: 'new',
       action: { text: 'Next' },
       gradientColor: 'blue',
@@ -255,21 +265,21 @@ const MultiStepPopoverStory = ({ showExpressive, ...props }: MultiStepPopoverSto
     {
       title: 'Learn the Benefits',
       body: 'Here are the amazing benefits you can enjoy with this feature.',
-      asset: <img src={STEP_2_ASSET} alt="Step 2" />,
+      graphic: { type: 'image', src: STEP_2_ASSET },
       action: { text: 'Continue' },
       gradientColor: 'purple',
     },
     {
       title: 'Get Started!',
       body: "You're all set to begin using this awesome feature.",
-      asset: <img src={POPOVER_ASSET} alt="Step 3" />,
+      graphic: { type: 'image', src: POPOVER_ASSET },
       action: { text: 'Get Started', variant: showExpressive ? 'expressive' : undefined },
       gradientColor: 'nitro-pink',
       textLink: { text: 'Learn More', link: 'https://discord.com', external: true },
     },
   ];
   return (
-    <div>
+    <div className={styles.stage}>
       <MultiStepPopover
         key={(props as { position?: string }).position}
         {...props}
@@ -292,6 +302,18 @@ const MultiStepPopoverStory = ({ showExpressive, ...props }: MultiStepPopoverSto
 
 MultiStepPopoverStory.displayName = 'MultiStepPopoverStory';
 
+const HORIZONTAL_EDGES = [
+  { label: 'Left', value: 'left' },
+  { label: 'Center', value: 'center' },
+  { label: 'Right', value: 'right' },
+];
+
+const VERTICAL_EDGES = [
+  { label: 'Top', value: 'top' },
+  { label: 'Center', value: 'center' },
+  { label: 'Bottom', value: 'bottom' },
+];
+
 const popover: StoryGroup = {
   title: 'Popover',
   stories: [
@@ -303,7 +325,7 @@ const popover: StoryGroup = {
       controls: {
         title: { label: 'Title', type: 'text', defaultValue: 'Sample Popover' },
         body: {
-          label: 'Body Text',
+          label: 'Body',
           type: 'text',
           defaultValue: 'This is a sample popover with customizable properties.',
         },
@@ -339,7 +361,7 @@ const popover: StoryGroup = {
           ],
         },
         gradientColor: {
-          label: 'Gradient Color',
+          label: 'Gradient',
           type: 'select',
           defaultValue: undefined,
           options: [
@@ -350,7 +372,7 @@ const popover: StoryGroup = {
           ],
         },
         caretAlign: {
-          label: 'Caret Align',
+          label: 'Caret align',
           type: 'select',
           defaultValue: 'center',
           options: [
@@ -360,30 +382,29 @@ const popover: StoryGroup = {
           ],
         },
         alignmentStrategy: {
-          label: 'Alignment Strategy',
+          label: 'Alignment',
           type: 'select',
           defaultValue: 'trigger-center',
           options: [
-            { label: 'Trigger Center (caret points at trigger)', value: 'trigger-center' },
-            { label: 'Edge (popover edge aligns with trigger)', value: 'edge' },
+            { label: 'Center on the trigger', value: 'trigger-center' },
+            { label: 'Line up an edge with the trigger', value: 'edge' },
           ],
         },
         align: {
-          label: 'Align (only applies with "edge" strategy)',
+          label: 'Edge',
           type: 'select',
           defaultValue: undefined,
-          options: [
+          options: [{ label: 'None', value: undefined }, ...HORIZONTAL_EDGES, ...VERTICAL_EDGES],
+          // Above or below the trigger it lines up a left or right edge; beside it, a top or bottom edge.
+          getOptions: (props) => [
             { label: 'None', value: undefined },
-            { label: 'Top', value: 'top' },
-            { label: 'Center', value: 'center' },
-            { label: 'Bottom', value: 'bottom' },
-            { label: 'Left', value: 'left' },
-            { label: 'Right', value: 'right' },
+            ...(props.position === 'left' || props.position === 'right' ? VERTICAL_EDGES : HORIZONTAL_EDGES),
           ],
+          isVisible: (props) => props.alignmentStrategy === 'edge',
         },
-        showAsset: { label: 'Show Asset', type: 'boolean', defaultValue: true },
-        showActions: { label: 'Show Actions', type: 'boolean', defaultValue: true },
-        showTextLink: { label: 'Show Text Link', type: 'boolean', defaultValue: false },
+        showAsset: { label: 'Show image', type: 'boolean', defaultValue: true },
+        showActions: { label: 'Show button', type: 'boolean', defaultValue: true },
+        showTextLink: { label: 'Show link', type: 'boolean', defaultValue: false },
       },
     },
     {
@@ -392,13 +413,13 @@ const popover: StoryGroup = {
       docs: 'https://design.discord.tools/components/web/popover',
       component: VideoPopoverStory,
       controls: {
-        showActions: { label: 'Show Actions', type: 'boolean', defaultValue: true },
+        showActions: { label: 'Show button', type: 'boolean', defaultValue: true },
         assetUrl: {
-          label: 'Asset URL',
+          label: 'Video URL',
           type: 'text',
           defaultValue: 'https://cdn.discordapp.com/assets/server-subscription-tier-template/upsell.mov',
         },
-        previewUrl: { label: 'Preview URL', type: 'text', defaultValue: '' },
+        previewUrl: { label: 'Preview image URL', type: 'text', defaultValue: '' },
       },
     },
     {
@@ -407,7 +428,7 @@ const popover: StoryGroup = {
       docs: 'https://design.discord.tools/components/web/popover',
       component: MultiStepPopoverStory,
       controls: {
-        showExpressive: { label: 'Show Expressive Button', type: 'boolean', defaultValue: false },
+        showExpressive: { label: 'Expressive last button', type: 'boolean', defaultValue: false },
         size: {
           label: 'Size',
           type: 'select',

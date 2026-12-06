@@ -5,3 +5,9 @@
   box-shadow: var(--shadow-high);
   padding: var(--space-16);
 }
+.stage {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 360px;
+}

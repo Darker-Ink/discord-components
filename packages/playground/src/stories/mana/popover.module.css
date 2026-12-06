@@ -28,3 +28,15 @@
   justify-content: space-between;
   width: 100%;
 }
+/* Room on every side of the trigger, so each position can show without flipping. */
+.stage {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 680px;
+}
+.video {
+  border-radius: var(--radius-sm);
+  display: block;
+  width: 100%;
+}

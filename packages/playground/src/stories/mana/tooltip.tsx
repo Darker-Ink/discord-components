@@ -11,6 +11,7 @@ import {
   type RichTooltipPadding,
 } from '@discord-mana/components';
 import type { Controls, StoryGroup } from '../../types';
+import styles from './tooltip.module.css';
 
 const richTooltipAsset =
   'https://cdn.discordapp.com/assets/content/9af0badd716ab9255c841405a169dda54f64438488bc44080898752292aaad3b.png';
@@ -32,7 +33,6 @@ interface TooltipStoryProps {
   delay: number;
   spacing: number;
   keyboardShortcut: string;
-  ariaHidden: boolean;
 }
 
 const TooltipStory = ({
@@ -43,23 +43,23 @@ const TooltipStory = ({
   customOffset,
   delay,
   spacing,
-  ariaHidden,
   ...props
 }: TooltipStoryProps) => {
   const caretConfig = useCaretConfig(caretAlign, customOffset);
   return (
-    <Tooltip
-      text={text}
-      position={position}
-      align={align}
-      delay={delay}
-      spacing={spacing}
-      caretConfig={caretConfig}
-      ariaHidden={ariaHidden}
-      {...props}
-    >
-      <Button variant="primary" text="Hover me" />
-    </Tooltip>
+    <div className={styles.stage}>
+      <Tooltip
+        text={text}
+        position={position}
+        align={align}
+        delay={delay}
+        spacing={spacing}
+        caretConfig={caretConfig}
+        {...props}
+      >
+        <Button variant="primary" text="Hover me" />
+      </Tooltip>
+    </div>
   );
 };
 
@@ -101,22 +101,24 @@ const RichTooltipStory = ({
     [showAsset],
   );
   return (
-    <RichTooltip
-      title={title}
-      body={body}
-      position={position}
-      align={align}
-      padding={padding}
-      delay={delay}
-      spacing={spacing}
-      caretConfig={caretConfig}
-      asset={asset}
-      assetSize={assetSize}
-      forceOpen={forceOpen}
-      {...props}
-    >
-      <Button variant="primary" text="Hover me (rich)" />
-    </RichTooltip>
+    <div className={styles.stage}>
+      <RichTooltip
+        title={title}
+        body={body}
+        position={position}
+        align={align}
+        padding={padding}
+        delay={delay}
+        spacing={spacing}
+        caretConfig={caretConfig}
+        asset={asset}
+        assetSize={assetSize}
+        forceOpen={forceOpen}
+        {...props}
+      >
+        <Button variant="primary" text="Hover me (rich)" />
+      </RichTooltip>
+    </div>
   );
 };
 
@@ -134,21 +136,38 @@ const positionControl: Controls[string] = {
   ],
 };
 
+const HORIZONTAL_ALIGNS = [
+  { label: 'Center', value: 'center' },
+  { label: 'Left', value: 'left' },
+  { label: 'Right', value: 'right' },
+];
+
+const VERTICAL_ALIGNS = [
+  { label: 'Center', value: 'center' },
+  { label: 'Top', value: 'top' },
+  { label: 'Bottom', value: 'bottom' },
+];
+
+const isSidePosition = (props: Record<string, unknown>) => props.position === 'left' || props.position === 'right';
+
+// A tooltip above or below its target aligns along the horizontal axis; one beside it, along the vertical axis.
 const alignControl: Controls[string] = {
   label: 'Align',
   type: 'select',
   defaultValue: 'center',
-  options: [
-    { label: 'Top', value: 'top' },
-    { label: 'Center', value: 'center' },
-    { label: 'Bottom', value: 'bottom' },
-    { label: 'Left', value: 'left' },
-    { label: 'Right', value: 'right' },
-  ],
+  options: [...HORIZONTAL_ALIGNS, ...VERTICAL_ALIGNS.slice(1)],
+  getOptions: (props) => (isSidePosition(props) ? VERTICAL_ALIGNS : HORIZONTAL_ALIGNS),
+};
+
+const customOffsetControl: Controls[string] = {
+  label: 'Caret offset (px)',
+  type: 'number',
+  defaultValue: 0,
+  isVisible: (props) => props.caretAlign === 'custom',
 };
 
 const caretAlignControl: Controls[string] = {
-  label: 'Caret Align',
+  label: 'Caret align',
   type: 'select',
   defaultValue: 'center',
   options: [
@@ -172,11 +191,10 @@ const tooltip: StoryGroup = {
         position: positionControl,
         align: alignControl,
         caretAlign: caretAlignControl,
-        customOffset: { label: 'Custom Offset', type: 'number', defaultValue: 0 },
+        customOffset: customOffsetControl,
         delay: { label: 'Delay (ms)', type: 'number', defaultValue: 0 },
         spacing: { label: 'Spacing (px)', type: 'number', defaultValue: 11 },
-        keyboardShortcut: { label: 'Keyboard Shortcut', type: 'text', defaultValue: 'mod+k' },
-        ariaHidden: { label: 'Aria Hidden', type: 'boolean', defaultValue: false },
+        keyboardShortcut: { label: 'Keyboard shortcut', type: 'text', defaultValue: 'mod+k' },
       },
     },
     {
@@ -188,7 +206,8 @@ const tooltip: StoryGroup = {
         title: { label: 'Title', type: 'text', defaultValue: 'Title goes here' },
         body: { label: 'Body', type: 'text', defaultValue: 'Body copy goes in this section.' },
         assetSize: {
-          label: 'Asset Size',
+          label: 'Asset size',
+          isVisible: (props) => props.showAsset === true,
           type: 'select',
           defaultValue: 16,
           options: [
@@ -212,11 +231,11 @@ const tooltip: StoryGroup = {
         position: positionControl,
         align: alignControl,
         caretAlign: caretAlignControl,
-        customOffset: { label: 'Custom Offset', type: 'number', defaultValue: 0 },
+        customOffset: customOffsetControl,
         delay: { label: 'Delay (ms)', type: 'number', defaultValue: 0 },
         spacing: { label: 'Spacing (px)', type: 'number', defaultValue: 11 },
-        forceOpen: { label: 'Force Open', type: 'boolean', defaultValue: false },
-        showAsset: { label: 'Show Asset', type: 'boolean', defaultValue: true },
+        forceOpen: { label: 'Always open', type: 'boolean', defaultValue: false },
+        showAsset: { label: 'Show image', type: 'boolean', defaultValue: true },
       },
     },
   ],

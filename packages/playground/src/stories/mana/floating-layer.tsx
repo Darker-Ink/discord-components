@@ -8,42 +8,30 @@ interface FloatingLayerStoryProps {
   spacing: number;
   autoFlip: boolean;
   autoShift: boolean;
-  strategy: 'fixed' | 'absolute';
-  portal: boolean;
-  blockPointerEvents: boolean;
 }
 
-const FloatingLayerStory = ({
-  placement,
-  spacing,
-  autoFlip,
-  autoShift,
-  strategy,
-  portal,
-  blockPointerEvents,
-}: FloatingLayerStoryProps) => {
+const FloatingLayerStory = ({ placement, spacing, autoFlip, autoShift }: FloatingLayerStoryProps) => {
   const [open, setOpen] = useState(false);
   return (
-    <FloatingLayer
-      open={open}
-      onOpenChange={setOpen}
-      placement={placement}
-      spacing={spacing}
-      autoFlip={autoFlip}
-      autoShift={autoShift}
-      strategy={strategy}
-      portal={portal}
-      blockPointerEvents={blockPointerEvents}
-      renderLayer={() => (
-        <div className={styles.layer}>
-          <Text variant="body-sm/medium">FloatingLayer Content</Text>
-        </div>
-      )}
-    >
-      {({ ref, props }) => (
-        <Button variant="primary" text="Target Element" onClick={() => setOpen(!open)} {...props} buttonRef={ref} />
-      )}
-    </FloatingLayer>
+    <div className={styles.stage}>
+      <FloatingLayer
+        open={open}
+        onOpenChange={setOpen}
+        placement={placement}
+        spacing={spacing}
+        autoFlip={autoFlip}
+        autoShift={autoShift}
+        renderLayer={() => (
+          <div className={styles.layer}>
+            <Text variant="body-sm/medium">FloatingLayer Content</Text>
+          </div>
+        )}
+      >
+        {({ ref, props }) => (
+          <Button variant="primary" text="Target Element" onClick={() => setOpen(!open)} {...props} buttonRef={ref} />
+        )}
+      </FloatingLayer>
+    </div>
   );
 };
 
@@ -77,19 +65,8 @@ const floatingLayer: StoryGroup = {
           ],
         },
         spacing: { label: 'Spacing (px)', type: 'number', defaultValue: 8 },
-        autoFlip: { label: 'Auto Flip', type: 'boolean', defaultValue: true },
-        autoShift: { label: 'Auto Shift', type: 'boolean', defaultValue: true },
-        strategy: {
-          label: 'Strategy',
-          type: 'select',
-          defaultValue: 'fixed',
-          options: [
-            { label: 'Fixed', value: 'fixed' },
-            { label: 'Absolute', value: 'absolute' },
-          ],
-        },
-        portal: { label: 'Portal', type: 'boolean', defaultValue: true },
-        blockPointerEvents: { label: 'Block Pointer Events', type: 'boolean', defaultValue: false },
+        autoFlip: { label: 'Flip to fit', type: 'boolean', defaultValue: true },
+        autoShift: { label: 'Shift to fit', type: 'boolean', defaultValue: true },
       },
     },
   ],

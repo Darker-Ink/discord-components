@@ -1,0 +1,7 @@
+/* Room on every side, so each position can show without flipping. */
+.stage {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 360px;
+}
