@@ -21,7 +21,8 @@ export interface MessageActions extends SystemMessageActions {
   onMarkdownInteraction?: (interaction: MarkdownInteraction) => void;
   /**
    * Content for the popout a user or role mention opens (the client's profile and role member popouts). Without
-   * it, mentions don't open anything.
+   * it, user mentions open the built-in `UserPopout` when the resolvers have `getUserProfile`, and nothing else
+   * opens anything.
    */
   renderMarkdownPopout?: (target: MarkdownPopoutTarget) => ReactNode;
 }

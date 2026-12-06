@@ -33,6 +33,7 @@ import {
   markupStyles,
   useMessageActions,
   useMessageResolvers,
+  UserPopout,
   type APIResolvedGuild,
   type APIResolvedRole,
 } from '@discord-mana/messages';
@@ -389,7 +390,11 @@ export const UserMention = ({
       renderPopout={
         renderPopout != null
           ? () => renderPopout({ type: 'user', userId: user.id, guildId, channelId: channelId ?? null })
-          : undefined
+          : resolvers.getUserProfile != null
+            ? ({ closePopout }) => (
+                <UserPopout user={user} guildId={guildId} channelId={channelId ?? null} closePopout={closePopout} />
+              )
+            : undefined
       }
     >
       {(props) =>
