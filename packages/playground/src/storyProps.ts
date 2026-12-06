@@ -1,4 +1,4 @@
-import type { Control, Story } from './types';
+import { snapSliderValue, type Control, type Story } from './types';
 
 type Props = Record<string, unknown>;
 
@@ -25,13 +25,7 @@ const parseOverride = (control: Control, raw: string) => {
     case 'slider': {
       const value = Number(raw);
       if (Number.isNaN(value)) return control.defaultValue;
-      const clamped = Math.min(control.maxValue, Math.max(control.minValue, value));
-      const [first, ...rest] = control.markers ?? [];
-      if (first == null) return clamped;
-      return rest.reduce(
-        (closest, marker) => (Math.abs(marker - clamped) < Math.abs(closest - clamped) ? marker : closest),
-        first,
-      );
+      return snapSliderValue(control, value);
     }
     case 'text':
     case 'color':

@@ -1,5 +1,5 @@
 import type { Theme } from '@discord-mana/tokens';
-import type { Controls } from './types';
+import { snapSliderValue, type Controls } from './types';
 
 export interface PlaygroundLocation {
   collection: string | null;
@@ -44,8 +44,10 @@ export const parseOverrides = (controls: Controls | undefined, overrides: Record
         props[key] = raw === 'true' ? true : raw === 'false' ? false : control.defaultValue;
         break;
       case 'number':
-      case 'slider':
         props[key] = Number.isNaN(Number(raw)) ? control.defaultValue : Number(raw);
+        break;
+      case 'slider':
+        props[key] = Number.isNaN(Number(raw)) ? control.defaultValue : snapSliderValue(control, Number(raw));
         break;
       default:
         props[key] = raw;

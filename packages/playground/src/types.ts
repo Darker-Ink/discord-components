@@ -19,7 +19,14 @@ export type Control =
   | (BaseControl<string | undefined> & { type: 'text' })
   | (BaseControl<string | undefined> & { type: 'color' })
   | (BaseControl<number | undefined> & { type: 'number'; minValue?: number })
-  | (BaseControl<number> & { type: 'slider'; minValue: number; maxValue: number; markers?: number[] })
+  | (BaseControl<number> & {
+      type: 'slider';
+      minValue: number;
+      maxValue: number;
+      markers?: number[];
+      /** Defaults to 1 when the bounds and default are whole numbers, otherwise to a thousandth of the range. */
+      step?: number;
+    })
   | (BaseControl<unknown> & {
       type: 'select';
       options: SelectOption[];
@@ -57,3 +64,22 @@ export interface Collection {
   HeaderControl?: ComponentType;
   /** Shown as a warning notice under the header. */
 }
+
+type SliderControlConfig = Extract<Control, { type: 'slider' }>;
+
+export const getSliderStep = ({ step, minValue, maxValue, defaultValue }: SliderControlConfig) =>
+  step ?? ([minValue, maxValue, defaultValue].every(Number.isInteger) ? 1 : (maxValue - minValue) / 1000);
+
+/** Clamps a slider value to its bounds and snaps it to its markers or step. */
+export const snapSliderValue = (control: SliderControlConfig, value: number) => {
+  const clamped = Math.min(control.maxValue, Math.max(control.minValue, value));
+  const [first, ...rest] = control.markers ?? [];
+  if (first != null) {
+    return rest.reduce(
+      (closest, marker) => (Math.abs(marker - clamped) < Math.abs(closest - clamped) ? marker : closest),
+      first,
+    );
+  }
+  const step = getSliderStep(control);
+  return Math.min(control.maxValue, control.minValue + Math.round((clamped - control.minValue) / step) * step);
+};

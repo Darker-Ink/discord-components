@@ -2,7 +2,7 @@ import { Fragment, type KeyboardEvent } from 'react';
 import chroma from 'chroma-js';
 import { Checkbox, Select, Slider, Stack, Text, TextInput, type ListboxOption } from '@discord-mana/components';
 import styles from './Playground.module.css';
-import type { Controls, SelectOption } from './types';
+import { getSliderStep, snapSliderValue, type Control, type Controls, type SelectOption } from './types';
 
 type Props = Record<string, unknown>;
 
@@ -34,25 +34,26 @@ const formatSliderValue = (value: number) => String(Math.round(1000 * value) / 1
 
 const ARROW_KEY_DIRECTIONS: Record<string, number> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
 
+type SliderControlConfig = Extract<Control, { type: 'slider' }>;
+
 interface SliderControlProps {
-  label: string;
+  control: SliderControlConfig;
   value: number;
-  minValue: number;
-  maxValue: number;
-  markers?: number[];
   onChange: (value: number) => void;
 }
 
-// Without markers a drag can land on (almost) any value, while the arrow keys move by 5% of the range. The
-// slider has a single step for both, so it gets a fine one and the arrow keys are handled here.
-const SliderControl = ({ label, value, minValue, maxValue, markers, onChange }: SliderControlProps) => {
+// A slider has one step for dragging and the arrow keys. A fine step would make the arrow keys crawl, so they
+// move by 5% of the range here instead.
+const SliderControl = ({ control, value, onChange }: SliderControlProps) => {
+  const { label, minValue, maxValue, markers } = control;
   const range = maxValue - minValue;
+  const step = getSliderStep(control);
   const handleKeyDownCapture = (event: KeyboardEvent<HTMLDivElement>) => {
     const direction = ARROW_KEY_DIRECTIONS[event.key];
-    if (markers != null || direction == null) return;
+    if (markers != null || direction == null || step >= range * 0.05) return;
     event.preventDefault();
     event.stopPropagation();
-    onChange(Math.min(maxValue, Math.max(minValue, value + direction * range * 0.05)));
+    onChange(snapSliderValue(control, value + direction * range * 0.05));
   };
   return (
     <div onKeyDownCapture={handleKeyDownCapture}>
@@ -61,10 +62,10 @@ const SliderControl = ({ label, value, minValue, maxValue, markers, onChange }: 
         value={value}
         minValue={minValue}
         maxValue={maxValue}
-        step={markers != null ? 1 : range / 1000}
+        step={markers != null ? 1 : step}
         marks={markers}
         snapToMarks={markers != null}
-        onChange={onChange}
+        onChange={(next) => onChange(snapSliderValue(control, next))}
         formatValue={formatSliderValue}
       />
     </div>
@@ -131,11 +132,8 @@ export const ControlsPanel = ({ controls, props, onPropsChange }: ControlsPanelP
               )}
               {control.type === 'slider' && (
                 <SliderControl
-                  label={control.label}
+                  control={control}
                   value={value != null ? Number(value) : 0}
-                  minValue={control.minValue}
-                  maxValue={control.maxValue}
-                  markers={control.markers}
                   onChange={(next) => setProp(key, next)}
                 />
               )}
