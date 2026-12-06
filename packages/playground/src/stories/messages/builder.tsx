@@ -168,7 +168,7 @@ const MessageBuilderStory = ({
 MessageBuilderStory.displayName = 'MessageBuilderStory';
 
 /** The pieces laid out by hand, around one builder: they wrap to the width they get. */
-const ComposedStory = ({ sample }: { sample: string }) => {
+const ComposedPieces = ({ sample }: { sample: string }) => {
   const builder = useMessageBuilder(SAMPLES[sample]);
   return (
     <MediaViewerProvider>
@@ -198,12 +198,17 @@ const ComposedStory = ({ sample }: { sample: string }) => {
   );
 };
 
+ComposedPieces.displayName = 'ComposedPieces';
+
+// The builder takes its sample when it's created, so a new sample starts a new one.
+const ComposedStory = ({ sample }: { sample: string }) => <ComposedPieces key={sample} sample={sample} />;
+
 ComposedStory.displayName = 'ComposedStory';
 
 const CanvasStory = ({ sample, readOnly }: { sample: string; readOnly: boolean }) => (
   <MediaViewerProvider>
     <BuilderProvider key={sample} defaultValue={SAMPLES[sample]} resolvers={RESOLVERS} readOnly={readOnly}>
-      <div style={{ width: 640 }}>
+      <div style={{ width: '100%', maxWidth: 640 }}>
         <BuilderCanvas author={AUTHOR} timestamp="2026-11-26T12:00:00.000Z" />
       </div>
     </BuilderProvider>
@@ -216,7 +221,7 @@ const EmbedFromStore = () => {
   const builder = useMessageBuilder(CLASSIC_SAMPLE);
   return (
     <BuilderProvider builder={builder}>
-      <div style={{ width: 520 }}>
+      <div style={{ width: '100%', maxWidth: 520 }}>
         <EditableEmbed uid={builder.doc.embeds[0].uid} />
       </div>
     </BuilderProvider>
@@ -227,7 +232,7 @@ EmbedFromStore.displayName = 'EmbedFromStore';
 
 const PanelStory = ({ panel, sample }: { panel: string; sample: string }) => (
   <BuilderProvider key={sample} defaultValue={SAMPLES[sample]}>
-    <div style={{ width: 380, height: 560, display: 'flex', flexDirection: 'column' }}>
+    <div style={{ width: '100%', maxWidth: 380, height: 560, display: 'flex', flexDirection: 'column' }}>
       {panel === 'issues' ? <ValidationPanel /> : panel === 'json' ? <JsonPanel /> : <WebhookPanel />}
     </div>
   </BuilderProvider>
@@ -269,7 +274,7 @@ const parsePayload = (text: string) => {
   }
 };
 
-const ParityStory = ({ sample, side, payload }: { sample: string; side: string; payload: string }) => {
+const ParitySides = ({ sample, side, payload }: { sample: string; side: string; payload: string }) => {
   const [timestamp] = useState('2026-11-26T12:00:00.000Z');
   // Interactive buttons are fine here: the parity check is about drawing, not about the webhook's owner.
   const builder = useMessageBuilder({
@@ -286,7 +291,7 @@ const ParityStory = ({ sample, side, payload }: { sample: string; side: string; 
   );
   return (
     <MediaViewerProvider>
-      <div style={{ width: 640 }} data-parity-side={side}>
+      <div style={{ width: '100%', maxWidth: 640 }} data-parity-side={side}>
         {side === 'builder' ? (
           <BuilderProvider builder={builder} resolvers={RESOLVERS}>
             <BuilderCanvas author={AUTHOR} timestamp={timestamp} />
@@ -309,6 +314,12 @@ const ParityStory = ({ sample, side, payload }: { sample: string; side: string; 
     </MediaViewerProvider>
   );
 };
+
+ParitySides.displayName = 'ParitySides';
+
+const ParityStory = (props: { sample: string; side: string; payload: string }) => (
+  <ParitySides key={`${props.sample}:${props.payload}`} {...props} />
+);
 
 ParityStory.displayName = 'ParityStory';
 
@@ -421,7 +432,7 @@ const builder: StoryGroup = {
       id: 'builder-parity',
       component: ParityStory,
       controls: {
-        sample: sampleControl,
+        sample: { ...sampleControl, isVisible: ({ payload }) => payload == null || payload === '' },
         side: {
           type: 'select',
           label: 'Rendered by',
