@@ -13,6 +13,7 @@ import frameStyles from './PlaygroundFrame.module.css';
 import styles from './Playground.module.css';
 import { SettingsButton } from './SettingsButton';
 import { StorySidebar } from './StorySidebar';
+import { getChangedProps } from './storyProps';
 import { StoryView } from './StoryView';
 import type { Collection, Story } from './types';
 import { parseOverrides, readLocation, writeLocation } from './url';
@@ -32,6 +33,20 @@ const EmbeddedStory = ({ story, overrides }: { story: Story; overrides: Record<s
 EmbeddedStory.displayName = 'EmbeddedStory';
 
 const initialLocation = readLocation();
+
+// Keeps the address in step with what's shown, changed controls included, so a reload restores it. A component
+// of its own so that changing a control doesn't re-render the whole playground.
+const LocationSync = ({ collection, story, theme }: { collection?: string; story: Story | null; theme: Theme }) => {
+  const currentProps = playgroundStore.useField('currentProps');
+  const currentDefaults = playgroundStore.useField('currentDefaults');
+  useEffect(() => {
+    const changed = story != null ? getChangedProps(story, currentProps, currentDefaults) : {};
+    writeLocation(collection, story?.id ?? null, theme, changed);
+  }, [collection, story, theme, currentProps, currentDefaults]);
+  return null;
+};
+
+LocationSync.displayName = 'LocationSync';
 
 // The app components Discord's client registers for dynamic graphics (only its demo one exists here).
 const MANA_CONTEXT = { dynamicGraphicComponents };
@@ -100,10 +115,6 @@ export const Playground = ({ collections }: { collections: Collection[] }) => {
     };
   }, [selectedCollection, selectedStory, collections]);
 
-  useEffect(() => {
-    if (!initialLocation.embed) writeLocation(collection?.id, story?.id ?? null, theme);
-  }, [collection, story, theme]);
-
   const Provider = collection?.Provider;
 
   if (initialLocation.embed) {
@@ -138,6 +149,7 @@ export const Playground = ({ collections }: { collections: Collection[] }) => {
         className={clsx(styles.root, frameStyles.root, { [styles.narrow]: narrow })}
         data-testid="component-playground"
       >
+        <LocationSync collection={collection?.id} story={story} theme={theme} />
         {!narrow && (
           <div className={styles.group}>
             {collections.map((c) => (

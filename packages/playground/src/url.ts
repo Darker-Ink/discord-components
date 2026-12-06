@@ -22,11 +22,17 @@ export const readLocation = (): PlaygroundLocation => {
   };
 };
 
-export const writeLocation = (collection: string | undefined, story: string | null, theme: Theme) => {
+export const writeLocation = (
+  collection: string | undefined,
+  story: string | null,
+  theme: Theme,
+  overrides: Record<string, string> = {},
+) => {
   const params = new URLSearchParams();
   if (collection != null) params.set('collection', collection);
   if (story != null) params.set('story', story);
   params.set('theme', theme);
+  for (const [key, value] of Object.entries(overrides)) if (!RESERVED.has(key)) params.set(key, value);
   window.history.replaceState(null, '', `?${params}`);
 };
 
