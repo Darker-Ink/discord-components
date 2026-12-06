@@ -2,6 +2,7 @@ import { createExecutionContext, createScheduledController, waitOnExecutionConte
 import { env, exports } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import worker from '../src/worker';
+import { MAX_EMBED_BYTES, previewEmbedJSON, previewMeta } from '../src/worker/linkPreview';
 
 const ORIGIN = 'https://preview.test';
 let ipCounter = 0;
@@ -123,6 +124,53 @@ describe('creating previews', () => {
     expect(content.messages[0].id).toMatch(/^\d+$/);
     expect(content.messages[0].type).toBe(0);
     expect(content.messages[0].channel_id).toBe('0');
+  });
+
+  it('accepts components embeds (link previews) and fills their media', async () => {
+    const key = await newKey();
+    const container = {
+      type: 17,
+      components: [
+        {
+          type: 9,
+          components: [{ type: 10, content: '## Site' }],
+          accessory: { type: 11, media: { url: 'https://example.com/logo.png' } },
+        },
+        { type: 12, items: [{ media: { url: 'https://example.com/shot.webp' } }] },
+        { type: 1, components: [{ type: 2, style: 5, label: 'Docs', url: 'https://example.com/docs' }] },
+      ],
+    };
+    const embed = { type: 'components', url: 'https://example.com', components: [container] };
+    const { id } = await createPreview(key, { data: [message({ content: 'https://example.com', embeds: [embed] })] });
+    const content = (await (await call(`/api/previews/${id}/content`)).json()) as {
+      messages: {
+        embeds: { type: string; components: { components: { items?: { media: Record<string, unknown> }[] }[] }[] }[];
+      }[];
+    };
+    const stored = content.messages[0].embeds[0];
+    expect(stored.type).toBe('components');
+    expect(stored.components[0].components[1].items![0].media).toMatchObject({
+      proxy_url: 'https://example.com/shot.webp',
+      content_type: 'image/webp',
+      loading_state: 2,
+    });
+    // One Container per embed, and its URLs are checked like any other.
+    const twice = await post(
+      '/api/previews',
+      { data: [message({ embeds: [{ ...embed, components: [container, container] }] })] },
+      { key },
+    );
+    expect(twice.status).toBe(400);
+    const unsafe = {
+      type: 17,
+      components: [{ type: 1, components: [{ type: 2, style: 5, label: 'x', url: 'javascript:alert(1)' }] }],
+    };
+    const bad = await post(
+      '/api/previews',
+      { data: [message({ embeds: [{ ...embed, components: [unsafe] }] })] },
+      { key },
+    );
+    expect(bad.status).toBe(400);
   });
 
   it('accepts collapsibles and overflow menus, and fills media inside collapsible items', async () => {
@@ -502,11 +550,14 @@ describe('headers', () => {
     expect(html).toContain('data-boot-theme="dark"');
   });
 
-  it('points og:url at the public home and docs pages only', async () => {
+  it('points og:url at the public home and docs pages and at public previews only', async () => {
     expect(await (await call('/')).text()).toContain('content="https://preview.discord-mana.dev/"');
     expect(await (await call('/docs')).text()).toContain('content="https://preview.discord-mana.dev/docs"');
     expect(await (await call('/nope')).text()).not.toContain('og:url');
-    expect(await (await call('/p/demo')).text()).not.toContain('og:url');
+    expect(await (await call('/p/demo')).text()).toContain('content="https://preview.discord-mana.dev/p/demo"');
+    const key = await newKey();
+    const { id } = await createPreview(key, { secret: true });
+    expect(await (await call(`/p/${id}`)).text()).not.toContain('og:url');
   });
 
   it('answers CORS preflights and sends CORS headers on the API only', async () => {
@@ -526,6 +577,146 @@ describe('headers', () => {
     expect(demo.messages.length).toBeGreaterThan(3);
     const limits = (await (await call('/api/limits')).json()) as { maxMessagesPerPreview: number };
     expect(limits.maxMessagesPerPreview).toBe(6000);
+  });
+});
+
+/** The inline component embed of a page, as Discord reads it. */
+const componentEmbed = (html: string) => {
+  const match = /<script id="discord:component-embed" type="application\/json">(.*?)<\/script>/s.exec(html);
+  expect(match).not.toBeNull();
+  const raw = match![1];
+  expect(new TextEncoder().encode(raw).byteLength).toBeLessThanOrEqual(MAX_EMBED_BYTES);
+  const payload = JSON.parse(raw) as { component: Container };
+  return { raw, payload, text: JSON.stringify(payload) };
+};
+
+interface Container {
+  type: number;
+  components: { type: number; content?: string; components?: { type: number; content?: string }[] }[];
+}
+
+const meta = (html: string, key: string) =>
+  new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1];
+
+describe('link previews of preview pages', () => {
+  it('describe public previews: title, message count and the opening message', async () => {
+    const key = await newKey();
+    const { id } = await createPreview(key, {
+      data: [
+        message({ content: '', type: 7 }),
+        message({
+          author: { id: '1000000000000000002', username: 'nelly', global_name: 'Nelly' },
+          content: 'The *first* words',
+        }),
+        message({ content: 'Later' }),
+      ],
+      options: { title: 'Ticket 42' },
+    });
+    const html = await (await call(`/p/${id}`)).text();
+    // The site's own card is replaced, inline, inside <head>.
+    expect(html).not.toContain('rel="discord:component-embed"');
+    expect(html.indexOf('discord:component-embed')).toBeLessThan(html.indexOf('</head>'));
+    const { payload, text } = componentEmbed(html);
+    expect(payload.component.type).toBe(17);
+    expect(text).toContain('## Ticket 42\\n3 messages');
+    expect(text).toContain('**Nelly**');
+    // User text is shown as typed, never as markdown.
+    expect(text).toContain('The \\\\*first\\\\* words');
+    expect(meta(html, 'og:title')).toBe('Ticket 42');
+    expect(meta(html, 'og:description')).toBe('3 messages. Nelly: The *first* words');
+  });
+
+  it('shows nothing of a secret preview, even through a signed link', async () => {
+    const key = await newKey();
+    const { id } = await createPreview(key, {
+      secret: true,
+      data: [message({ content: 'Confidential words' })],
+      options: { title: 'Secret title' },
+    });
+    const signed = (await (await post(`/api/previews/${id}`, {}, { key })).json()) as { url: string };
+    for (const path of [`/p/${id}`, new URL(signed.url).pathname + new URL(signed.url).search]) {
+      const html = await (await call(path)).text();
+      const { text } = componentEmbed(html);
+      expect(text).not.toContain('Confidential');
+      expect(text).not.toContain('Secret title');
+      expect(text).not.toMatch(/\d+ messages?/);
+      expect(html).not.toContain('Confidential');
+      expect(html).not.toContain('Secret title');
+      expect(meta(html, 'og:title')).toBe('Discord messages');
+    }
+    // Missing previews get the same card.
+    expect(componentEmbed(await (await call('/p/AAAAAAAAAAAAAAAA')).text()).text).toContain('## Discord messages');
+  });
+
+  it('escapes the inline JSON so no text can close the script element', async () => {
+    const key = await newKey();
+    const evil = '</script><script>alert(1)</script><!-- & "quoted" -->';
+    const { id } = await createPreview(key, { data: [message({ content: evil })], options: { title: evil } });
+    const html = await (await call(`/p/${id}`)).text();
+    const { raw, text } = componentEmbed(html);
+    expect(raw).not.toMatch(/[<>&]/);
+    expect(text).toContain('alert\\\\(1');
+    // Outside attribute values (where the Open Graph tags carry the title as text), one script element.
+    expect(html.replace(/"[^"]*"/g, '""').match(/<script/g)?.length).toBe(1);
+    expect(meta(html, 'og:title')).toBe(evil.replaceAll('&', '&amp;').replaceAll('"', '&quot;'));
+  });
+
+  it('stays under 3,000 bytes with long titles and messages', async () => {
+    const key = await newKey();
+    const long = '<&>'.repeat(400) + '😀'.repeat(400);
+    const { id } = await createPreview(key, {
+      data: [message({ author: { id: '1000000000000000003', username: 'x'.repeat(80) }, content: long })],
+      options: { title: '<&>'.repeat(33) },
+    });
+    const { raw, text } = componentEmbed(await (await call(`/p/${id}`)).text());
+    expect(new TextEncoder().encode(raw).byteLength).toBeLessThanOrEqual(MAX_EMBED_BYTES);
+    expect(text).toContain('…');
+  });
+
+  it('reads the opening message from the payload when it has no stored summary', async () => {
+    const key = await newKey();
+    const { id } = await createPreview(key, { data: [message({ content: 'From the payload' })] });
+    const object = await env.PAYLOADS.get(`previews/${id}.json.gz`);
+    await env.PAYLOADS.put(`previews/${id}.json.gz`, await object!.arrayBuffer(), {
+      httpMetadata: object!.httpMetadata,
+    });
+    expect(componentEmbed(await (await call(`/p/${id}`)).text()).text).toContain('From the payload');
+  });
+
+  it('cards the demo like any public preview', async () => {
+    const { payload } = componentEmbed(await (await call('/p/demo')).text());
+    expect(JSON.stringify(payload)).toContain('## support-tickets');
+    expect(JSON.stringify(payload)).toContain('Hey! My preview embeds');
+  });
+
+  it('builds cards within the limit and with every rule Discord checks', () => {
+    for (const card of [
+      null,
+      { title: null, messageCount: 1, first: null },
+      { title: 'x'.repeat(500), messageCount: 10000, first: { author: 'y'.repeat(80), excerpt: '<'.repeat(500) } },
+    ]) {
+      const json = previewEmbedJSON(card);
+      expect(new TextEncoder().encode(json).byteLength).toBeLessThanOrEqual(MAX_EMBED_BYTES);
+      const visit = (node: Record<string, unknown>, depth: number): number => {
+        expect([1, 2, 9, 10, 11, 12, 14, 17]).toContain(node.type);
+        if (node.type === 17) expect(depth).toBe(0);
+        if (node.type === 2) {
+          expect(node.style).toBe(5);
+          expect(
+            Object.keys(node).every((key) =>
+              ['id', 'type', 'url', 'style', 'label', 'emoji', 'disabled'].includes(key),
+            ),
+          ).toBe(true);
+        }
+        const children = [
+          ...((node.components as Record<string, unknown>[]) ?? []),
+          ...(node.accessory ? [node.accessory as Record<string, unknown>] : []),
+        ];
+        return 1 + children.reduce((sum, child) => sum + visit(child, depth + 1), 0);
+      };
+      expect(visit((JSON.parse(json) as { component: Record<string, unknown> }).component, 0)).toBeLessThanOrEqual(40);
+    }
+    expect(previewMeta(null).description).not.toMatch(/\d/);
   });
 });
 

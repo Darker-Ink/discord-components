@@ -1,7 +1,9 @@
 import { DEMO_PREVIEW_ID, readOptions, THEMES, type PreviewTheme } from '../shared/api';
 import { PUBLIC_ORIGIN } from '../shared/links';
 import { SKELETON_HTML } from '../shared/skeleton';
-import { checkAccess, findPreview } from './previews';
+import { getLimits } from './config';
+import { previewEmbedJSON, previewMeta } from './linkPreview';
+import { checkAccess, findPreview, getPreviewCard, previewPath } from './previews';
 
 declare const __RELAXED_CSP__: boolean;
 
@@ -82,11 +84,20 @@ export const servePage = async (request: Request, env: Env) => {
   const id = decodeURIComponent(preview[1]);
   let status = 200;
   let theme: PreviewTheme | null = null;
+  const row = id === DEMO_PREVIEW_ID ? null : await findPreview(env, id);
   if (id !== DEMO_PREVIEW_ID) {
-    const row = await findPreview(env, id);
     status = row == null ? 404 : (await checkAccess(env, row, url)) === 'ok' ? 200 : 403;
     if (status === 200 && row != null) theme = readOptions(row.options).theme;
   }
+  // The link preview: public previews describe themselves, anything else gets the generic card.
+  const card = await getPreviewCard(env, id, row, url.origin, getLimits(env));
+  const meta = previewMeta(card);
+  // HTMLRewriter escapes quotes in attribute values but not ampersands, which would start character references.
+  const setContent = (value: string) => ({
+    element: (element: Element) => {
+      element.setAttribute('content', value.replaceAll('&', '&amp;'));
+    },
+  });
   const param = url.searchParams.get('theme')?.toLowerCase();
   const bootTheme = THEMES.find((name) => name === param) ?? theme ?? 'dark';
   // Paint the theme's background and a loading skeleton straight away, before the app's JS has loaded.
@@ -98,10 +109,30 @@ export const servePage = async (request: Request, env: Env) => {
         if (url.searchParams.get('bg') === 'transparent') element.setAttribute('data-boot-bg', 'transparent');
       },
     })
-    // A preview is its own page, not the site's home.
+    // A preview is its own page, not the site's home. Only public previews name their URL.
     .on('meta[property="og:url"]', {
       element: (element) => {
+        if (card != null) element.setAttribute('content', PUBLIC_ORIGIN + previewPath(id));
+        else element.remove();
+      },
+    })
+    .on('meta[property="og:title"]', setContent(meta.title))
+    .on('meta[name="twitter:title"]', setContent(meta.title))
+    .on('meta[property="og:description"]', setContent(meta.description))
+    .on('meta[name="twitter:description"]', setContent(meta.description))
+    .on('meta[name="description"]', setContent(meta.description))
+    // The site's own card is swapped for one about this preview, inline since it differs per page.
+    .on('link[rel="discord:component-embed"]', {
+      element: (element) => {
         element.remove();
+      },
+    })
+    .on('head', {
+      element: (element) => {
+        element.append(
+          `<script id="discord:component-embed" type="application/json">${previewEmbedJSON(card)}</script>`,
+          { html: true },
+        );
       },
     })
     .on('#root', {

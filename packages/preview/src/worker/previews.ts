@@ -3,6 +3,7 @@ import { EXAMPLE_MESSAGES, withOrigin } from '../shared/example';
 import { gzipText, hmacSign, hmacVerify, randomBase62 } from './crypto';
 import { HttpError, notFound } from './http';
 import type { ApiKeyRow } from './keys';
+import { summarizeMessages, type PreviewCard } from './linkPreview';
 import { parseCreateBody, parseSignBody } from './validate';
 
 export interface PreviewRow {
@@ -117,8 +118,11 @@ export const createPreview = async (env: Env, key: ApiKeyRow, body: unknown, lim
   }
   // The row reserves the quota first; if the upload fails, it is released again.
   try {
+    const first = summarizeMessages(input.messages);
     await env.PAYLOADS.put(payloadKey(id), await gzipText(json), {
       httpMetadata: { contentType: 'application/json', contentEncoding: 'gzip' },
+      // The link preview's opening message, so pages don't have to read the payload.
+      customMetadata: first != null ? { first: JSON.stringify(first) } : undefined,
     });
   } catch (error) {
     await env.DB.prepare('DELETE FROM previews WHERE id = ?').bind(id).run();
@@ -201,6 +205,47 @@ export const deletePreview = async (env: Env, key: ApiKeyRow, id: string) => {
   await deletePayloads(env, [id]);
 };
 
+// Previews stored before their summary was are read for it, up to this size.
+const MAX_SUMMARY_READ_BYTES = 2 * 1024 * 1024;
+
+const demoMessages = (origin: string, limits: Limits) =>
+  // Normalized like any preview, but not held to the deployment's message limit.
+  parseCreateBody(
+    { data: withOrigin(EXAMPLE_MESSAGES, origin) },
+    { ...limits, maxMessagesPerPreview: Math.max(limits.maxMessagesPerPreview, EXAMPLE_MESSAGES.length) },
+    new Date(),
+  ).messages;
+
+const DEMO_OPTIONS = readOptions({ interactions: true, title: 'support-tickets' });
+
+/** What a page's link preview may show: public previews' title, size and opening message; null otherwise. */
+export const getPreviewCard = async (
+  env: Env,
+  id: string,
+  row: PreviewRow | null,
+  origin: string,
+  limits: Limits,
+): Promise<PreviewCard | null> => {
+  if (id === DEMO_PREVIEW_ID) {
+    const messages = demoMessages(origin, limits);
+    return { title: DEMO_OPTIONS.title, messageCount: messages.length, first: summarizeMessages(messages) };
+  }
+  if (row == null || row.secret === 1) return null;
+  const card: PreviewCard = { title: readOptions(row.options).title, messageCount: row.message_count, first: null };
+  try {
+    const head = await env.PAYLOADS.head(payloadKey(row.id));
+    const stored = head?.customMetadata?.first;
+    if (stored != null) return { ...card, first: JSON.parse(stored) as PreviewCard['first'] };
+    if (head == null || row.size > MAX_SUMMARY_READ_BYTES) return card;
+    const object = await env.PAYLOADS.get(payloadKey(row.id));
+    if (object == null) return card;
+    const text = await new Response(object.body.pipeThrough(new DecompressionStream('gzip'))).text();
+    return { ...card, first: summarizeMessages(JSON.parse(text) as unknown[]) };
+  } catch {
+    return card;
+  }
+};
+
 const accessError = (result: Exclude<AccessResult, 'ok'>) =>
   new HttpError(
     403,
@@ -227,17 +272,11 @@ export const getPreviewContent = async (
   limits: Limits,
 ): Promise<ReadableStream | PreviewContent> => {
   if (id === DEMO_PREVIEW_ID) {
-    // Normalized like any preview, but not held to the deployment's message limit.
-    const demoLimits = {
-      ...limits,
-      maxMessagesPerPreview: Math.max(limits.maxMessagesPerPreview, EXAMPLE_MESSAGES.length),
-    };
-    const demo = parseCreateBody({ data: withOrigin(EXAMPLE_MESSAGES, url.origin) }, demoLimits, new Date());
     return {
       id,
-      messages: demo.messages,
+      messages: demoMessages(url.origin, limits),
       // The demo can be tried with the interactions SDK (`/p/demo?interactions=1`).
-      options: readOptions({ interactions: true, title: 'support-tickets' }),
+      options: DEMO_OPTIONS,
       createdAt: '2026-11-26T09:20:10.000Z',
       expiresAt: null,
     };
