@@ -1,9 +1,10 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
+import type { SystemMessageActions } from '../SystemMessage/SystemMessageActions';
 import type { ComponentButtonSKU } from './ComponentButton';
 
 // What clicking things in a message does outside the bot's interactions. The client opens links behind its
 // "leaving Discord" confirmation and premium buttons in its store modals; apps can hook in here.
-export interface MessageActions {
+export interface MessageActions extends SystemMessageActions {
   /** Opens a link button's URL. Defaults to a new tab. */
   openLink: (url: string) => void;
   onLinkContextMenu?: (event: MouseEvent<HTMLElement>, url: string) => void;

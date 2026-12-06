@@ -47,6 +47,10 @@ export interface APIResolvedChannel {
   can_view?: boolean;
   /** Not part of the API: false when the viewer can't connect to a voice or stage channel (a locked icon). */
   can_connect?: boolean;
+  /** Not part of the API: false when the viewer can't send messages (no "Wave to say hi!" under joins). */
+  can_send_messages?: boolean;
+  /** The other users of a DM or group DM. */
+  recipients?: APIResolvedUser[];
 }
 
 /** A server, as markdown and forwarded messages show it. */
@@ -56,6 +60,8 @@ export interface APIResolvedGuild {
   icon?: string | null;
   /** Server features; `ENHANCED_ROLE_COLORS` makes role mentions draw gradient colors. */
   features?: string[];
+  /** System channel flags; `SUPPRESS_JOIN_NOTIFICATION_REPLIES` (1 << 3) hides the sticker replies under joins. */
+  system_channel_flags?: number;
 }
 
 /** An application command, for `</name:id>` mentions; a resolvable command renders as a clickable mention. */
@@ -98,6 +104,8 @@ export interface MessageResolvers {
   searchRoles?: (query: string) => APIResolvedRole[];
   /** A user's presence for the status dot on user options ("online", "idle", "dnd", "offline"…). */
   getUserStatus?: (userId: string) => StatusType | null | undefined;
+  /** The game a user is playing, for "Now streaming {game}" in live notices (the client says "unknown" without one). */
+  getPlayingActivityName?: (userId: string) => string | null | undefined;
   /** Members with a role, shown next to role options. */
   getRoleMemberCount?: (roleId: string) => number | null | undefined;
   /** Options for channel selects, already filtered to `channelTypes` when given. */

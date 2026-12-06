@@ -1,0 +1,10 @@
+span.pollMarkup.pollMarkup {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  white-space: inherit;
+}
+span.pollMarkup.pollMarkup code:global(.inline) {
+  white-space: inherit;
+}

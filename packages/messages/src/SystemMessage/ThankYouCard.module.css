@@ -1,0 +1,22 @@
+.thankYouCard {
+  border-radius: 4px;
+  display: flex;
+  flex-direction: row;
+  height: 200px;
+  justify-content: center;
+  margin: 12px 0;
+  position: relative;
+  width: 440px;
+}
+.thankYouText {
+  align-self: center;
+  min-width: 0;
+  position: absolute;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.userAvatar {
+  border-radius: 54px;
+  width: 100%;
+}

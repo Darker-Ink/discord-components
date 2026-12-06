@@ -1,0 +1,10 @@
+.badge {
+  margin-inline-start: 16px;
+}
+.userAvatar {
+  border-radius: 54px;
+  width: 100%;
+}
+.svg {
+  contain: paint;
+}

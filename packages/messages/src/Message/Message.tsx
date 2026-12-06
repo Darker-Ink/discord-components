@@ -42,6 +42,7 @@ import {
 import { useMessageI18n } from './messageI18n';
 import { ExecutedCommand, RepliedMessage } from './RepliedMessage';
 import { ForwardedMessage, isForwardedMessage } from './ForwardedMessage';
+import { hasSystemMessageRenderer, SystemMessageContent } from '../SystemMessage/SystemMessageContent';
 import { Reactions, type ReactionsProps } from './Reactions';
 import { MessageFlags, MessageType, type APIMessage } from './types';
 import accessoriesStyles from './MessageAccessories.module.css';
@@ -233,6 +234,8 @@ const MessageBody = ({
   );
   const content = useMessageRenderedContent(message, now);
   const isReply = message.type === MessageType.Reply;
+  // System messages (joins, pins, boosts…) have no header; their renderer replaces the content.
+  const system = isSystemMessage(message);
   return (
     <FocusRing offset={{ left: 4, right: 4 }}>
       <div
@@ -243,9 +246,16 @@ const MessageBody = ({
           {
             [listItemStyles.mentioned]: isMentioned(message, currentUserId),
             [listItemStyles.ephemeral]: hasFlag(message.flags, MessageFlags.Ephemeral),
+            [listItemStyles.systemMessage]: system,
             [listItemStyles.groupStart]: isGroupStart || isReply,
           },
-          { [styles.wrapper]: true, [styles.cozy]: true, [styles.zalgo]: true, [styles.hasReply]: isReply },
+          {
+            [styles.wrapper]: true,
+            [styles.cozy]: true,
+            [styles.zalgo]: true,
+            [styles.hasReply]: isReply,
+            [styles.isSystemMessage]: system,
+          },
         )}
         aria-setsize={-1}
         aria-roledescription={i18n.MESSAGE}
@@ -262,7 +272,7 @@ const MessageBody = ({
         ) : null}
         <ExecutedCommand message={message} />
         <div className={styles.contents}>
-          {isGroupStart || isReply ? (
+          {!system && (isGroupStart || isReply) ? (
             <MessageHeader
               message={message}
               author={author}
@@ -273,9 +283,15 @@ const MessageBody = ({
               }
             />
           ) : null}
-          <MessageContent message={message} content={content}>
-            {children}
-          </MessageContent>
+          {system && hasSystemMessageRenderer(message) ? (
+            <MessageContent message={message} content={null}>
+              <SystemMessageContent message={message} currentUserId={currentUserId} />
+            </MessageContent>
+          ) : (
+            <MessageContent message={message} content={content}>
+              {children}
+            </MessageContent>
+          )}
         </div>
         <MessageAccessories
           message={message}

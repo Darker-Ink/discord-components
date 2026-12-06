@@ -1,0 +1,22 @@
+.welcomeCard {
+  background: no-repeat 50% url('./assets/welcome-card.svg');
+  border-radius: 4px;
+  display: flex;
+  flex-direction: row;
+  height: 200px;
+  justify-content: center;
+  margin: 12px 0;
+  position: relative;
+  width: 440px;
+}
+.welcomeCardText {
+  align-self: center;
+  margin: 8px;
+  min-width: 0;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.welcomeCardBadge {
+  margin-inline-start: 16px;
+}

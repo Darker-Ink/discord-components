@@ -1,0 +1,6 @@
+.badgeWrapper {
+  display: flex;
+  flex: 0 0 auto;
+  height: -moz-fit-content;
+  height: fit-content;
+}

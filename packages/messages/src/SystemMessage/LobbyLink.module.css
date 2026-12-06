@@ -1,0 +1,6 @@
+.applicationName {
+  display: inline-flex;
+}
+.systemMessage > a:last-of-type {
+  color: var(--text-link);
+}

@@ -1,0 +1,15 @@
+.iconWrapper {
+  height: 1rem;
+  width: 1rem;
+}
+
+.icon {
+  color: var(--guild-boosting-pink);
+  height: 100%;
+  width: 100%;
+}
+
+.icon,
+.message {
+  cursor: pointer;
+}

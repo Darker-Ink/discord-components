@@ -1,0 +1,21 @@
+.assetWrapper {
+  position: relative;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+.stickerAsset {
+  height: 100%;
+  inset-inline-start: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.lottieCanvas,
+.pngImage {
+}
+.pngImage {
+  display: block;
+  -o-object-fit: contain;
+  object-fit: contain;
+}

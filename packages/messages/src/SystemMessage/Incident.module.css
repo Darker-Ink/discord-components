@@ -1,0 +1,91 @@
+.mainContainer.compact {
+  margin-inline-start: -3.95rem;
+  padding-inline-start: 0;
+}
+.content {
+  font-size: 16px;
+  line-height: 24px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: var(--text-default);
+  display: flex;
+  flex-direction: column;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  word-break: break-word;
+}
+.content a {
+  color: var(--interactive-text-active);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+}
+.content .actionAnchor {
+  color: var(--text-link);
+}
+.content.compact {
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding-inline-start: 0;
+}
+.iconContainer {
+  align-items: center;
+  display: flex;
+  height: 2.5rem;
+  inset-inline-end: 100%;
+  justify-content: center;
+  padding-top: 0;
+  position: absolute;
+  width: 2.5rem;
+}
+.compact .iconContainer {
+  margin-inline-end: 1rem;
+}
+:global(.font-size-24) .cozy .iconContainer {
+  width: 3rem;
+}
+:global(.font-size-20) .cozy .iconContainer {
+  width: 3.5rem;
+}
+:global(.font-size-18) .cozy .iconContainer {
+  width: 4rem;
+}
+:global(.font-size-12) .cozy .iconContainer,
+:global(.font-size-14) .cozy .iconContainer,
+:global(.font-size-15) .cozy .iconContainer,
+:global(.font-size-16) .cozy .iconContainer {
+  width: 4.5rem;
+}
+.compact .iconContainer {
+  inset-inline-end: auto;
+  position: relative;
+  width: auto;
+}
+.usernameContainer {
+  font-family: var(--font-primary) !important;
+  font-weight: 400 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.usernameContainer .username {
+  font-weight: var(--font-weight-semibold);
+  margin-inline-end: 4px;
+}
+.usernameContainer .systemTag {
+  margin-inline-end: 2px;
+  margin-top: 2px;
+}
+.usernameContainer.compact {
+  margin-inline-start: -24px;
+  padding-inline-start: 0;
+}
+.spanCorrection {
+  flex-wrap: wrap;
+  white-space: pre;
+}
+.compact .spanCorrection,
+.spanCorrection {
+  display: flex !important;
+  flex-direction: row;
+}

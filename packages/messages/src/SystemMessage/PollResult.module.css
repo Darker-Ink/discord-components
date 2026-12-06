@@ -1,0 +1,48 @@
+.embed {
+  margin-bottom: var(--custom-message-spacing-vertical-container-cozy);
+  margin-top: 8px;
+}
+.container {
+  align-items: center;
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: 0 8px;
+  max-width: 376px;
+  padding: 8px 16px;
+}
+.containerWithImage {
+  padding-block: 8px;
+  padding-inline: 8px 16px;
+}
+.imageContainer {
+  align-items: center;
+  background: var(--background-mod-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-shrink: 0;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 2px 0;
+  margin-inline-end: auto;
+  overflow: hidden;
+}
+.victorAnswer {
+  align-items: center;
+  display: flex;
+  gap: 0 4px;
+}
+.victorAnswerText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.victorIcon {
+  flex-shrink: 0;
+}

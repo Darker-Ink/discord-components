@@ -38,6 +38,8 @@ export const MessageType = {
   ChannelFollowAdd: 12,
   GuildDiscoveryDisqualified: 14,
   GuildDiscoveryRequalified: 15,
+  GuildDiscoveryGracePeriodInitialWarning: 16,
+  GuildDiscoveryGracePeriodFinalWarning: 17,
   ThreadCreated: 18,
   Reply: 19,
   ChatInputCommand: 20,
@@ -52,10 +54,53 @@ export const MessageType = {
   StageSpeaker: 29,
   StageTopic: 31,
   GuildApplicationPremiumSubscription: 32,
+  GuildIncidentAlertModeEnabled: 36,
+  GuildIncidentAlertModeDisabled: 37,
+  GuildIncidentReportRaid: 38,
+  GuildIncidentReportFalseAlarm: 39,
+  PurchaseNotification: 44,
   PollResult: 46,
 } as const;
 
 export type MessageType = (typeof MessageType)[keyof typeof MessageType];
+
+/**
+ * Message types the client knows that the API docs don't list (client-only, staff or not yet public). The client
+ * renders the ones with a system message renderer; see `SystemMessageContent`.
+ */
+export const UndocumentedMessageType = {
+  GuildStream: 13,
+  StageRaiseHand: 30,
+  PrivateChannelIntegrationAdded: 33,
+  PrivateChannelIntegrationRemoved: 34,
+  PremiumReferral: 35,
+  GuildDeadchatRevivePrompt: 40,
+  CustomGift: 41,
+  GuildGamingStatsPrompt: 42,
+  VoiceHangoutInvite: 45,
+  Changelog: 47,
+  NitroNotification: 48,
+  ChannelLinkedToLobby: 49,
+  GiftingPrompt: 50,
+  InGameMessageNux: 51,
+  GuildJoinRequestAcceptNotification: 52,
+  GuildJoinRequestRejectNotification: 53,
+  GuildJoinRequestWithdrawnNotification: 54,
+  HdStreamingUpgraded: 55,
+  ChatWallpaperSet: 56,
+  ChatWallpaperRemoved: 57,
+  ReportToModDeletedMessage: 58,
+  ReportToModTimeoutUser: 59,
+  ReportToModKickUser: 60,
+  ReportToModBanUser: 61,
+  ReportToModClosedReport: 62,
+  EmojiAdded: 63,
+  PremiumGroupInvite: 64,
+  VoiceSession: 65,
+  FriendRequestAccepted: 67,
+  MediaMentionMessage: 68,
+  GuildSpaceMessage: 69,
+} as const;
 
 /** Message types the client draws as a normal message (others are system messages). */
 export const USER_MESSAGE_TYPES: ReadonlySet<number> = new Set([
@@ -63,6 +108,11 @@ export const USER_MESSAGE_TYPES: ReadonlySet<number> = new Set([
   MessageType.Reply,
   MessageType.ChatInputCommand,
   MessageType.ContextMenuCommand,
+  MessageType.InteractionPremiumUpsell,
+  UndocumentedMessageType.CustomGift,
+  UndocumentedMessageType.VoiceHangoutInvite,
+  UndocumentedMessageType.Changelog,
+  UndocumentedMessageType.MediaMentionMessage,
 ]);
 
 export const InteractionType = { ApplicationCommand: 2, MessageComponent: 3, ModalSubmit: 5 } as const;
@@ -121,6 +171,31 @@ export interface APIStickerItem {
   id: string;
   name: string;
   format_type: number;
+  /** Full sticker objects have one; the client labels stickers with it. */
+  description?: string | null;
+}
+
+/** The call of a CALL message (DMs and group DMs). */
+export interface APIMessageCall {
+  /** Ids of the users who joined the call. */
+  participants: string[];
+  /** When the call ended; null while it's ongoing. */
+  ended_timestamp?: string | null;
+}
+
+/** What a ROLE_SUBSCRIPTION_PURCHASE message announces. */
+export interface APIMessageRoleSubscriptionData {
+  role_subscription_listing_id: string;
+  tier_name: string;
+  total_months_subscribed: number;
+  is_renewal: boolean;
+}
+
+/** What a PURCHASE_NOTIFICATION message announces (a server shop purchase). */
+export interface APIMessagePurchaseNotification {
+  /** 0: a server product. */
+  type: number;
+  guild_product_purchase?: { listing_id: string; product_name: string };
 }
 
 export interface APIMessageSnapshot {
@@ -178,7 +253,7 @@ export interface APIMessage {
   type: MessageType | number;
   application_id?: string;
   /** The app that sent a command response (partial). */
-  application?: { id: string; name?: string; icon?: string | null };
+  application?: { id: string; name?: string; icon?: string | null; bot?: APIUser };
   message_reference?: APIMessageReference;
   flags?: number;
   /** The replied-to message (replies and context menu commands). */
@@ -193,4 +268,14 @@ export interface APIMessage {
   resolved?: APIResolvedData;
   /** The author's guild member (gateway MESSAGE_CREATE in guilds). */
   member?: APIResolvedMember;
+  /** The message's server (gateway MESSAGE_CREATE in guilds). */
+  guild_id?: string;
+  /** The call of a CALL message. */
+  call?: APIMessageCall;
+  /** The subscription of a ROLE_SUBSCRIPTION_PURCHASE message. */
+  role_subscription_data?: APIMessageRoleSubscriptionData;
+  /** The purchase of a PURCHASE_NOTIFICATION message. */
+  purchase_notification?: APIMessagePurchaseNotification;
+  /** Undocumented: who added the app of a bot's USER_JOIN message. */
+  actor?: APIUser;
 }
