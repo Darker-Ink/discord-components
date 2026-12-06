@@ -418,6 +418,8 @@ const CollapsibleStory = ({
   };
   return (
     <ComponentsMessage
+      // An item only starts open: the message starts over when that changes.
+      key={String(expanded)}
       v2
       components={
         inContainer ? [{ type: 17, components: [{ type: 10, content: '## Help' }, collapsible] }] : [collapsible]
