@@ -1,0 +1,12 @@
+{
+  "story": "avatar-fixtures",
+  "collection": "components",
+  "data": {
+    "component": "Status",
+    "props": {
+      "status": "idle",
+      "isMobile": true,
+      "size": 12
+    }
+  }
+}

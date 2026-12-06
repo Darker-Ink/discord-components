@@ -1,0 +1,12 @@
+{
+  "story": "avatar-fixtures",
+  "collection": "components",
+  "data": {
+    "component": "Status",
+    "props": {
+      "status": "online",
+      "size": 16,
+      "color": "#5865f2"
+    }
+  }
+}

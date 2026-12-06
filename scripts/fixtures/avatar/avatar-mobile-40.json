@@ -1,0 +1,14 @@
+{
+  "story": "avatar-fixtures",
+  "collection": "components",
+  "data": {
+    "component": "Avatar",
+    "props": {
+      "src": "{{assets}}/avatar.png",
+      "aria-label": "Sample User",
+      "size": "SIZE_40",
+      "status": "online",
+      "isMobile": true
+    }
+  }
+}

@@ -13,6 +13,7 @@
 // `(ref, data) => ReactElement` that boots Discord's modules and builds the element to render.
 //
 // Optional fixture fields for content outside the story root (e.g. modals in the app layer):
+//   "collection": "<id>"   the playground collection of our story (default "messages")
 //   "capture": "viewport"   screenshot the whole viewport instead of the story's box
 //   "dom": "<selector>"     compare the DOM of this element (document-wide) instead of the story root
 //   "now": "<ISO date>"     freezes the clock there on both sides (message timestamps, interaction timeouts)
@@ -271,7 +272,9 @@ const captureRef = async (fixture, theme) => {
 const captureOurs = async (fixture, name, theme) => {
   const { page, errors } = await newPage(fixture);
   if (fixture.now != null) await page.clock.setFixedTime(new Date(fixture.now));
-  await page.goto(`${OURS}/?embed&collection=messages&story=${fixture.story}&fixture=${group}/${name}&theme=${theme}`);
+  await page.goto(
+    `${OURS}/?embed&collection=${fixture.collection ?? 'messages'}&story=${fixture.story}&fixture=${group}/${name}&theme=${theme}`,
+  );
   const result = await capture(page, errors, fixture);
   await page.close();
   return result;

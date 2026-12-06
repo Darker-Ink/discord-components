@@ -1,0 +1,26 @@
+{
+  "story": "avatar-fixtures",
+  "collection": "components",
+  "data": {
+    "component": "AnimatedAvatar",
+    "props": {
+      "src": "{{assets}}/avatar.png",
+      "size": "SIZE_80",
+      "aria-label": "Sample User",
+      "status": "online"
+    },
+    "steps": [
+      {
+        "after": 200,
+        "props": {
+          "status": "dnd"
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "wait": 1600
+    }
+  ]
+}
