@@ -4,6 +4,7 @@ import {
   MARKDOWN_PRESETS,
   MARKDOWN_RULE_NAMES,
   Markdown,
+  getMarkdownRules,
   parse,
   type MarkdownParseOptions,
   type MarkdownPreset,
@@ -206,7 +207,7 @@ const Gallery = () => {
   const resolvers = useMemo(() => createFixtureResolvers(SAMPLE), []);
   return (
     <MessageResolversContext.Provider value={resolvers}>
-      <div style={{ display: 'grid', gap: 16 }}>
+      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'minmax(0, 1fr)' }}>
         {GALLERY.map(([title, source], index) => {
           const message = messageFor(source, index);
           return (
@@ -220,7 +221,15 @@ const Gallery = () => {
               >
                 {title}
               </h3>
-              <pre style={{ color: 'var(--text-muted)', fontSize: 12, margin: '0 0 4px', whiteSpace: 'pre-wrap' }}>
+              <pre
+                style={{
+                  color: 'var(--text-muted)',
+                  fontSize: 12,
+                  margin: '0 0 4px',
+                  whiteSpace: 'pre-wrap',
+                  overflowWrap: 'anywhere',
+                }}
+              >
                 {source}
               </pre>
               <MessageContent
@@ -241,10 +250,13 @@ Gallery.displayName = 'Gallery';
 
 const DEFAULT_SOURCE = [
   '# Discord markdown',
-  'Hey <@1000000000000000001>, **bold**, *italics*, __underline__, ~~strike~~ and ||spoilers||.',
+  'Hey <@1000000000000000001> and <@&1100000000000000010>, **bold**, *italics*, __underline__, ~~strike~~ and ||spoilers||.',
   '> Quotes, `inline code` and <t:1764158400:R> timestamps',
   '- lists',
-  '- with <#1200000000000000000> mentions :tada:',
+  '- with <#1200000000000000000> mentions :tada: \xaf\\_(\u30c4)_/\xaf',
+  'Links: https://discord.com, <https://example.com>, [masked](https://example.com), <mailto:wumpus@example.com> and <tel:+15555550123>',
+  'Jump to https://discord.com/channels/1100000000000000000/1200000000000000000, run </ping:1300000000000000077> or visit <id:browse>',
+  '\\*not italics\\* and *loose italics *',
   '```py',
   'print("syntax highlighting")',
   '```',
@@ -281,11 +293,79 @@ const Editor = ({ preset, ...ruleProps }: EditorProps) => {
 
 Editor.displayName = 'Editor';
 
+const PRESET_LABELS: Record<MarkdownPreset, string> = {
+  message: 'Message content',
+  reply: 'Reply preview',
+  textDisplay: 'Text Display (Components v2)',
+  embedTitle: 'Embed title',
+  embedTitleWithoutLinks: 'Embed title with a link',
+  embedDescription: 'Embed description',
+  embedFieldValue: 'Embed field value',
+  channelTopic: 'Channel topic',
+  voiceChannelStatus: 'Voice channel status',
+  guildVerificationFormRule: 'Server rules (membership screening)',
+  guildEvent: 'Event description',
+  guildEventLocation: 'Event location',
+  profileBio: 'Profile bio',
+  autoModerationMessage: 'AutoMod alert',
+  forumPostGuidelines: 'Forum post guidelines',
+  poll: 'Poll',
+};
+
+// Rules this editor can show: the others need state it doesn't have (search highlights, game mentions, the
+// time picker's input, a server's soundboard), or are the structure every other rule sits in.
+const RULE_LABELS: Partial<Record<MarkdownRuleName, string>> = {
+  heading: 'Headings',
+  strong: 'Bold',
+  em: 'Italics',
+  looseEm: 'Loose italics (*text *)',
+  u: 'Underline',
+  s: 'Strikethrough',
+  spoiler: 'Spoilers',
+  inlineCode: 'Inline code',
+  codeBlock: 'Code blocks',
+  blockQuote: 'Block quotes',
+  list: 'Lists',
+  subtext: 'Subtext',
+  br: 'Line breaks',
+  escape: 'Backslash escapes',
+  url: 'Links',
+  autolink: 'Links in <angle brackets>',
+  link: 'Masked links',
+  mailto: 'Email links',
+  tel: 'Phone links',
+  channelOrMessageUrl: 'Channel and message links',
+  staticRouteLink: 'Server navigation links',
+  mention: 'User mentions',
+  roleMention: 'Role mentions',
+  channelMention: 'Channel mentions',
+  commandMention: 'Command mentions',
+  silentPrefix: '@silent prefix',
+  timestamp: 'Timestamps',
+  emoji: 'Emoji',
+  customEmoji: 'Custom emoji',
+  emoticon: 'Shrug emoticon',
+  highlightWord: 'Flagged words (AutoMod)',
+};
+
 const ruleControls: Controls = Object.fromEntries(
-  MARKDOWN_RULE_NAMES.filter((name) => name !== 'text').map((name) => [
-    `rule_${name}`,
-    { label: name, type: 'boolean', defaultValue: true },
-  ]),
+  MARKDOWN_RULE_NAMES.flatMap((name) => {
+    const label = RULE_LABELS[name];
+    return label == null
+      ? []
+      : [
+          [
+            `rule_${name}`,
+            {
+              label,
+              type: 'boolean',
+              defaultValue: true,
+              // Only the rules the chosen context parses with can be turned off.
+              isVisible: ({ preset }) => getMarkdownRules(preset as MarkdownPreset)[name] != null,
+            },
+          ],
+        ];
+  }),
 );
 
 const markdown: StoryGroup = {
@@ -301,7 +381,10 @@ const markdown: StoryGroup = {
           label: 'Context',
           type: 'select',
           defaultValue: 'message',
-          options: Object.keys(MARKDOWN_PRESETS).map((value) => ({ label: value, value })),
+          options: (Object.keys(MARKDOWN_PRESETS) as MarkdownPreset[]).map((value) => ({
+            label: PRESET_LABELS[value],
+            value,
+          })),
         },
         ...ruleControls,
       },
