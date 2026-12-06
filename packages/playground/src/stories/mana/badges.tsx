@@ -91,12 +91,17 @@ const badges: StoryGroup = {
           options: [
             { label: 'New', value: 'new' },
             { label: 'Beta', value: 'beta' },
-            { label: 'Early Access', value: 'early_access' },
-            { label: 'Free Trial', value: 'free_trial' },
-            { label: 'Custom Text', value: 'custom' },
+            { label: 'Early access', value: 'early_access' },
+            { label: 'Free trial', value: 'free_trial' },
+            { label: 'Custom text', value: 'custom' },
           ],
         },
-        customText: { label: 'Custom Text', type: 'text', defaultValue: 'Custom' },
+        customText: {
+          label: 'Custom text',
+          type: 'text',
+          defaultValue: 'Custom',
+          isVisible: (props) => props.type === 'custom',
+        },
         variant: {
           label: 'Variant',
           type: 'select',

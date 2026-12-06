@@ -385,22 +385,13 @@ const controls: Controls = {
     options: [...STATUS_TYPES, ...PROMOTION_TYPES],
     getOptions: (props) => (isPromotion(props) ? PROMOTION_TYPES : STATUS_TYPES),
   },
-  role: {
-    label: 'Screen reader',
-    type: 'select',
-    defaultValue: 'status',
-    options: [
-      { label: 'Announce right away', value: 'alert' },
-      { label: 'Announce when idle', value: 'status' },
-    ],
-    isVisible: isStatus,
-  },
   title: { label: 'Title', hint: 'Optional bold lead-in.', type: 'text', defaultValue: '' },
   message: {
     label: 'Message',
     type: 'text',
     defaultValue:
       'Discord will be down for maintenance tonight from 10pm to 11pm, so voice calls and messages might not work.',
+    isVisible: (props) => props.sampleLink !== true,
   },
   sampleLink: {
     label: 'End the message with a link',

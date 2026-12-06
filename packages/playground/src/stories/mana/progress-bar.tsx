@@ -6,19 +6,14 @@ interface ProgressBarStoryProps {
   isIndeterminate: boolean;
   size: ProgressBarSize;
   animate: boolean;
-  valueLabel: string;
-  ariaLabel: string;
 }
 
-const ProgressBarStory = ({ value, isIndeterminate, size, animate, valueLabel, ariaLabel }: ProgressBarStoryProps) => {
-  const label = valueLabel !== '' ? valueLabel : undefined;
-  const name = ariaLabel !== '' ? ariaLabel : 'Progress';
-  return isIndeterminate ? (
-    <ProgressBar isIndeterminate size={size} animate={animate} valueLabel={label} aria-label={name} />
+const ProgressBarStory = ({ value, isIndeterminate, size, animate }: ProgressBarStoryProps) =>
+  isIndeterminate ? (
+    <ProgressBar isIndeterminate size={size} animate={animate} aria-label="Progress" />
   ) : (
-    <ProgressBar value={value} size={size} animate={animate} valueLabel={label} aria-label={name} />
+    <ProgressBar value={value} size={size} animate={animate} aria-label="Progress" />
   );
-};
 
 ProgressBarStory.displayName = 'ProgressBarStory';
 
@@ -30,7 +25,14 @@ const progressBar: StoryGroup = {
       id: 'progress-bar',
       component: ProgressBarStory,
       controls: {
-        value: { label: 'Value', type: 'slider', defaultValue: 50, minValue: 0, maxValue: 100 },
+        value: {
+          label: 'Value',
+          type: 'slider',
+          defaultValue: 50,
+          minValue: 0,
+          maxValue: 100,
+          isVisible: (props) => props.isIndeterminate !== true,
+        },
         isIndeterminate: { label: 'Indeterminate', type: 'boolean', defaultValue: false },
         size: {
           label: 'Size',
@@ -43,9 +45,12 @@ const progressBar: StoryGroup = {
             { label: 'lg (8px)', value: 'lg' },
           ],
         },
-        animate: { label: 'Animate', type: 'boolean', defaultValue: true },
-        valueLabel: { label: 'Value label (overrides aria-valuetext)', type: 'text', defaultValue: '' },
-        ariaLabel: { label: 'Accessible name (aria-label)', type: 'text', defaultValue: 'Progress' },
+        animate: {
+          label: 'Animate',
+          hint: 'Eases the bar between values, or runs the indeterminate sweep.',
+          type: 'boolean',
+          defaultValue: true,
+        },
       },
     },
   ],

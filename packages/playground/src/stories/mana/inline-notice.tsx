@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Anchor,
-  Button,
-  InlineNotice,
-  Stack,
-  type InlineNoticeRole,
-  type InlineNoticeType,
-} from '@discord-mana/components';
+import { Anchor, Button, InlineNotice, Stack, type InlineNoticeType } from '@discord-mana/components';
 import type { Controls, StoryGroup } from '../../types';
 
 // Discord's English copy for its keyboard-navigation string, which the story uses as real copy with a
@@ -24,28 +17,34 @@ const controls: Controls = {
     label: 'Type',
     type: 'select',
     defaultValue: 'critical',
-    options: ['info', 'success', 'warning', 'critical'].map((type) => ({ label: type, value: type })),
+    options: [
+      { label: 'Info', value: 'info' },
+      { label: 'Success', value: 'success' },
+      { label: 'Warning', value: 'warning' },
+      { label: 'Critical', value: 'critical' },
+    ],
   },
   text: {
     label: 'Message',
     type: 'text',
     defaultValue: 'Something went wrong. Please try again, or reach out to support if it keeps happening.',
+    isVisible: (props) => props.withLink !== true,
   },
-  withLink: { label: 'Message: use real copy with a link', type: 'boolean', defaultValue: false },
+  withLink: {
+    label: 'Use a message with a link',
+    hint: 'Replaces the message with one of Discord’s notices that links to a help article.',
+    type: 'boolean',
+    defaultValue: false,
+  },
   hidden: { label: 'Hidden', type: 'boolean', defaultValue: false },
   title: { label: 'Title (empty for none)', type: 'text', defaultValue: 'Notice title' },
   dismissable: { label: 'Dismissable', type: 'boolean', defaultValue: true },
-  ctaText: { label: 'CTA text (empty for none)', type: 'text', defaultValue: 'Take action' },
-  ctaLoading: { label: 'CTA loading', type: 'boolean', defaultValue: false },
-  role: {
-    label: 'Role (screen reader behavior)',
-    type: 'select',
-    defaultValue: 'alert',
-    options: [
-      { label: 'alert (announce immediately)', value: 'alert' },
-      { label: 'status (announce when idle)', value: 'status' },
-      { label: 'none (no announcement)', value: 'none' },
-    ],
+  ctaText: { label: 'Button text (empty for none)', type: 'text', defaultValue: 'Take action' },
+  ctaLoading: {
+    label: 'Button loading',
+    type: 'boolean',
+    defaultValue: false,
+    isVisible: (props) => props.ctaText !== '',
   },
 };
 
@@ -58,7 +57,6 @@ interface InlineNoticeStoryProps {
   dismissable: boolean;
   ctaText: string;
   ctaLoading: boolean;
-  role: InlineNoticeRole;
 }
 
 const InlineNoticeStory = ({
@@ -70,7 +68,6 @@ const InlineNoticeStory = ({
   dismissable,
   ctaText,
   ctaLoading,
-  role,
 }: InlineNoticeStoryProps) => {
   const [dismissed, setDismissed] = useState(false);
   const message = withLink ? keyboardNavMessage('https://support.discord.com') : text;
@@ -88,7 +85,7 @@ const InlineNoticeStory = ({
       title={title === '' ? undefined : title}
       onDismiss={dismissable ? () => setDismissed(true) : undefined}
       action={ctaText === '' ? undefined : { text: ctaText, onClick: () => {}, loading: ctaLoading }}
-      role={role}
+      role="alert"
     />
   );
 };

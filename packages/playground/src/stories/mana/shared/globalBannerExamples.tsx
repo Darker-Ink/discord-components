@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from 'react';
-import { Anchor, GlobalBanner, type GlobalBannerHandle, type GlobalBannerRole } from '@discord-mana/components';
+import { Anchor, GlobalBanner, type GlobalBannerHandle } from '@discord-mana/components';
 import { NitroWheelIcon } from '@discord-mana/icons';
 import { useEndsAt } from './countdownExamples';
 
@@ -36,7 +36,6 @@ export type LeadingAccessoryOption = 'none' | 'icon' | 'image' | 'wide-image' | 
 export interface GlobalBannerConfig {
   variant: 'status' | 'promotion';
   type: 'critical' | 'warning' | 'info' | 'connected' | 'expressive' | 'nitro';
-  role: GlobalBannerRole;
   title: string;
   message: string;
   sampleLink: boolean;
@@ -135,7 +134,7 @@ export const GlobalBannerFromConfig = ({
           ref={ref}
           variant="status"
           type="critical"
-          role={config.role}
+          role="alert"
           {...copy}
           {...actions}
           onDismiss={isDismissible(config) ? onDismiss : undefined}
@@ -152,7 +151,7 @@ export const GlobalBannerFromConfig = ({
               ? config.leadingAccessory
               : 'voice'
           }
-          role={config.role}
+          role="status"
           {...copy}
           {...actions}
           onDismiss={onDismiss}
@@ -164,7 +163,7 @@ export const GlobalBannerFromConfig = ({
           ref={ref}
           variant="status"
           type="warning"
-          role={config.role}
+          role="status"
           {...copy}
           {...actions}
           onDismiss={onDismiss}
@@ -178,7 +177,7 @@ export const GlobalBannerFromConfig = ({
           ref={ref}
           variant="status"
           type="info"
-          role={config.role}
+          role="status"
           {...copy}
           {...actions}
           leadingAccessory={leadingAccessory}

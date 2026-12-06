@@ -19,20 +19,11 @@ const IndicatorDotStory = ({
   variant,
   size,
   cutout,
-  ariaLabel,
 }: {
   variant: IndicatorDotVariant;
   size: IndicatorDotSize;
   cutout: IndicatorDotCutout | 'none';
-  ariaLabel?: string;
-}) => (
-  <IndicatorDot
-    variant={variant}
-    size={size}
-    cutout={cutout === 'none' ? undefined : cutout}
-    aria-label={ariaLabel != null && ariaLabel !== '' ? ariaLabel : undefined}
-  />
-);
+}) => <IndicatorDot variant={variant} size={size} cutout={cutout === 'none' ? undefined : cutout} />;
 
 IndicatorDotStory.displayName = 'IndicatorDotStory';
 
@@ -114,10 +105,9 @@ const indicatorDot: StoryGroup = {
           defaultValue: 'none',
           options: [
             { label: 'None', value: 'none' },
-            { label: 'Base Lower', value: 'base-lower' },
+            { label: 'Background cutout', value: 'base-lower' },
           ],
         },
-        ariaLabel: { label: 'Aria Label', type: 'text', defaultValue: undefined },
       },
     },
     {
