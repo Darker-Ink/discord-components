@@ -72,6 +72,7 @@ const COMPONENTS_GROUP_ORDER = [
   'Overlays',
   'Forms',
   'Navigation',
+  'Avatars',
   'Media',
   'Message Parts',
   'Icons',
