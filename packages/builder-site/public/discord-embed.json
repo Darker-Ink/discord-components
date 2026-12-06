@@ -8,7 +8,7 @@
         "components": [
           {
             "type": 10,
-            "content": "## discord-mana builder\nMake Discord messages and send them with a webhook."
+            "content": "## discord-mana builder\nMake Discord messages with embeds, Components v2 and polls, check them against Discord’s limits and send them with a webhook."
           }
         ],
         "accessory": {

@@ -8,7 +8,7 @@
         "components": [
           {
             "type": 10,
-            "content": "## discord-mana\nDiscord’s UI components for React."
+            "content": "## discord-mana\nReact components recreated from Discord’s web client: buttons, menus, modals, messages, embeds, markdown and the chat input."
           }
         ],
         "accessory": {
