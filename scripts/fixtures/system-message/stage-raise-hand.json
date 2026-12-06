@@ -1,0 +1,34 @@
+{
+  "story": "system-message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "users": [
+      {
+        "id": "1000000000000000099",
+        "username": "you",
+        "global_name": "You",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/small.png"
+      }
+    ],
+    "channel": {
+      "id": "1200000000000000000",
+      "type": 13,
+      "guild_id": "1100000000000000000",
+      "name": "Town Hall"
+    },
+    "message": {
+      "type": 30,
+      "content": "",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      }
+    }
+  }
+}

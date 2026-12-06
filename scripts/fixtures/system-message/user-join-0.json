@@ -1,0 +1,33 @@
+{
+  "story": "system-message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "routes": {
+    "https?://canary\\.discord\\.com/stickers/(\\d+)\\.json": "scripts/fixtures/system-message/stickers/$1.json",
+    "https?://media\\.discordapp\\.net/stickers/(\\d+)\\.png.*": "scripts/fixtures/system-message/stickers/$1.png"
+  },
+  "data": {
+    "users": [
+      {
+        "id": "1000000000000000099",
+        "username": "you",
+        "global_name": "You",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/small.png"
+      }
+    ],
+    "message": {
+      "type": 7,
+      "content": "",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      },
+      "id": "1443209674768777216"
+    }
+  }
+}

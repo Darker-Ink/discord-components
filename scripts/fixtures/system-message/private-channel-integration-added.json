@@ -1,0 +1,76 @@
+{
+  "story": "system-message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "users": [
+      {
+        "id": "1000000000000000099",
+        "username": "you",
+        "global_name": "You",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/small.png"
+      }
+    ],
+    "channel": {
+      "id": "1200000000000000000",
+      "type": 3,
+      "name": "Hangout",
+      "recipients": [
+        {
+          "id": "1000000000000000001",
+          "username": "wumpus",
+          "global_name": "Wumpus",
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "avatar_url": "{{assets}}/avatar.png"
+        },
+        {
+          "id": "1000000000000000003",
+          "username": "clyde",
+          "global_name": "Clyde",
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "avatar_url": "{{assets}}/square.png"
+        },
+        {
+          "id": "1000000000000000004",
+          "username": "nelly",
+          "global_name": "Nelly",
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "avatar_url": "{{assets}}/portrait.png"
+        }
+      ],
+      "owner_id": "1000000000000000001"
+    },
+    "message": {
+      "type": 33,
+      "content": "",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      },
+      "application": {
+        "id": "1000000000000000002",
+        "name": "Helper",
+        "icon": null,
+        "description": "",
+        "bot": {
+          "id": "1000000000000000002",
+          "username": "helper",
+          "global_name": null,
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "bot": true,
+          "avatar_url": "{{assets}}/icon.png"
+        }
+      },
+      "application_id": "1000000000000000002"
+    }
+  }
+}

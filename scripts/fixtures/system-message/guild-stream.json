@@ -1,0 +1,30 @@
+{
+  "story": "system-message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "channels": [
+      {
+        "id": "1200000000000000050",
+        "type": 2,
+        "guild_id": "1100000000000000000",
+        "name": "Gaming Lounge"
+      }
+    ],
+    "message": {
+      "type": 13,
+      "content": "",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      },
+      "message_reference": {
+        "channel_id": "1200000000000000050",
+        "guild_id": "1100000000000000000"
+      }
+    }
+  }
+}

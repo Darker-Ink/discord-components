@@ -18,6 +18,9 @@
 //   "now": "<ISO date>"     freezes the clock there on both sides (message timestamps, interaction timeouts)
 //   "actions": [{ "click": sel } | { "hover": sel } | { "key": "ArrowRight" } | { "wheel": [dx, dy] } | { "wait": ms }]
 //                           run after the page settled, on both sides (selectors are document-wide)
+//   "routes": { "<url regex>": "<file>" }
+//                           serves matching requests (workers' too) from a repo file ($1… substitute groups),
+//                           for assets Discord loads from its CDN (e.g. stickers)
 //
 // "{{assets}}" in a fixture stands for the playground's /messages folder (packages/playground/public/messages),
 // so both sides load the same images.
@@ -86,6 +89,11 @@ const normalizeHtml = (html) =>
     .replace(/\bdata-focus-blocked-\d+=/g, 'data-focus-blocked-N=')
     // Bundled SVG assets: Discord serves them from /assets, Vite inlines them (same files, copied from the build).
     .replace(/src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*)"/g, 'src="{svg}"')
+    .replace(/url\((?:&quot;)?(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^)]*?)(?:&quot;)?\)/g, 'url({svg})')
+    // Stickers: Discord loads them from its media proxy, we bundle their first frames.
+    .replace(/src="(?:[^"]*\/stickers\/\d+\.png[^"]*|data:image\/png[^"]*)"/g, 'src="{sticker}"')
+    // Images from the client's assets (the AutoMod avatar), which we bundle.
+    .replace(/src="(?:\/assets\/[0-9a-f]+\.png|\/@fs\/[^"]+\.png)"/g, 'src="{png}"')
     .replace(/></g, '>\n<');
 
 const STYLE_PROPS = [
@@ -203,15 +211,25 @@ const userAgent = (
   await browser.newContext().then((c) => c.newPage().then((p) => p.evaluate(() => navigator.userAgent)))
 ).replace('HeadlessChrome', 'Chrome');
 
-const newPage = async () => {
+const newPage = async (fixture) => {
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1, userAgent });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  for (const [pattern, file] of Object.entries(fixture?.routes ?? {})) {
+    const re = new RegExp(pattern);
+    await page.context().route(re, (route) => {
+      const groups = route.request().url().match(re);
+      return route.fulfill({
+        path: file.replace(/\$(\d)/g, (_, i) => groups[i]),
+        headers: { 'access-control-allow-origin': '*' },
+      });
+    });
+  }
   return { page, errors };
 };
 
 const captureRef = async (fixture, theme) => {
-  const { page, errors } = await newPage();
+  const { page, errors } = await newPage(fixture);
   if (fixture.now != null) await page.clock.setFixedTime(new Date(fixture.now));
   await page.goto(`${REF}/`);
   await page.evaluate(
@@ -251,7 +269,7 @@ const captureRef = async (fixture, theme) => {
 };
 
 const captureOurs = async (fixture, name, theme) => {
-  const { page, errors } = await newPage();
+  const { page, errors } = await newPage(fixture);
   if (fixture.now != null) await page.clock.setFixedTime(new Date(fixture.now));
   await page.goto(`${OURS}/?embed&collection=messages&story=${fixture.story}&fixture=${group}/${name}&theme=${theme}`);
   const result = await capture(page, errors, fixture);
