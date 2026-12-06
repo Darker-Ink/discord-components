@@ -82,7 +82,9 @@ export const Emoji = memo(
     };
     if (url == null || url === '')
       return (
-        <span {...props} ref={ref} className={clsx('emoji', 'emoji-text')}>
+        // The client drops `className` here, but it always has an image; without one, keep the caller's
+        // layout classes (a status bubble keeps the text on the emoji's line, for one).
+        <span {...props} ref={ref} className={clsx(props.className, 'emoji-text')}>
           {emojiName}
         </span>
       );
