@@ -44,7 +44,10 @@ interface EmojiStoryProps {
 }
 
 const EmojiStory = ({ emojiId, ...props }: EmojiStoryProps) => (
-  <Emoji {...props} emojiId={emojiId === '' ? null : emojiId} alt={props.emojiName} />
+  // A name with no image renders as text, so give it the message text color.
+  <Text variant="body-md/normal" tag="span">
+    <Emoji {...props} emojiId={emojiId === '' ? null : emojiId} alt={props.emojiName} />
+  </Text>
 );
 
 EmojiStory.displayName = 'EmojiStory';
@@ -53,11 +56,17 @@ interface MessageTimestampStoryProps {
   timestamp: string;
   compact: boolean;
   cozyAlt: boolean;
-  isEdited: boolean;
   isInline: boolean;
 }
 
-const MessageTimestampStory = (props: MessageTimestampStoryProps) => <MessageTimestamp {...props} />;
+const MessageTimestampStory = (props: MessageTimestampStoryProps) =>
+  Number.isNaN(Date.parse(props.timestamp)) ? (
+    <Text variant="body-sm/normal" color="text-feedback-critical">
+      Enter a date and time, like 2026-11-26T16:20:00Z.
+    </Text>
+  ) : (
+    <MessageTimestamp {...props} />
+  );
 
 MessageTimestampStory.displayName = 'MessageTimestampStory';
 
@@ -65,7 +74,6 @@ interface MaskedLinkStoryProps {
   text: string;
   href: string;
   title: string;
-  trusted: boolean;
 }
 
 const MaskedLinkStory = ({ text, title, ...props }: MaskedLinkStoryProps) => (
@@ -79,6 +87,8 @@ const MaskedLinkStory = ({ text, title, ...props }: MaskedLinkStoryProps) => (
 );
 
 MaskedLinkStory.displayName = 'MaskedLinkStory';
+
+const hasEmojiId = (props: Record<string, unknown>) => typeof props.emojiId === 'string' && props.emojiId !== '';
 
 const messageParts: StoryGroup = {
   title: 'Message Parts',
@@ -102,12 +112,14 @@ const messageParts: StoryGroup = {
       controls: {
         emojiName: { label: 'Name or Unicode', type: 'text', defaultValue: '🔥' },
         emojiId: { label: 'Custom Emoji ID', type: 'text', defaultValue: '' },
-        animated: { label: 'Animated', type: 'boolean', defaultValue: false },
+        // Unicode emojis render as text; only custom emoji images animate and come in sizes.
+        animated: { label: 'Animated', type: 'boolean', defaultValue: false, isVisible: hasEmojiId },
         size: {
           label: 'Size',
           type: 'select',
           defaultValue: 'default',
           options: valueOptions(Object.keys(EMOJI_SIZES)),
+          isVisible: hasEmojiId,
         },
       },
     },
@@ -119,7 +131,6 @@ const messageParts: StoryGroup = {
         timestamp: { label: 'Timestamp', type: 'text', defaultValue: '2026-11-26T16:20:00.000Z' },
         compact: { label: 'Compact', type: 'boolean', defaultValue: false },
         cozyAlt: { label: 'Cozy Alt', type: 'boolean', defaultValue: false },
-        isEdited: { label: 'Edited', type: 'boolean', defaultValue: false },
         isInline: { label: 'Inline', type: 'boolean', defaultValue: false },
       },
     },
@@ -131,7 +142,6 @@ const messageParts: StoryGroup = {
         text: { label: 'Text', type: 'text', defaultValue: 'the developer docs' },
         href: { label: 'Href', type: 'text', defaultValue: 'https://discord.com/developers/docs' },
         title: { label: 'Title', type: 'text', defaultValue: '' },
-        trusted: { label: 'Trusted', type: 'boolean', defaultValue: true },
       },
     },
   ],
