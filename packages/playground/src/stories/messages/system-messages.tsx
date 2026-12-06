@@ -140,10 +140,10 @@ const snowflakeAt = (ms: number, index = 0) => String((BigInt(ms) << 22n) + BigI
 /** Join variants repeat every 13 ms of the id's timestamp. */
 const joinMessageId = (variant: number) => snowflakeAt(1_764_158_400_000 - 1_420_070_400_000 + variant);
 
-let nextId = 0;
+/** A message of the given type; without an id of its own, the list numbers it (so it keeps its id across renders). */
 const systemMessage = (type: number, overrides: Partial<APIMessage> = {}): APIMessage => ({
   ...BASE_MESSAGE,
-  id: snowflakeAt(1_764_158_400_000 - 1_420_070_400_000, (nextId += 1)),
+  id: '',
   type,
   author: WUMPUS,
   ...overrides,
@@ -204,20 +204,22 @@ const SystemMessageList = ({
   const { actions, log } = useStoryActions();
   const resolvers = useMemo(() => resolversFor(channel, guild), [channel, guild]);
   return (
-    <div style={{ width: 640 }}>
+    <div style={{ width: '100%', maxWidth: 640 }}>
       <ChatList>
-        {messages.map((message) => (
-          <MessageListItem key={message.id} message={message}>
-            <Message
-              message={{ ...message, channel_id: channel.id }}
-              resolvers={resolvers}
-              actions={actions}
-              currentUserId={ME}
-            />
-          </MessageListItem>
-        ))}
+        {messages.map((item, index) => {
+          const message = {
+            ...item,
+            id: item.id || snowflakeAt(1_764_158_400_000 - 1_420_070_400_000, index + 1),
+            channel_id: channel.id,
+          };
+          return (
+            <MessageListItem key={message.id} message={message}>
+              <Message message={message} resolvers={resolvers} actions={actions} currentUserId={ME} />
+            </MessageListItem>
+          );
+        })}
       </ChatList>
-      <pre style={{ color: 'var(--text-muted)', fontSize: 12, minHeight: 16 }}>{log ?? ''}</pre>
+      <pre style={{ color: 'var(--text-muted)', fontSize: 12, minHeight: 16, whiteSpace: 'pre-wrap' }}>{log ?? ''}</pre>
     </div>
   );
 };
@@ -267,7 +269,7 @@ const CallStory = ({ missed, length }: { missed: boolean; length: string }) => {
       messages={[
         systemMessage(MessageType.Call, {
           call: {
-            participants: missed ? [WUMPUS.id] : [WUMPUS.id, ME],
+            participants: missed && end != null ? [WUMPUS.id] : [WUMPUS.id, ME],
             ended_timestamp: end != null ? ended(end) : null,
           },
         }),
@@ -299,7 +301,7 @@ const RecipientStory = ({ kind, change }: { kind: string; change: string }) => (
     channel={GROUP_KINDS[kind]}
     messages={[
       systemMessage(change === 'add' ? MessageType.RecipientAdd : MessageType.RecipientRemove, {
-        mentions: [change === 'leave' ? WUMPUS : CLYDE],
+        mentions: [change === 'leave' && kind === 'group' ? WUMPUS : CLYDE],
       }),
     ]}
   />
@@ -308,15 +310,15 @@ const RecipientStory = ({ kind, change }: { kind: string; change: string }) => (
 RecipientStory.displayName = 'RecipientStory';
 
 const ChannelChangeStory = ({ kind, change }: { kind: string; change: string }) => {
-  const channel = kind === 'group' ? GROUP_DM : CHANNEL;
+  const group = kind === 'group';
   return (
     <SystemMessageList
-      channel={channel}
+      channel={group ? GROUP_DM : CHANNEL}
       messages={[
-        change === 'icon'
+        group && change === 'icon'
           ? systemMessage(MessageType.ChannelIconChange)
           : systemMessage(MessageType.ChannelNameChange, {
-              content: change === 'remove' ? '' : kind === 'group' ? 'Weekend plans' : 'announcements',
+              content: group && change === 'remove' ? '' : group ? 'Weekend plans' : 'announcements',
             }),
       ]}
     />
@@ -679,9 +681,21 @@ const systemMessages: StoryGroup = {
       component: JoinStory,
       docs: 'Someone joins the server, or an app is added. The welcome line comes from the message id, and the sticker from the viewer’s and the message’s ids.',
       controls: {
-        variant: { label: 'Welcome line', type: 'slider', minValue: 0, maxValue: 12, defaultValue: 0 },
         bot: { label: 'An app was added', type: 'boolean', defaultValue: false },
-        welcome: { label: 'Sticker reply ("Wave to say hi!")', type: 'boolean', defaultValue: true },
+        variant: {
+          label: 'Welcome line',
+          type: 'slider',
+          minValue: 0,
+          maxValue: 12,
+          defaultValue: 0,
+          isVisible: ({ bot }) => bot !== true,
+        },
+        welcome: {
+          label: 'Sticker reply ("Wave to say hi!")',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ bot }) => bot !== true,
+        },
       },
     },
     {
@@ -710,12 +724,18 @@ const systemMessages: StoryGroup = {
       component: CallStory,
       docs: 'A call in a DM: missed when the viewer didn’t join it, with "Join the call" while it’s ongoing.',
       controls: {
-        missed: { label: 'Missed', type: 'boolean', defaultValue: false },
         length: {
           label: 'Length',
           type: 'select',
           defaultValue: 'minutes',
           options: options({ seconds: 'A few seconds', minutes: '12 minutes', hours: '2 hours', ongoing: 'Ongoing' }),
+        },
+        // A call is only missed once it has ended.
+        missed: {
+          label: 'Missed',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ length }) => length !== 'ongoing',
         },
       },
     },
@@ -730,7 +750,7 @@ const systemMessages: StoryGroup = {
       name: 'Members',
       id: 'system-message-recipients',
       component: RecipientStory,
-      docs: 'People added to or removed from a group DM or a thread, or leaving it.',
+      docs: 'People added to or removed from a group DM or a thread, or leaving a group DM.',
       controls: {
         kind: {
           label: 'Channel',
@@ -738,11 +758,18 @@ const systemMessages: StoryGroup = {
           defaultValue: 'group',
           options: options({ group: 'Group DM', thread: 'Thread' }),
         },
+        // Leaving a thread doesn't post a message.
         change: {
           label: 'Change',
           type: 'select',
           defaultValue: 'add',
           options: options({ add: 'Added', remove: 'Removed', leave: 'Left' }),
+          getOptions: ({ kind }) =>
+            options(
+              kind === 'thread'
+                ? { add: 'Added', remove: 'Removed' }
+                : { add: 'Added', remove: 'Removed', leave: 'Left' },
+            ),
         },
       },
     },
@@ -758,11 +785,13 @@ const systemMessages: StoryGroup = {
           defaultValue: 'channel',
           options: options({ channel: 'Server channel', group: 'Group DM' }),
         },
+        // Only a group DM can lose its name or have an icon.
         change: {
           label: 'Change',
           type: 'select',
           defaultValue: 'name',
-          options: options({ name: 'Name', remove: 'Name removed', icon: 'Icon (group DM)' }),
+          options: options({ name: 'Name', remove: 'Name removed', icon: 'Icon' }),
+          isVisible: ({ kind }) => kind === 'group',
         },
       },
     },
@@ -895,7 +924,14 @@ const systemMessages: StoryGroup = {
           defaultValue: 'subscription',
           options: options({ subscription: 'Role subscription', product: 'Server product' }),
         },
-        months: { label: 'Months subscribed', type: 'slider', minValue: 1, maxValue: 24, defaultValue: 1 },
+        months: {
+          label: 'Months subscribed',
+          type: 'slider',
+          minValue: 1,
+          maxValue: 24,
+          defaultValue: 1,
+          isVisible: ({ kind }) => kind === 'subscription',
+        },
       },
     },
     {
@@ -915,7 +951,14 @@ const systemMessages: StoryGroup = {
             liveEnded: 'Stream ended',
           }),
         },
-        participants: { label: 'Hangout participants', type: 'slider', minValue: 1, maxValue: 5, defaultValue: 3 },
+        participants: {
+          label: 'Hangout participants',
+          type: 'slider',
+          minValue: 1,
+          maxValue: 5,
+          defaultValue: 3,
+          isVisible: ({ kind }) => kind === 'hangoutEnded',
+        },
       },
     },
     {
