@@ -32,13 +32,13 @@ const VoidInputsStory = ({ disabled, placeholder }: { disabled: boolean; placeho
   const [time, setTime] = useState<Moment | undefined>(undefined);
   return (
     <Stack gap={8}>
-      {/* Discord's story passes `isDisabled`, which these selects ignore, so they stay enabled. */}
       <Select
         selectionMode="single"
         value={value}
         onSelectionChange={setValue}
         options={OPTIONS}
         placeholder={placeholder}
+        disabled={disabled}
         fullWidth
       />
       <TextInput placeholder={placeholder} disabled={disabled} />
@@ -48,6 +48,7 @@ const VoidInputsStory = ({ disabled, placeholder }: { disabled: boolean; placeho
         onSelectionChange={setValue}
         options={OPTIONS}
         placeholder={placeholder}
+        disabled={disabled}
       />
       <DatePicker label="Date" hideLabel value={date} onChange={setDate} disabled={disabled} />
       <TimeInput onChange={setTime} value={time} disabled={disabled} />

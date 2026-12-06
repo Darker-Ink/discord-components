@@ -230,7 +230,7 @@ const MenuStory = ({
         )}
         position="bottom"
         align="center"
-        shouldShow
+        shouldShow={open}
         targetElementRef={targetRef}
         onRequestClose={() => setOpen(false)}
       >
@@ -271,10 +271,16 @@ const menu: StoryGroup = {
         showDisabledItems: { type: 'boolean', label: 'Show Disabled Items', defaultValue: true },
         showColoredItems: { type: 'boolean', label: 'Show Colored Items', defaultValue: true },
         showLoading: { type: 'boolean', label: 'Show Loading', defaultValue: false },
-        showTrailingIndicator: { type: 'boolean', label: 'Show Trailing Indicator', defaultValue: false },
+        // The trailing indicator is on the brand item, one of the colored items.
+        showTrailingIndicator: {
+          type: 'boolean',
+          label: 'Show Trailing Indicator',
+          defaultValue: false,
+          isVisible: (props) => props.showColoredItems === true,
+        },
         dangerItemColor: {
           type: 'select',
-          label: 'Danger Item Color',
+          label: 'Delete Item Color',
           defaultValue: 'danger',
           options: [
             { label: 'Default', value: 'default' },
