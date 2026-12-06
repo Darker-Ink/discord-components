@@ -1,4 +1,4 @@
-import { useState, type ElementType } from 'react';
+import { useRef, useState, type ElementType } from 'react';
 import {
   Button,
   Clickable,
@@ -68,9 +68,11 @@ const HiddenVisuallyStory = ({ text, showOnFocus }: HiddenVisuallyStoryProps) =>
         ? 'Press Tab: the text below becomes visible while it has focus.'
         : 'The text below is only read by screen readers.'}
     </Text>
-    <HiddenVisually showOnFocus={showOnFocus} tabIndex={showOnFocus ? 0 : undefined}>
-      {text}
-    </HiddenVisually>
+    <Text variant="body-md/normal">
+      <HiddenVisually showOnFocus={showOnFocus} tabIndex={showOnFocus ? 0 : undefined}>
+        {text}
+      </HiddenVisually>
+    </Text>
   </Stack>
 );
 
@@ -82,18 +84,29 @@ interface FocusRingStoryProps {
   focused: boolean | 'auto';
 }
 
-const FocusRingStory = ({ offset, within, focused }: FocusRingStoryProps) => (
-  <Stack gap={16} align="start">
-    <Text variant="body-sm/normal" color="text-subtle">
-      Tab to the element to see its focus ring.
-    </Text>
-    <FocusRing offset={offset} within={within} focused={focused === 'auto' ? undefined : focused}>
-      <div className={styles.box} tabIndex={within ? undefined : 0}>
-        {within ? <Button size="sm" text="Focusable child" /> : 'Focusable'}
-      </div>
-    </FocusRing>
-  </Stack>
-);
+const FocusRingStory = ({ offset, within, focused }: FocusRingStoryProps) => {
+  // A controlled ring isn't placed by focus events, so it needs to be told which element to ring.
+  const boxRef = useRef<HTMLDivElement>(null);
+  return (
+    <Stack gap={16} align="start">
+      <Text variant="body-sm/normal" color="text-subtle">
+        {focused === 'auto'
+          ? 'Tab to the element to see its focus ring.'
+          : 'Rings only show while you use the keyboard: press Tab, and the ring stays on (or off) wherever focus goes.'}
+      </Text>
+      <FocusRing
+        offset={offset}
+        within={within}
+        focused={focused === 'auto' ? undefined : focused}
+        ringTarget={focused === 'auto' ? undefined : boxRef}
+      >
+        <div ref={boxRef} className={styles.box} tabIndex={within ? undefined : 0}>
+          {within ? <Button size="sm" text="Focusable child" /> : 'Focusable'}
+        </div>
+      </FocusRing>
+    </Stack>
+  );
+};
 
 FocusRingStory.displayName = 'FocusRingStory';
 
