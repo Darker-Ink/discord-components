@@ -1,0 +1,851 @@
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Button, ModalTransitionState, Popout } from '@discord-mana/components';
+import {
+  MediaContextProvider,
+  Message,
+  MessageListItem,
+  MessageResolversContext,
+  UserGuildTag,
+  UserPopout,
+  UserProfileActionsContext,
+  UserProfileModal,
+  ActivityFlags,
+  ActivityTypes,
+  openUserProfileModal,
+  type APIActivity,
+  type APIMessage,
+  type APIPresence,
+  type APIProfileGuild,
+  type APIProfileUser,
+  type APIUserProfile,
+  type MessageResolvers,
+  type ProfileEffectConfig,
+  type UserPopoutProps,
+  type SpotifyButton,
+  type UserProfileActions,
+  type UserProfileModalTabSection,
+} from '@discord-mana/messages';
+import { MessageMarkdownRendererContext } from '@discord-mana/messages';
+import { renderMessageMarkdown } from '@discord-mana/markdown';
+import { ChannelTextArea } from '@discord-mana/slate';
+import type { StoryGroup } from '../../types';
+import { ChatList } from './message';
+
+interface UserProfileFixtureData {
+  user: APIProfileUser;
+  current_user?: APIProfileUser;
+  profile: Omit<APIUserProfile, 'user'> & { user?: APIProfileUser };
+  presence?: APIPresence;
+  guild?: APIProfileGuild;
+  channel_id?: string;
+  /** Image URLs for emojis by custom emoji id or unicode emoji (both sides use them). */
+  emoji_urls?: Record<string, string>;
+  /** Emoji names by unicode emoji (the client's emoji data). */
+  emoji_names?: Record<string, string>;
+  /** Connection platform logos by type (the client bundles them). */
+  connection_icons?: Record<string, string>;
+  /** White platform logos activity cards mask (the client bundles them). */
+  platform_icons?: Record<string, string>;
+  /** The Spotify buttons' state for the viewer (e.g. "Connect Spotify" without a Spotify account). */
+  spotify_buttons?: Partial<Record<SpotifyButton, { label?: string; tooltip?: string; disabled?: boolean }>>;
+  /** The layers of the profile's effect (the client fetches them by SKU). */
+  profile_effect?: ProfileEffectConfig & { sku_id: string };
+  relationship_type?: number;
+  note?: string;
+  variant?: 'popout' | 'modal';
+  tab?: UserProfileModalTabSection;
+}
+
+const fixtureFiles = import.meta.glob<{ story: string; data: UserProfileFixtureData }>(
+  '../../../../../scripts/fixtures/user-profile/*.json',
+  { eager: true, import: 'default' },
+);
+
+const ASSETS = `${window.location.origin}/messages`;
+const withAssets = <T,>(value: T): T => JSON.parse(JSON.stringify(value).replaceAll('{{assets}}', ASSETS));
+
+const fixtures = Object.fromEntries(
+  Object.entries(fixtureFiles)
+    .map(
+      ([file, fixture]) =>
+        [
+          `user-profile/${file
+            .split('/')
+            .pop()!
+            .replace(/\.json$/, '')}`,
+          withAssets(fixture.data),
+        ] as const,
+    )
+    .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })),
+);
+
+const ME: APIProfileUser = {
+  id: '100000000000000001',
+  username: 'me',
+  global_name: 'Me',
+  avatar: null,
+  discriminator: '0',
+};
+
+const createResolvers = (data: UserProfileFixtureData): MessageResolvers => ({
+  getUserProfile: (userId) =>
+    userId === data.user.id ? ({ ...data.profile, user: data.profile.user ?? data.user } as APIUserProfile) : null,
+  getUserPresence: (userId) => (userId === data.user.id ? data.presence : null),
+  getRelationshipType: (userId) => (userId === data.user.id ? (data.relationship_type as never) : null),
+  getUserNote: (userId) => (userId === data.user.id ? data.note : null),
+  resolveGuild: (id) => (data.guild?.id === id ? data.guild : null),
+  resolveRole: (id) => data.guild?.roles?.find((role) => role.id === id),
+  getEmojiURL: ({ id, name }) => {
+    const key = id ?? name;
+    return key != null ? (data.emoji_urls?.[key] ?? null) : null;
+  },
+  getEmojiName: ({ id, name }) => (id == null && name != null ? (data.emoji_names?.[name] ?? null) : null),
+  getConnectedAccountIconURL: (type) => data.connection_icons?.[type],
+  getActivityPlatformIconURL: (platform) => data.platform_icons?.[platform],
+  getProfileEffect: (skuId) => (data.profile_effect?.sku_id === skuId ? data.profile_effect : null),
+  getCurrentUser: () => data.current_user ?? ME,
+  resolveUser: (id) => (id === data.user.id ? data.user : null),
+});
+
+const renderMessageInput: UserPopoutProps['renderMessageInput'] = ({
+  displayName,
+  guildId,
+  channelId,
+  className,
+  editorClassName,
+}) => (
+  <ChannelTextArea
+    className={className}
+    editorClassName={editorClassName}
+    type="USER_PROFILE"
+    defaultValue=""
+    onSubmit={() => ({ shouldClear: true, shouldRefocus: true })}
+    guildId={guildId ?? undefined}
+    channelId={channelId ?? undefined}
+    placeholder={`Message @${displayName}`}
+    accessibilityLabel={`Message @${displayName}`}
+  />
+);
+
+const STORY_ACTIONS: UserProfileActions = {
+  onAddFriend: () => new Promise((resolve) => setTimeout(resolve, 1000)),
+  onRemoveFriend: () => {},
+  onIgnore: () => {},
+  onBlock: () => {},
+  onReactToStatus: () => {},
+  onReplyToStatus: () => {},
+  onSendMessage: () => {},
+  onAddApp: () => {},
+  onEditProfile: () => {},
+  onCopyUserId: (user) => void navigator.clipboard?.writeText(user.id),
+  onUpdateNote: () => {},
+  onActivityButtonClick: () => {},
+  onWatchStream: () => {},
+  onOpenSpotify: () => {},
+  onPlayOnSpotify: () => new Promise((resolve) => setTimeout(resolve, 1000)),
+  onListenAlong: () => new Promise((resolve) => setTimeout(resolve, 1000)),
+  onReportActivityIssue: () => {},
+  renderMessageInput,
+};
+
+const ProfileProviders = ({
+  data,
+  actions = STORY_ACTIONS,
+  children,
+}: {
+  data: UserProfileFixtureData;
+  actions?: UserProfileActions;
+  children: ReactNode;
+}) => {
+  const resolvers = useMemo(() => createResolvers(data), [data]);
+  return (
+    // The reference renderer has no window store, so the client considers its window unfocused.
+    <MediaContextProvider isWindowFocused={false}>
+      <MessageResolversContext.Provider value={resolvers}>
+        <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
+          <UserProfileActionsContext.Provider value={actions}>{children}</UserProfileActionsContext.Provider>
+        </MessageMarkdownRendererContext.Provider>
+      </MessageResolversContext.Provider>
+    </MediaContextProvider>
+  );
+};
+
+ProfileProviders.displayName = 'ProfileProviders';
+
+const ProfileFixture = ({ data }: { data: UserProfileFixtureData }) => {
+  const currentUser = data.current_user ?? ME;
+  return (
+    <ProfileProviders
+      data={data}
+      actions={
+        data.spotify_buttons != null
+          ? { ...STORY_ACTIONS, getSpotifyButtonState: (button) => data.spotify_buttons?.[button] }
+          : STORY_ACTIONS
+      }
+    >
+      {data.variant === 'modal' ? (
+        <UserProfileModal
+          user={data.user}
+          currentUser={currentUser}
+          guildId={data.guild?.id}
+          channelId={data.channel_id}
+          initialTabSection={data.tab}
+          transitionState={ModalTransitionState.ENTERED}
+          onClose={() => {}}
+        />
+      ) : (
+        <UserPopout
+          user={data.user}
+          currentUser={currentUser}
+          guildId={data.guild?.id}
+          channelId={data.channel_id}
+          renderMessageInput={renderMessageInput}
+        />
+      )}
+    </ProfileProviders>
+  );
+};
+
+ProfileFixture.displayName = 'ProfileFixture';
+
+const UserPopoutFixture = ({ fixture }: { fixture: string }) => {
+  const data = fixtures[fixture];
+  return data == null ? null : <ProfileFixture data={data} />;
+};
+
+UserPopoutFixture.displayName = 'UserPopoutFixture';
+
+const UserModalFixture = ({ fixture }: { fixture: string }) => {
+  const data = fixtures[fixture];
+  return data == null ? null : <ProfileFixture data={{ ...data, variant: 'modal' }} />;
+};
+
+UserModalFixture.displayName = 'UserModalFixture';
+
+const GUILD: APIProfileGuild = {
+  id: '1100000000000000000',
+  name: 'Wumpus Club',
+  features: ['ENHANCED_ROLE_COLORS'],
+  roles: [
+    { id: '1100000000000000010', name: 'Moderator', color: 3447003, position: 3 },
+    {
+      id: '1100000000000000011',
+      name: 'Holographic',
+      color: 11127295,
+      position: 2,
+      colors: { primary_color: 11127295, secondary_color: 16759788, tertiary_color: 16761760 },
+    },
+    {
+      id: '1100000000000000012',
+      name: 'Gradient',
+      color: 5793266,
+      position: 1,
+      colors: { primary_color: 5793266, secondary_color: 15418782 },
+    },
+  ],
+};
+
+const BASE_USER: APIProfileUser = {
+  id: '300000000000000001',
+  username: 'wumpus',
+  global_name: 'Wumpus',
+  discriminator: '0',
+  avatar: null,
+  avatar_url: `${ASSETS}/avatar.png`,
+  public_flags: 576,
+};
+
+const PRIMARY_GUILD = {
+  identity_guild_id: GUILD.id,
+  identity_enabled: true,
+  tag: 'WUMP',
+  badge: '7060786766c9c840eb3019e725d2b358',
+};
+
+const BADGES = [
+  {
+    id: 'hypesquad_house_1',
+    description: 'HypeSquad Bravery',
+    icon: '8a88d63823d8a71cd5e390baa45efa02',
+    link: 'https://discord.com/settings/hypesquad-online',
+  },
+  {
+    id: 'early_supporter',
+    description: 'Early Supporter',
+    icon: '7060786766c9c840eb3019e725d2b358',
+    link: 'https://discord.com/settings/premium',
+  },
+];
+
+const LONG_BIO = Array.from(
+  { length: 8 },
+  (_, index) => `Line ${index + 1}: wumpus likes **long** walks, _short_ bios and ||spoilers||.`,
+).join('\n');
+
+const STORY_EFFECT_SKU = '1200000000000000100';
+
+const STORY_EFFECT: ProfileEffectConfig & { sku_id: string } = {
+  sku_id: STORY_EFFECT_SKU,
+  title: 'Sunset',
+  accessibilityLabel: 'A sunset glows behind the profile',
+  animationType: 1,
+  reducedMotionSrc: `${ASSETS}/wide.png`,
+  effects: [
+    {
+      src: `${ASSETS}/wide.png`,
+      loop: true,
+      height: 0,
+      width: 0,
+      duration: 1200,
+      start: 0,
+      loopDelay: 1200,
+      zIndex: 1,
+    },
+    {
+      src: `${ASSETS}/small.png`,
+      loop: true,
+      height: 0,
+      width: 0,
+      duration: 600,
+      start: 600,
+      loopDelay: 1800,
+      zIndex: 2,
+    },
+  ],
+};
+
+const ACTIVITY_KINDS = {
+  playing: 'Playing a game',
+  listening: 'Listening on Spotify',
+  streaming: 'Streaming on Twitch',
+  watching: 'Watching',
+  competing: 'Competing',
+} as const;
+
+type ActivityKind = keyof typeof ACTIVITY_KINDS;
+
+const buildActivity = (kind: ActivityKind, now: number): APIActivity => {
+  switch (kind) {
+    case 'playing':
+      return {
+        id: 'game',
+        type: ActivityTypes.PLAYING,
+        name: 'Block Builder',
+        application_id: '1200000000000000001',
+        details: 'Exploring the caves',
+        state: 'In a party',
+        party: { id: 'party', size: [2, 4] },
+        timestamps: { start: now - 95 * 60_000 },
+        assets: {
+          large_image: '1200000000000000002',
+          large_text: 'Deep Dark',
+          small_image: '1200000000000000003',
+          small_text: 'Level 42',
+        },
+        buttons: ['Watch', 'Website'],
+      };
+    case 'listening':
+      return {
+        id: 'spotify:1',
+        type: ActivityTypes.LISTENING,
+        name: 'Spotify',
+        details: 'Midnight City',
+        state: 'M83; Anthony Gonzalez',
+        sync_id: '4abc',
+        party: { id: `spotify:${BASE_USER.id}` },
+        timestamps: { start: now - 60_000, end: now + 183_000 },
+        assets: { large_image: 'spotify:ab67616d0000b273', large_text: 'Hurry Up, We’re Dreaming' },
+        flags: ActivityFlags.SYNC | ActivityFlags.PLAY,
+      };
+    case 'streaming':
+      return {
+        id: 'stream',
+        type: ActivityTypes.STREAMING,
+        name: 'Twitch',
+        url: 'https://www.twitch.tv/wumpus',
+        details: 'Building a castle',
+        state: 'Block Builder',
+        assets: { large_image: 'twitch:wumpus' },
+      };
+    case 'watching':
+      return {
+        id: 'watch',
+        type: ActivityTypes.WATCHING,
+        name: 'Wumpus Adventures',
+        details: 'The Big Build',
+        state: 'Season 2',
+        application_id: '1200000000000000004',
+        timestamps: { start: now - 600_000, end: now + 1_200_000 },
+        assets: { large_image: '1200000000000000005', large_text: 'Season 2, Episode 5' },
+      };
+    case 'competing':
+      return {
+        id: 'compete',
+        type: ActivityTypes.COMPETING,
+        name: 'Block Builder Cup',
+        application_id: '1200000000000000006',
+        details: 'Grand Final',
+        state: 'Round 3',
+        timestamps: { start: now - 30 * 60_000 },
+      };
+  }
+};
+
+/** Activity images come from the story's assets instead of Discord's CDN. */
+const storyActivityAssetURL = ({ asset }: { asset: string }) =>
+  asset.startsWith('spotify:') || asset.startsWith('twitch:') ? `${ASSETS}/landscape.png` : `${ASSETS}/square.png`;
+
+const VARIANTS = {
+  regular: 'Regular',
+  nitro: 'Nitro: banner and theme colors',
+  collectibles: 'Avatar decoration',
+  app: 'App',
+  clan: 'Server tag',
+  offline: 'Offline, no status',
+  longBio: 'Long bio',
+  activities: 'Activities',
+  effect: 'Profile effect',
+  webhook: 'Webhook',
+} as const;
+
+type Variant = keyof typeof VARIANTS;
+
+const buildVariant = (variant: Variant): UserProfileFixtureData => {
+  const user: APIProfileUser = { ...BASE_USER, primary_guild: variant === 'regular' ? null : PRIMARY_GUILD };
+  const data: UserProfileFixtureData = {
+    user,
+    guild: GUILD,
+    profile: {
+      user_profile: { bio: 'Hello **world**, I am _Wumpus_.\nI like https://discord.com', pronouns: 'they/them' },
+      badges: BADGES,
+      premium_type: 0,
+      mutual_guilds: [{ id: GUILD.id, nick: null }],
+      guild_member: {
+        nick: 'Wumpy',
+        roles: GUILD.roles!.map((role) => role.id),
+        joined_at: '2021-05-01T00:00:00.000Z',
+      },
+      connected_accounts: [{ type: 'github', id: '1', name: 'wumpus', verified: true }],
+    },
+    presence: {
+      status: 'online',
+      client_status: { desktop: 'online' },
+      activities: [{ id: 'custom', type: 4, name: 'Custom Status', state: 'Building things', emoji: { name: '🔥' } }],
+    },
+    emoji_urls: { '🔥': `${ASSETS}/emoji/1f525.svg` },
+    emoji_names: { '🔥': 'fire' },
+  };
+  switch (variant) {
+    case 'nitro':
+      data.profile.premium_type = 2;
+      data.profile.user_profile = {
+        ...data.profile.user_profile,
+        banner: 'a_banner',
+        theme_colors: [5793266, 15418782],
+        accent_color: 5793266,
+      };
+      break;
+    case 'collectibles':
+      data.profile.premium_type = 2;
+      data.user = {
+        ...user,
+        avatar_decoration_data: { asset: 'a_decoration', sku_id: '1144308439720394944' },
+      };
+      break;
+    case 'app':
+      data.user = { ...user, bot: true, public_flags: 1 << 16, primary_guild: null };
+      data.profile = {
+        ...data.profile,
+        badges: [],
+        user_profile: { bio: 'An app that **does things**. Try `/help`!' },
+        application: {
+          id: '300000000000000001',
+          name: 'Wumpus Bot',
+          install_params: { scopes: ['bot', 'applications.commands'], permissions: '0' },
+        },
+      };
+      data.presence = { status: 'online' };
+      break;
+    case 'offline':
+      data.presence = { status: 'offline' };
+      break;
+    case 'longBio':
+      data.profile.user_profile = { ...data.profile.user_profile, bio: LONG_BIO };
+      break;
+    case 'activities': {
+      const now = Date.now();
+      data.presence = {
+        status: 'online',
+        ...data.presence,
+        activities: [
+          ...(data.presence?.activities ?? []),
+          ...(Object.keys(ACTIVITY_KINDS) as ActivityKind[]).map((kind) => buildActivity(kind, now)),
+        ],
+      };
+      break;
+    }
+    case 'effect':
+      data.profile.premium_type = 2;
+      data.profile.user_profile = {
+        ...data.profile.user_profile,
+        theme_colors: [5793266, 15418782],
+        collectibles: [{ type: 1, sku_id: STORY_EFFECT_SKU }],
+      };
+      data.profile_effect = STORY_EFFECT;
+      break;
+    case 'webhook':
+      data.user = { ...user, bot: true, discriminator: '0000', primary_guild: null, username: 'Captain Hook' };
+      data.profile = { user_profile: { bio: 'Posts from the webhook.' } };
+      data.presence = undefined;
+      break;
+  }
+  return data;
+};
+
+const STORY_BANNER = `${ASSETS}/wide.png`;
+
+const useVariantData = (variant: Variant) =>
+  useMemo(() => {
+    const data = buildVariant(variant);
+    return data;
+  }, [variant]);
+
+const VariantProviders = ({ data, children }: { data: UserProfileFixtureData; children: ReactNode }) => {
+  const resolvers = useMemo(
+    (): MessageResolvers => ({
+      ...createResolvers(data),
+      getBannerURL: () => STORY_BANNER,
+      getActivityAssetURL: storyActivityAssetURL,
+      getApplicationIconURL: () => `${ASSETS}/icon.png`,
+    }),
+    [data],
+  );
+  return (
+    <MessageResolversContext.Provider value={resolvers}>
+      <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
+        <UserProfileActionsContext.Provider value={STORY_ACTIONS}>{children}</UserProfileActionsContext.Provider>
+      </MessageMarkdownRendererContext.Provider>
+    </MessageResolversContext.Provider>
+  );
+};
+
+VariantProviders.displayName = 'VariantProviders';
+
+const UserPopoutStory = ({ variant, inGuild }: { variant: Variant; inGuild: boolean }) => {
+  const data = useVariantData(variant);
+  return (
+    <VariantProviders data={data}>
+      <UserPopout
+        user={data.user}
+        currentUser={ME}
+        guildId={inGuild ? GUILD.id : null}
+        renderMessageInput={renderMessageInput}
+      />
+    </VariantProviders>
+  );
+};
+
+UserPopoutStory.displayName = 'UserPopoutStory';
+
+const UserModalStory = ({ variant, tab }: { variant: Variant; tab: UserProfileModalTabSection }) => {
+  const data = useVariantData(variant);
+  return (
+    <VariantProviders data={data}>
+      <UserProfileModal
+        key={tab}
+        user={data.user}
+        currentUser={ME}
+        guildId={GUILD.id}
+        initialTabSection={tab}
+        transitionState={ModalTransitionState.ENTERED}
+        onClose={() => {}}
+      />
+    </VariantProviders>
+  );
+};
+
+UserModalStory.displayName = 'UserModalStory';
+
+const PopoutTriggerStory = () => {
+  const data = useVariantData('clan');
+  const ref = useRef<HTMLButtonElement>(null);
+  return (
+    <VariantProviders data={data}>
+      <Popout
+        targetElementRef={ref}
+        position="right"
+        renderPopout={({ closePopout }) => (
+          <UserPopout
+            user={data.user}
+            currentUser={ME}
+            guildId={GUILD.id}
+            closePopout={closePopout}
+            renderMessageInput={renderMessageInput}
+          />
+        )}
+      >
+        {(props) => <Button {...props} buttonRef={ref} text="Open the popout" />}
+      </Popout>
+    </VariantProviders>
+  );
+};
+
+PopoutTriggerStory.displayName = 'PopoutTriggerStory';
+
+const MessageAuthorStory = ({ variant }: { variant: Variant }) => {
+  const data = useVariantData(variant);
+  const message = useMemo(
+    (): APIMessage => ({
+      id: '1400000000000000001',
+      channel_id: '1400000000000000002',
+      guild_id: GUILD.id,
+      type: 0,
+      content: `Click my name or avatar, or this mention: <@${data.user.id}>`,
+      author: data.user,
+      timestamp: '2026-06-01T12:00:00.000Z',
+      edited_timestamp: null,
+      mentions: [data.user],
+      attachments: [],
+      embeds: [],
+    }),
+    [data],
+  );
+  return (
+    <VariantProviders data={data}>
+      <div style={{ width: 640 }}>
+        <ChatList>
+          <MessageListItem message={message}>
+            <Message
+              message={message}
+              renderMarkdown={renderMessageMarkdown}
+              resolvers={{
+                resolveChannel: (id) =>
+                  id === message.channel_id ? { id, type: 0, guild_id: GUILD.id, name: 'general' } : null,
+              }}
+            />
+          </MessageListItem>
+        </ChatList>
+      </div>
+    </VariantProviders>
+  );
+};
+
+MessageAuthorStory.displayName = 'MessageAuthorStory';
+
+const DIRECT_PROFILE: APIUserProfile = {
+  user: { ...BASE_USER, primary_guild: PRIMARY_GUILD },
+  user_profile: {
+    bio: 'Everything here comes from **props**: no resolvers.',
+    pronouns: 'they/them',
+    theme_colors: [3447003, 11127295],
+    collectibles: [{ type: 1, sku_id: STORY_EFFECT_SKU }],
+  },
+  premium_type: 2,
+  badges: BADGES,
+  connected_accounts: [{ type: 'github', id: '1', name: 'wumpus', verified: true }],
+  guild_member: { nick: 'Wumpy', roles: [], joined_at: '2021-05-01T00:00:00.000Z' },
+};
+
+/** The assets stay local; every other piece of data is a prop. */
+const ASSET_RESOLVERS: MessageResolvers = {
+  getBannerURL: () => STORY_BANNER,
+  getActivityAssetURL: storyActivityAssetURL,
+  getApplicationIconURL: () => `${ASSETS}/icon.png`,
+};
+
+const DirectPropsStory = ({
+  activity,
+  status,
+  note,
+  relationshipType,
+  effect,
+  decoration,
+}: {
+  activity: ActivityKind | 'none';
+  status: 'online' | 'idle' | 'dnd' | 'offline';
+  note: string;
+  relationshipType: string;
+  effect: boolean;
+  decoration: boolean;
+}) => {
+  const [now] = useState(() => Date.now());
+  const activities = useMemo((): APIActivity[] => {
+    const custom: APIActivity = {
+      id: 'custom',
+      type: ActivityTypes.CUSTOM_STATUS,
+      name: 'Custom Status',
+      state: 'Set from props',
+      emoji: { name: '✨' },
+    };
+    return activity === 'none' ? [custom] : [custom, buildActivity(activity, now)];
+  }, [activity, now]);
+  const dataProps = {
+    profile: DIRECT_PROFILE,
+    presence: { status, client_status: { desktop: status } },
+    activities,
+    note,
+    relationshipType: Number(relationshipType) as never,
+    guild: GUILD,
+    roles: GUILD.roles!,
+    mutualGuilds: [GUILD],
+    mutualFriends: [ME],
+    memberSince: new Date('2017-04-07T00:00:00.000Z'),
+    profileEffect: effect ? STORY_EFFECT : null,
+    avatarDecoration: decoration ? { asset: 'a_decoration', sku_id: '1144308439720394944' } : null,
+  };
+  return (
+    <MessageResolversContext.Provider value={ASSET_RESOLVERS}>
+      <MessageMarkdownRendererContext.Provider value={renderMessageMarkdown}>
+        <UserProfileActionsContext.Provider value={STORY_ACTIONS}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
+            <UserPopout
+              {...dataProps}
+              user={BASE_USER}
+              currentUser={ME}
+              guildId={GUILD.id}
+              renderMessageInput={renderMessageInput}
+            />
+            <Button
+              text="openUserProfileModal"
+              onClick={() =>
+                openUserProfileModal({ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id })
+              }
+            />
+          </div>
+        </UserProfileActionsContext.Provider>
+      </MessageMarkdownRendererContext.Provider>
+    </MessageResolversContext.Provider>
+  );
+};
+
+DirectPropsStory.displayName = 'DirectPropsStory';
+
+const GuildTagStory = ({ tag }: { tag: string }) => (
+  <MessageResolversContext.Provider value={{}}>
+    <UserGuildTag primaryGuild={{ ...PRIMARY_GUILD, tag }} textVariant="body-xs/normal" />
+  </MessageResolversContext.Provider>
+);
+
+GuildTagStory.displayName = 'GuildTagStory';
+
+const fixtureOptions = Object.keys(fixtures).map((name) => ({ label: name, value: name }));
+const variantOptions = Object.entries(VARIANTS).map(([value, label]) => ({ label, value }));
+
+const userProfile: StoryGroup = {
+  title: 'User Profile',
+  stories: [
+    {
+      name: 'User Popout',
+      id: 'user-popout',
+      component: UserPopoutStory,
+      docs: 'The popout from a user’s name or avatar. Its data comes from the resolvers (getUserProfile, getUserPresence…) and its buttons call the UserProfileActions.',
+      controls: {
+        variant: { label: 'Variant', type: 'select', defaultValue: 'regular', options: variantOptions },
+        inGuild: { label: 'In a server', type: 'boolean', defaultValue: true },
+      },
+    },
+    {
+      name: 'Popout Trigger',
+      id: 'user-popout-trigger',
+      component: PopoutTriggerStory,
+      docs: 'UserPopout inside a Popout, as Message opens it from an author.',
+    },
+    {
+      name: 'Message Author',
+      id: 'user-popout-message',
+      component: MessageAuthorStory,
+      docs: 'A message whose author wears a server tag (the Avatar decoration variant adds a decoration around the avatar). With getUserProfile in the resolvers, clicking the name, the avatar or a mention of the author opens the built-in UserPopout.',
+      controls: {
+        variant: { label: 'Variant', type: 'select', defaultValue: 'clan', options: variantOptions },
+      },
+    },
+    {
+      name: 'User Profile Modal',
+      id: 'user-modal',
+      component: UserModalStory,
+      docs: 'The full profile. Apps open it with openUserProfileModal; it’s rendered in place here.',
+      controls: {
+        variant: { label: 'Variant', type: 'select', defaultValue: 'regular', options: variantOptions },
+        tab: {
+          label: 'Tab',
+          type: 'select',
+          defaultValue: 'ACTIVITY',
+          options: [
+            { label: 'Activity', value: 'ACTIVITY' },
+            { label: 'Mutual Friends', value: 'MUTUAL_FRIENDS' },
+            { label: 'Mutual Servers', value: 'MUTUAL_GUILDS' },
+          ],
+        },
+      },
+    },
+    {
+      name: 'Data From Props',
+      id: 'user-profile-props',
+      component: DirectPropsStory,
+      docs: 'UserPopout, UserProfileModal and openUserProfileModal take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since and profile effect as props; a prop left out falls back to its resolver. Only the image URLs come from resolvers here.',
+      controls: {
+        activity: {
+          label: 'Activity',
+          type: 'select',
+          defaultValue: 'playing',
+          options: [
+            ...Object.entries(ACTIVITY_KINDS).map(([value, label]) => ({ label, value })),
+            { label: 'None', value: 'none' },
+          ],
+        },
+        status: {
+          label: 'Status',
+          type: 'select',
+          defaultValue: 'online',
+          options: [
+            { label: 'Online', value: 'online' },
+            { label: 'Idle', value: 'idle' },
+            { label: 'Do Not Disturb', value: 'dnd' },
+            { label: 'Offline', value: 'offline' },
+          ],
+        },
+        note: { label: 'Note', type: 'text', defaultValue: 'Met at the build contest' },
+        relationshipType: {
+          label: 'Relationship',
+          type: 'select',
+          defaultValue: '0',
+          options: [
+            { label: 'None', value: '0' },
+            { label: 'Friend', value: '1' },
+            { label: 'Incoming request', value: '3' },
+            { label: 'Outgoing request', value: '4' },
+          ],
+        },
+        effect: { label: 'Profile effect', type: 'boolean', defaultValue: true },
+        decoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: true },
+      },
+    },
+    {
+      name: 'Server Tag',
+      id: 'guild-tag',
+      component: GuildTagStory,
+      docs: 'A user’s server tag (primary_guild), as profiles and message headers show it.',
+      controls: { tag: { label: 'Tag', type: 'text', defaultValue: 'WUMP' } },
+    },
+    {
+      name: 'Popout Fixtures',
+      id: 'user-popout-fixture',
+      component: UserPopoutFixture,
+      docs: 'The payloads scripts/compare-messages.mjs renders with Discord’s modules.',
+      controls: {
+        fixture: { label: 'Fixture', type: 'select', defaultValue: fixtureOptions[0]?.value, options: fixtureOptions },
+      },
+    },
+    {
+      name: 'Modal Fixtures',
+      id: 'user-modal-fixture',
+      component: UserModalFixture,
+      docs: 'The payloads scripts/compare-messages.mjs renders with Discord’s modules.',
+      controls: {
+        fixture: { label: 'Fixture', type: 'select', defaultValue: fixtureOptions[0]?.value, options: fixtureOptions },
+      },
+    },
+  ],
+};
+
+export default userProfile;

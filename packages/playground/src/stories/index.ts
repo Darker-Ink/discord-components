@@ -51,6 +51,7 @@ const MESSAGE_GROUP_ORDER = [
   'Media Viewer',
   'Components',
   'Builder',
+  'User Profile',
 ];
 
 const messageGroups = Object.values(

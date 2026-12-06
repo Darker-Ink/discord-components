@@ -119,6 +119,10 @@ const AUTHOR = {
   avatar: null,
   discriminator: '0',
 };
+const DECORATED_AUTHOR = {
+  ...AUTHOR,
+  avatar_decoration_data: { asset: 'a_decoration', sku_id: '1144308439720394944' },
+};
 const APP = {
   id: '1000000000000000002',
   username: 'helper',
@@ -149,6 +153,7 @@ interface MessageStoryProps {
   reply: boolean;
   reactions: boolean;
   markdown: boolean;
+  avatarDecoration: boolean;
 }
 
 const MessageStory = ({
@@ -162,6 +167,7 @@ const MessageStory = ({
   reply,
   reactions,
   markdown,
+  avatarDecoration,
 }: MessageStoryProps) => {
   const [interaction, setInteraction] = useState<APIMessageComponentInteractionData | null>(null);
   // A recent id, so the "thinking" message hasn't timed out yet.
@@ -173,7 +179,7 @@ const MessageStory = ({
     content: loading ? '' : content,
     timestamp: new Date(now).toISOString(),
     edited_timestamp: edited ? new Date(now).toISOString() : null,
-    author: bot || loading ? APP : AUTHOR,
+    author: bot || loading ? APP : avatarDecoration ? DECORATED_AUTHOR : AUTHOR,
     flags:
       (ephemeral ? MessageFlags.Ephemeral : 0) |
       (loading ? MessageFlags.Loading : 0) |
@@ -240,6 +246,7 @@ const message: StoryGroup = {
         },
         markdown: { label: 'Markdown', type: 'boolean', defaultValue: true },
         bot: { label: 'Sent by an app', type: 'boolean', defaultValue: true },
+        avatarDecoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: false },
         edited: { label: 'Edited', type: 'boolean', defaultValue: false },
         reply: { label: 'Reply', type: 'boolean', defaultValue: false },
         withButtons: { label: 'Buttons', type: 'boolean', defaultValue: true },
