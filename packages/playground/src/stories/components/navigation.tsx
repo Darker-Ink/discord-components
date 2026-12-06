@@ -117,7 +117,6 @@ const NavItemStory = ({ name, showIcon, selected, backgroundStyle }: NavItemStor
 NavItemStory.displayName = 'NavItemStory';
 
 interface BlobMaskStoryProps {
-  selected: boolean;
   highlight: boolean;
   rounded: boolean;
   mentions: number;
@@ -208,7 +207,6 @@ const navigation: StoryGroup = {
       id: 'blob-mask',
       component: BlobMaskStory,
       controls: {
-        selected: { label: 'Selected', type: 'boolean', defaultValue: false },
         highlight: { label: 'Highlight', type: 'boolean', defaultValue: false },
         rounded: { label: 'Rounded', type: 'boolean', defaultValue: false },
         mentions: { label: 'Mentions', type: 'number', defaultValue: 3, minValue: 0 },
