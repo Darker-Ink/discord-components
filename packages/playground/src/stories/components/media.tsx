@@ -180,34 +180,39 @@ interface ObscuredContentStoryProps {
   obscured: boolean;
 }
 
-const ObscuredContentStory = ({ type, ...props }: ObscuredContentStoryProps) => (
+const ObscuredContentStory = ({ type, reason, ...props }: ObscuredContentStoryProps) => (
   <WithMediaContext>
     {type === ObscuredContentTypes.TEXT ? (
       <span style={{ color: 'var(--text-default)' }}>
         The ending is{' '}
-        <ObscuredContent key={String(props.obscured)} type={type} {...props}>
+        <ObscuredContent key={String(props.obscured)} type={type} reason={ObscureReason.SPOILER} {...props}>
           {() => 'Wumpus was the friends we made along the way'}
         </ObscuredContent>
         .
       </span>
     ) : (
-      <ObscuredContent
-        key={String(props.obscured)}
-        type={type}
-        {...props}
-        isSingleMosaicItem
-        containerStyles={{ maxWidth: 400, width: '100%', height: '100%', justifySelf: 'auto' }}
-      >
-        {(hidden) => (
-          // Mosaic items blur themselves while hidden; the overlay only adds the label.
-          <Image
-            {...PHOTO}
-            maxWidth={400}
-            maxHeight={300}
-            style={{ filter: hidden ? 'blur(var(--custom-message-attachment-spoiler-blur-radius))' : undefined }}
-          />
+      <FitWidth max={400}>
+        {(width) => (
+          <ObscuredContent
+            key={String(props.obscured)}
+            type={type}
+            reason={reason}
+            {...props}
+            isSingleMosaicItem
+            containerStyles={{ maxWidth: width, width: '100%', height: '100%', justifySelf: 'auto' }}
+          >
+            {(hidden) => (
+              // Mosaic items blur themselves while hidden; the overlay only adds the label.
+              <Image
+                {...PHOTO}
+                maxWidth={width}
+                maxHeight={300}
+                style={{ filter: hidden ? 'blur(var(--custom-message-attachment-spoiler-blur-radius))' : undefined }}
+              />
+            )}
+          </ObscuredContent>
         )}
-      </ObscuredContent>
+      </FitWidth>
     )}
   </WithMediaContext>
 );
@@ -421,11 +426,19 @@ const media: StoryGroup = {
           defaultValue: ObscuredContentTypes.ATTACHMENT,
           options: valueOptions(Object.values(ObscuredContentTypes)),
         },
+        // Hidden text is always a spoiler.
         reason: {
           label: 'Reason',
           type: 'select',
           defaultValue: ObscureReason.SPOILER,
-          options: valueOptions(Object.values(ObscureReason)),
+          options: [
+            { label: 'Spoiler', value: ObscureReason.SPOILER },
+            { label: 'Explicit content', value: ObscureReason.EXPLICIT_CONTENT },
+            { label: 'Possibly explicit content', value: ObscureReason.POTENTIAL_EXPLICIT_CONTENT },
+            { label: 'Gore', value: ObscureReason.GORE_CONTENT },
+            { label: 'Self-harm', value: ObscureReason.SELF_HARM_CONTENT },
+          ],
+          isVisible: (props) => props.type !== ObscuredContentTypes.TEXT,
         },
         obscured: { label: 'Obscured', type: 'boolean', defaultValue: true },
       },
