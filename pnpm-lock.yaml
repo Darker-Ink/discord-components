@@ -99,15 +99,6 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.3.0
         version: 6.3.0(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))
-      pixelmatch:
-        specifier: ^8.0.0
-        version: 8.0.0
-      playwright-core:
-        specifier: ^1.65.1
-        version: 1.65.1
-      pngjs:
-        specifier: ^7.0.0
-        version: 7.0.0
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1)
@@ -169,9 +160,6 @@ importers:
       react-dom:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))
 
   packages/components:
     dependencies:
@@ -1057,9 +1045,6 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: ^1.70.2
         version: 1.70.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))(workerd@1.20261123.1)(wrangler@4.168.0(@cloudflare/workers-types@5.20261125.1)(@types/node@26.6.10)(vitest@5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))))
-      '@cloudflare/vitest-plugin':
-        specifier: ^1.9.2
-        version: 1.9.2(@types/node@26.6.10)(vitest@5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1)))
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
         version: 5.20261125.1
@@ -1072,18 +1057,12 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.3.0
         version: 6.3.0(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))
-      playwright-core:
-        specifier: ^1.65.1
-        version: 1.65.1
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1)
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))
       wrangler:
         specifier: ^4.168.0
         version: 4.168.0(@cloudflare/workers-types@5.20261125.1)(@types/node@26.6.10)(vitest@5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1)))
@@ -1762,11 +1741,6 @@ packages:
     peerDependencies:
       vite: ^6.1.0 || ^7.0.0 || ^8.0.0
       wrangler: ^4.168.0
-
-  '@cloudflare/vitest-plugin@1.9.2':
-    resolution: {integrity: sha512-5kvabPtAcJNg/VMZyJ6M3dczw02eG8miWXOst1xMQLqKG9ItWYtzeln/q9+FV0T57Gg8ftLXjZS9mzoYfnxBdQ==}
-    peerDependencies:
-      vitest: ^4.1.0 || ^5.0.0
 
   '@cloudflare/workerd-darwin-64@1.20261123.1':
     resolution: {integrity: sha512-eHJEySbW8swWiAYYaOn4LdtHQEPfug9oetPATkaXbsYxjsMX+nfyJ16//2ghXws8npxA+ZJkt5RYpimFfVdgkQ==}
@@ -2770,9 +2744,6 @@ packages:
 
   chroma-js@2.4.2:
     resolution: {integrity: sha512-U9eDw6+wt7V8z5NncY2jJfZa+hUH8XEj8FQHgFJTrUFnJfXYf4Ml4adI2vXZOjqRDpFWtYVWypDfZwnJ+HIR4A==}
-
-  cjs-module-lexer@1.2.3:
-    resolution: {integrity: sha512-0TNiGstbQmCFwt4akjjBg5pLRTSyj/PkWQ1ZoO2zntmg9yLqSRxwEa4iCfQLGjqhiqBfOJa7W/E8wfGrTDmlZQ==}
 
   classnames@2.5.1:
     resolution: {integrity: sha512-saHYOzhIQs6wy2sVxTM6bUDsQO4F50V9RQ22qBpEdCW+I+/Wmke2HOl6lS6dTpdxVhb88/I6+Hs+438c3lfUow==}
@@ -4244,9 +4215,6 @@ packages:
     peerDependencies:
       zod: ^3.25.0 || ^4.0.0
 
-  zod@4.6.6:
-    resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
-
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -4711,19 +4679,6 @@ snapshots:
       - kerberos
       - utf-8-validate
       - workerd
-
-  '@cloudflare/vitest-plugin@1.9.2(@types/node@26.6.10)(vitest@5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1)))':
-    dependencies:
-      cjs-module-lexer: 1.2.3
-      esbuild: 0.28.2
-      miniflare: 5.20261123.1-beta(@types/node@26.6.10)
-      vitest: 5.1.2(@types/node@26.6.10)(vite@8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1))
-      zod: 4.6.6
-    transitivePeerDependencies:
-      - '@types/node'
-      - bufferutil
-      - kerberos
-      - utf-8-validate
 
   '@cloudflare/workerd-darwin-64@1.20261123.1':
     optional: true
@@ -5273,10 +5228,12 @@ snapshots:
     dependencies:
       '@types/deep-eql': 4.0.2
       assertion-error: 2.0.1
+    optional: true
 
   '@types/chroma-js@2.4.4': {}
 
-  '@types/deep-eql@4.0.2': {}
+  '@types/deep-eql@4.0.2':
+    optional: true
 
   '@types/estree@1.0.11': {}
 
@@ -5432,8 +5389,10 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: 8.3.8(@types/node@26.6.10)(esbuild@0.28.2)(yaml@2.9.1)
+    optional: true
 
-  '@vitest/spy@5.1.2': {}
+  '@vitest/spy@5.1.2':
+    optional: true
 
   '@volar/language-core@2.4.31':
     dependencies:
@@ -5547,7 +5506,8 @@ snapshots:
       get-intrinsic: 1.3.0
       is-array-buffer: 3.0.5
 
-  assertion-error@2.0.1: {}
+  assertion-error@2.0.1:
+    optional: true
 
   async-function@1.0.0: {}
 
@@ -5603,7 +5563,8 @@ snapshots:
 
   caniuse-lite@1.0.30001828: {}
 
-  chai@6.3.0: {}
+  chai@6.3.0:
+    optional: true
 
   chalk@4.1.2:
     dependencies:
@@ -5613,8 +5574,6 @@ snapshots:
   chalk@5.3.0: {}
 
   chroma-js@2.4.2: {}
-
-  cjs-module-lexer@1.2.3: {}
 
   classnames@2.5.1: {}
 
@@ -5817,7 +5776,8 @@ snapshots:
       iterator.prototype: 1.1.5
       math-intrinsics: 1.1.0
 
-  es-module-lexer@2.3.2: {}
+  es-module-lexer@2.3.2:
+    optional: true
 
   es-object-atoms@1.1.2:
     dependencies:
@@ -5980,12 +5940,14 @@ snapshots:
   estree-walker@3.0.3:
     dependencies:
       '@types/estree': 1.0.11
+    optional: true
 
   esutils@2.0.3: {}
 
   event-target-shim@5.0.1: {}
 
-  expect-type@1.4.0: {}
+  expect-type@1.4.0:
+    optional: true
 
   exsolve@1.2.0: {}
 
@@ -6423,6 +6385,7 @@ snapshots:
   magic-string@1.4.5:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
+    optional: true
 
   match-sorter@6.3.4:
     dependencies:
@@ -6527,7 +6490,8 @@ snapshots:
       define-properties: 1.2.1
       es-object-atoms: 1.1.2
 
-  obug@3.0.0: {}
+  obug@3.0.0:
+    optional: true
 
   optionator@0.9.4:
     dependencies:
@@ -6873,7 +6837,8 @@ snapshots:
 
   source-map-js@1.2.4: {}
 
-  std-env@4.3.0: {}
+  std-env@4.3.0:
+    optional: true
 
   stop-iteration-iterator@1.1.0:
     dependencies:
@@ -6941,7 +6906,8 @@ snapshots:
 
   tiny-warning@1.0.3: {}
 
-  tinybench@6.2.5: {}
+  tinybench@6.2.5:
+    optional: true
 
   tinycolor2@1.6.0: {}
 
@@ -7116,6 +7082,7 @@ snapshots:
       '@types/node': 26.6.10
     transitivePeerDependencies:
       - msw
+    optional: true
 
   vscode-jsonrpc@10.0.1: {}
 
@@ -7186,7 +7153,8 @@ snapshots:
     dependencies:
       isexe: 2.0.0
 
-  why-is-node-running@3.2.1: {}
+  why-is-node-running@3.2.1:
+    optional: true
 
   word-wrap@1.2.5: {}
 
@@ -7250,8 +7218,6 @@ snapshots:
   zod-validation-error@4.0.2(zod@4.6.7):
     dependencies:
       zod: 4.6.7
-
-  zod@4.6.6: {}
 
   zod@4.6.7: {}
 

@@ -257,7 +257,7 @@ const preparePreview = (message: APIMessage): APIMessage => ({
 
 /**
  * The same JSON drawn twice: by the builder (nothing selected) and by `<Message>`. They should be identical
- * (scripts/builder-e2e.mjs compares them pixel by pixel).
+ * (scripts/builder-parity.mjs compares them pixel by pixel).
  */
 const PARITY_VALIDATION = { applicationOwnedWebhook: true };
 

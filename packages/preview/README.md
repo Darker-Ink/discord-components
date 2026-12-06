@@ -111,15 +111,3 @@ window.addEventListener('message', (event) => {
 ```
 
 With `options.interactions: true` and `?interactions=1`, button clicks, select changes and modal submits are sent to the parent page, which can answer by adding, editing or deleting messages and opening modals. `https://preview.discord-mana.dev/sdk/connect-preview.js` wraps this up, and `/docs#interactions` has an example.
-
-## Tests
-
-```bash
-pnpm test
-```
-
-```bash
-pnpm test:e2e <url>
-```
-
-The first runs the API tests in the Workers runtime. The second runs browser tests against the URL that `pnpm preview` prints; set `CHROMIUM_PATH` if Chromium isn't at `/opt/pw-browsers/chromium`.

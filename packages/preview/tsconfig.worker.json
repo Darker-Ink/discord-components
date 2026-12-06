@@ -3,7 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2023"],
     "jsx": "preserve",
-    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"]
+    "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src/worker", "src/shared", "test"]
+  "include": ["src/worker", "src/shared"]
 }
