@@ -33,12 +33,13 @@ export interface DotsProps {
 export const Dots = memo(({ dotRadius, dotPosition, fill = 'currentColor', spacing = 2.5 }: DotsProps) => {
   const { focused } = useRootElementContext();
   const mounted = useRef(true);
-  useEffect(
-    () => () => {
+  // Set again on mount: StrictMode unmounts and remounts once, and the loop must keep running after that.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
       mounted.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
   const [{ dotCycle }] = useSpring(
     () => ({
       config: { duration: 2400 },
