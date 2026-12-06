@@ -390,11 +390,14 @@ export const UserMention = ({
       renderPopout={
         renderPopout != null
           ? () => renderPopout({ type: 'user', userId: user.id, guildId, channelId: channelId ?? null })
-          : resolvers.getUserProfile != null
-            ? ({ closePopout }) => (
-                <UserPopout user={user} guildId={guildId} channelId={channelId ?? null} closePopout={closePopout} />
-              )
-            : undefined
+          : actions.renderUserPopout != null
+            ? ({ closePopout }) =>
+                actions.renderUserPopout?.({ user, guildId, channelId: channelId ?? null, closePopout })
+            : resolvers.getUserProfile != null
+              ? ({ closePopout }) => (
+                  <UserPopout user={user} guildId={guildId} channelId={channelId ?? null} closePopout={closePopout} />
+                )
+              : undefined
       }
     >
       {(props) =>

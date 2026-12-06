@@ -2,6 +2,7 @@ import { memo, useMemo, useRef, useState, type MouseEventHandler, type ReactNode
 import clsx from 'clsx';
 import { Clickable, H, Tooltip, type PopoutTriggerProps } from '@discord-mana/components';
 import { BellZIcon } from '@discord-mana/icons';
+import { useMessageActions } from '../MessageComponents/MessageActions';
 import {
   createResolver,
   useMessageResolvers,
@@ -151,6 +152,7 @@ export const MessageHeader = memo(
     className,
   }: MessageHeaderProps) => {
     const resolvers = useMessageResolvers();
+    const { renderUserPopout } = useMessageActions();
     const resolver = createResolver(resolvers, message.resolved);
     const user = resolver.user(message.author.id) ?? message.author;
     const avatarSrc = useMemo(() => resolver.avatarURL(user, AVATAR_SIZE), [resolver, user]);
@@ -183,14 +185,21 @@ export const MessageHeader = memo(
     const timestampId = getMessageTimestampId(message);
     const usernameRef = useRef<HTMLElement>(null);
     const avatarRef = useRef<HTMLImageElement>(null);
-    // The built-in user popout is opt-in: it needs the profile data.
-    const hasPopout = resolvers.getUserProfile != null;
+    // The built-in user popout is opt-in: it needs the profile data (or a popout of the app's own).
+    const hasPopout = resolvers.getUserProfile != null || renderUserPopout != null;
+    // The client knows a message's server from its channel.
+    const guildId = message.guild_id ?? resolver.channel(message.channel_id)?.guild_id ?? null;
     const popoutProps = {
       user,
-      guildId: message.guild_id ?? null,
+      guildId,
       channelId: message.channel_id,
       position: 'right' as const,
       clickTrap: true,
+      renderPopout:
+        renderUserPopout != null
+          ? ({ closePopout }: { closePopout: () => void }) =>
+              renderUserPopout({ user, guildId, channelId: message.channel_id, closePopout })
+          : undefined,
     };
     return (
       <>

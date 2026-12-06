@@ -1,5 +1,6 @@
 import { createContext, useContext, type MouseEvent, type ReactNode } from 'react';
 import type { SystemMessageActions } from '../SystemMessage/SystemMessageActions';
+import type { APIProfileUser } from '../UserProfile/types';
 import type { ComponentButtonSKU } from './ComponentButton';
 
 // What clicking things in a message does outside the bot's interactions. The client opens links behind its
@@ -25,6 +26,20 @@ export interface MessageActions extends SystemMessageActions {
    * opens anything.
    */
   renderMarkdownPopout?: (target: MarkdownPopoutTarget) => ReactNode;
+  /**
+   * Content for the popout a message's author (name or avatar) and user mentions open, e.g. `UserPopout` with
+   * `disableUserProfileLink`. Without it, they open the built-in `UserPopout` when the resolvers have
+   * `getUserProfile`. `renderMarkdownPopout` wins for mentions.
+   */
+  renderUserPopout?: (target: UserPopoutTarget) => ReactNode;
+}
+
+/** The user an author or a mention opens a popout for. */
+export interface UserPopoutTarget {
+  user: APIProfileUser;
+  guildId: string | null;
+  channelId: string | null;
+  closePopout: () => void;
 }
 
 /** The mention a markdown popout is for. */
