@@ -86,6 +86,7 @@ const TextAreaFixture = ({ fixture }: { fixture: string }) => {
   return (
     <div style={{ width: '100%', maxWidth: 640 }}>
       <ChannelTextArea
+        key={fixture}
         type={data.type ?? 'NORMAL'}
         defaultValue={data.value ?? ''}
         onChange={(value) => {
