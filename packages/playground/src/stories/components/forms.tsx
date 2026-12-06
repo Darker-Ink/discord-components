@@ -238,7 +238,12 @@ const forms: StoryGroup = {
       component: CustomColorPickerStory,
       controls: {
         value: { label: 'Initial Value', type: 'color', defaultValue: '#5865f2' },
-        eagerUpdate: { label: 'Eager Update', type: 'boolean', defaultValue: false },
+        eagerUpdate: {
+          label: 'Eager Update',
+          type: 'boolean',
+          defaultValue: false,
+          hint: 'Reports the color while dragging instead of when the drag ends.',
+        },
         showEyeDropper: { label: 'Show Eye Dropper', type: 'boolean', defaultValue: false },
         suggestedColors: { label: 'Suggested Colors', type: 'boolean', defaultValue: false },
       },

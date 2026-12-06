@@ -128,7 +128,12 @@ const legacy: StoryGroup = {
         color: { label: 'Color', type: 'select', defaultValue: 'BRAND', options: keyOptions(ButtonColors) },
         size: { label: 'Size', type: 'select', defaultValue: 'MEDIUM', options: keyOptions(ButtonSizes) },
         fullWidth: { label: 'Full Width', type: 'boolean', defaultValue: false },
-        grow: { label: 'Grow', type: 'boolean', defaultValue: true },
+        grow: {
+          label: 'Grow',
+          type: 'boolean',
+          defaultValue: true,
+          hint: 'Lets the button widen to fit a long label.',
+        },
         disabled: { label: 'Disabled', type: 'boolean', defaultValue: false },
         submitting: { label: 'Submitting', type: 'boolean', defaultValue: false },
       },

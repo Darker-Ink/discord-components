@@ -55,7 +55,6 @@ EmojiStory.displayName = 'EmojiStory';
 interface MessageTimestampStoryProps {
   timestamp: string;
   compact: boolean;
-  cozyAlt: boolean;
   isInline: boolean;
 }
 
@@ -130,7 +129,6 @@ const messageParts: StoryGroup = {
       controls: {
         timestamp: { label: 'Timestamp', type: 'text', defaultValue: '2026-11-26T16:20:00.000Z' },
         compact: { label: 'Compact', type: 'boolean', defaultValue: false },
-        cozyAlt: { label: 'Cozy Alt', type: 'boolean', defaultValue: false },
         isInline: { label: 'Inline', type: 'boolean', defaultValue: false },
       },
     },
