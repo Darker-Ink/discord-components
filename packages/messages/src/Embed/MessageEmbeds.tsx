@@ -3,6 +3,8 @@ import { MaskedLink } from '../MaskedLink';
 import type { ObscureReason } from '../media/constants';
 import { useMediaContext } from '../media/MediaContext';
 import { MediaImage, MediaVideoWithAltText, type MediaImageProps } from '../media/MediaRenderers/MediaRenderers';
+import { ObscuredContent, ObscuredContentTypes } from '../media/ObscuredContent/ObscuredContent';
+import { ComponentEmbed } from './ComponentEmbed';
 import { createEmbeds, NON_EMBED_TYPES } from './createEmbed';
 import { Embed, type EmbedProps } from './Embed';
 import type {
@@ -12,6 +14,7 @@ import type {
   RenderImageComponent,
   RenderVideoComponent,
 } from './renderProps';
+import type { MessageComponent } from '../MessageComponents/types';
 import { EmbedType, type APIEmbed, type EmbedMessage, type MessageEmbed } from './types';
 
 const DISCORD_URL = '^https?://(?:canary\\.|ptb\\.|www\\.)?discord(?:app)?\\.com';
@@ -41,12 +44,15 @@ const isDiscordCardEmbed = ({ type, url }: MessageEmbed) =>
     GAME_URL,
   ].some((pattern) => pattern.test(url));
 
-/** Embeds the client draws as an embed (others are app cards, gifts or Components v2 embeds). */
+/** Embeds the client draws (as an embed, or as a component embed); the others are app cards or gifts. */
 export const isRenderableEmbed = (embed: MessageEmbed) =>
   !(embed.type != null && NON_EMBED_TYPES.has(embed.type)) &&
   !isDiscordCardEmbed(embed) &&
-  embed.type !== EmbedType.Gift &&
-  embed.type !== EmbedType.Components;
+  embed.type !== EmbedType.Gift;
+
+/** A website's component embed: a `components` embed that still has its Container. */
+export const isComponentEmbed = (embed: MessageEmbed): embed is MessageEmbed & { components: MessageComponent[] } =>
+  embed.type === EmbedType.Components && embed.components != null && embed.components.length > 0;
 
 export interface EmbedMarkdownContext {
   embed: MessageEmbed;
@@ -134,6 +140,30 @@ export const MessageEmbeds = ({
   return embeds.map((embed, index) => {
     if (!isRenderableEmbed(embed)) return null;
     const obscureReason = getObscureReason?.(embed, index) ?? (hasSpoilerEmbeds ? 'spoiler' : undefined);
+    if (isComponentEmbed(embed)) {
+      const renderComponentEmbed = (hiddenSpoiler = false) => (
+        <ComponentEmbed
+          key={embed.id}
+          components={embed.components}
+          message={message}
+          onSuppressEmbed={onSuppressEmbeds}
+          hiddenSpoiler={hiddenSpoiler}
+        />
+      );
+      return obscureReason != null ? (
+        <ObscuredContent
+          key={embed.id}
+          type={ObscuredContentTypes.EMBED}
+          reason={obscureReason}
+          isSingleMosaicItem
+          containerStyles={{ width: 'fit-content' }}
+        >
+          {renderComponentEmbed}
+        </ObscuredContent>
+      ) : (
+        renderComponentEmbed()
+      );
+    }
     return (
       <Embed
         key={embed.id}

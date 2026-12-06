@@ -1,5 +1,7 @@
 // Embed types as the REST API and gateway send them (discord-api-types naming).
 
+import type { APIMessageComponent, MessageComponent } from '../MessageComponents/types';
+
 export const EmbedType = {
   Image: 'image',
   Video: 'video',
@@ -99,6 +101,8 @@ export interface APIEmbed {
   provider?: APIEmbedProvider;
   author?: APIEmbedAuthor;
   fields?: APIEmbedField[];
+  /** `components` embeds (a website's component embed): the single Container that makes up the preview. */
+  components?: APIMessageComponent[];
   reference_id?: string;
   flags?: number;
   content_scan_version?: number;
@@ -182,6 +186,8 @@ export interface MessageEmbed {
   video?: EmbedMedia;
   audio?: EmbedAudio;
   fields: EmbedField[];
+  /** `components` embeds: the converted components, or undefined when none are left. */
+  components?: MessageComponent[];
 }
 
 /** The message an embed belongs to, as far as embeds need it. */

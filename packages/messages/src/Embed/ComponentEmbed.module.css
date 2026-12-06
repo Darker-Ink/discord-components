@@ -1,0 +1,24 @@
+.componentEmbedContainer {
+  position: relative;
+}
+.componentEmbedContainer.isHidden {
+  filter: blur(var(--custom-embed-spoiler-blur-radius, 44px));
+  pointer-events: none;
+  transition: filter 0.1s ease-out;
+}
+.embedSuppressButton {
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  inset-inline-end: -20px;
+  opacity: 0;
+  padding: 2px;
+  position: absolute;
+  top: -2px;
+}
+.componentEmbedContainer:focus-within .embedSuppressButton,
+:global(.mouse-mode) .componentEmbedContainer:hover .embedSuppressButton {
+  opacity: 1;
+}
+.embedSuppressButton:hover {
+  color: var(--interactive-text-hover);
+}

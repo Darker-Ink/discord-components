@@ -27,6 +27,7 @@ export {
 export {
   MessageEmbeds,
   isRenderableEmbed,
+  isComponentEmbed,
   renderEmbedLink,
   renderEmbedImage,
   renderEmbedVideo,
@@ -34,4 +35,5 @@ export {
   type EmbedMarkdownContext,
   type RenderEmbedMarkdown,
 } from './MessageEmbeds';
+export { ComponentEmbed, type ComponentEmbedProps } from './ComponentEmbed';
 export { DEFAULT_EMBED_I18N, EmbedI18nContext, useEmbedI18n, type EmbedI18n } from './embedI18n';

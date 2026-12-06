@@ -8,6 +8,7 @@ import {
   type EmbedMedia,
   type MessageEmbed,
 } from './types';
+import { createComponents } from '../MessageComponents/createComponents';
 
 const SKETCHFAB_PROVIDER = /sketchfab/i;
 const SKETCHFAB_URL = /^https:\/\/sketchfab\.com/i;
@@ -165,6 +166,10 @@ export const createEmbed = (
     record.type != null && EMBED_TYPES_WITH_FIELDS.has(record.type)
       ? (embed.fields ?? []).map(({ name, value, inline }) => ({ rawName: name, rawValue: value, inline }))
       : [];
+  if (embed.components != null) {
+    const components = createComponents(embed.components);
+    record.components = components.length > 0 ? components : undefined;
+  }
   return record;
 };
 
