@@ -31,7 +31,6 @@ const MANA_GROUP_ORDER = [
   'Forms',
   'FloatingLayer',
   'Rive Animations',
-  'Animated Asset',
 ];
 
 const byOrder = (order: string[]) => (a: StoryGroup, b: StoryGroup) => {
