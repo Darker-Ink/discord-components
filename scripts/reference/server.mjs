@@ -1,7 +1,7 @@
 // Serves Discord's own modules from .cache so the original components can be rendered in a browser
 // and compared against ours.
 //
-//   node scripts/reference/server.mjs [port]
+//   node scripts/reference/server.mjs [port]      (REFERENCE_ROOT=.cache/build-new serves another downloaded build)
 //
 //   /                     blank page with the webpack runtime, all boot stylesheets and window.ref helpers
 //   /story/<collection>/<story-id>?prop=value
@@ -13,7 +13,7 @@ import http from 'node:http';
 import path from 'node:path';
 import * as acorn from 'acorn';
 
-const ROOT = path.resolve('.cache');
+const ROOT = path.resolve(process.env.REFERENCE_ROOT ?? '.cache');
 const ASSETS = path.join(ROOT, 'assets');
 const MODULES = path.join(ROOT, 'modules');
 const PORT = Number(process.argv[2] ?? 5174);
