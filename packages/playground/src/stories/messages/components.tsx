@@ -7,6 +7,7 @@ import {
   MessageFlags,
   MessageListItem,
   openInteractionModal,
+  type APICollapsibleComponent,
   type APIMessage,
   type APIMessageComponentInteractionData,
   type APIMessageTopLevelComponent,
@@ -333,6 +334,31 @@ const ComponentsV2Story = ({
           },
           { type: 13, file: { url: `${ASSETS}/audio.mp3` }, name: 'release-notes.txt', size: 12345 },
           {
+            type: 24,
+            items: [
+              {
+                label: 'What changed?',
+                description: 'Collapsibles open and close in place',
+                components: [{ type: 10, content: 'A new dashboard, faster reminders and fewer bugs.' }],
+              },
+            ],
+          },
+          {
+            type: 9,
+            components: [{ type: 10, content: 'Or end with an overflow menu of more actions.' }],
+            accessory: {
+              type: 25,
+              groups: [
+                {
+                  components: [
+                    { type: 26, style: 1, label: 'Remind me', custom_id: 'remind' },
+                    { type: 26, style: 3, label: 'Open changelog', url: 'https://discord.com' },
+                  ],
+                },
+              ],
+            },
+          },
+          {
             type: 1,
             components: [
               { type: 2, style: 1, label: 'Upgrade', custom_id: 'upgrade' },
@@ -346,6 +372,122 @@ const ComponentsV2Story = ({
 );
 
 ComponentsV2Story.displayName = 'ComponentsV2Story';
+
+const CollapsibleStory = ({
+  label,
+  description,
+  expanded,
+  inContainer,
+}: {
+  label: string;
+  description: string;
+  expanded: boolean;
+  inContainer: boolean;
+}) => {
+  const collapsible: APICollapsibleComponent = {
+    type: 24,
+    items: [
+      {
+        label,
+        description: description === '' ? undefined : description,
+        expanded,
+        components: [
+          { type: 10, content: 'Collapsible items hold any content component: text, sections, media and rows.' },
+          {
+            type: 1,
+            components: [
+              { type: 2, style: 1, label: 'Got it', custom_id: 'got-it' },
+              { type: 2, style: 5, label: 'Learn more', url: 'https://discord.com' },
+            ],
+          },
+        ],
+      },
+      {
+        label: 'Several items can be open at once',
+        components: [{ type: 10, content: 'Each item opens and closes on its own.' }],
+      },
+    ],
+  };
+  return (
+    <ComponentsMessage
+      v2
+      components={
+        inContainer ? [{ type: 17, components: [{ type: 10, content: '## Help' }, collapsible] }] : [collapsible]
+      }
+    />
+  );
+};
+
+CollapsibleStory.displayName = 'CollapsibleStory';
+
+const MENU_PLACEMENTS = [
+  { label: 'Section accessory', value: 'section' },
+  { label: 'Action row', value: 'row' },
+];
+
+const OverflowMenuStory = ({
+  placement,
+  emoji,
+  danger,
+  groupLabel,
+}: {
+  placement: string;
+  emoji: boolean;
+  danger: boolean;
+  groupLabel: string;
+}) => {
+  const menu = {
+    type: 25 as const,
+    groups: [
+      {
+        components: [
+          {
+            type: 26 as const,
+            style: 1 as const,
+            label: 'Edit',
+            custom_id: 'edit',
+            emoji: emoji ? { name: '✏️' } : undefined,
+          },
+          {
+            type: 26 as const,
+            style: 1 as const,
+            label: 'Duplicate',
+            description: 'Copies every setting',
+            custom_id: 'duplicate',
+          },
+          { type: 26 as const, style: 1 as const, label: 'Archive', custom_id: 'archive', disabled: true },
+        ],
+      },
+      {
+        label: groupLabel === '' ? undefined : groupLabel,
+        components: [
+          { type: 26 as const, style: 3 as const, label: 'Open dashboard', url: 'https://discord.com' },
+          danger
+            ? { type: 26 as const, style: 2 as const, label: 'Delete', custom_id: 'delete' }
+            : { type: 26 as const, style: 1 as const, label: 'Share', custom_id: 'share' },
+        ],
+      },
+    ],
+  };
+  return (
+    <ComponentsMessage
+      v2
+      components={
+        placement === 'row'
+          ? [
+              { type: 10, content: '**Game night** on Friday at 8pm' },
+              {
+                type: 1,
+                components: [{ type: 2, style: 1, label: 'RSVP', custom_id: 'rsvp' }, menu],
+              },
+            ]
+          : [{ type: 9, components: [{ type: 10, content: '**Game night**\nFriday at 8pm' }], accessory: menu }]
+      }
+    />
+  );
+};
+
+OverflowMenuStory.displayName = 'OverflowMenuStory';
 
 const DEMO_MODAL = {
   title: 'Bug report',
@@ -468,7 +610,7 @@ const components: StoryGroup = {
       name: 'Components v2',
       id: 'components-v2',
       component: ComponentsV2Story,
-      docs: 'A Components v2 message: Text Display, Container, Section with thumbnail or button, Separator, Media Gallery, File and an action row.',
+      docs: 'A Components v2 message: Text Display, Container, Section with thumbnail, button or overflow menu, Separator, Media Gallery, File, Collapsible and an action row.',
       controls: {
         accentColor: { label: 'Accent color', type: 'color', defaultValue: '#5865f2' },
         spoiler: { label: 'Spoiler container', type: 'boolean', defaultValue: false },
@@ -482,6 +624,30 @@ const components: StoryGroup = {
             { label: 'Large', value: 2 },
           ],
         },
+      },
+    },
+    {
+      name: 'Collapsible',
+      id: 'component-collapsible',
+      component: CollapsibleStory,
+      docs: 'Items that open and close in place (type 24, not documented yet). Inside a container they lose their box and use dividers.',
+      controls: {
+        label: { label: 'Label', type: 'text', defaultValue: 'What can this bot do?' },
+        description: { label: 'Description', type: 'text', defaultValue: 'Tap to read more' },
+        expanded: { label: 'Starts open', type: 'boolean', defaultValue: true },
+        inContainer: { label: 'In a container', type: 'boolean', defaultValue: false },
+      },
+    },
+    {
+      name: 'Overflow Menu',
+      id: 'component-overflow-menu',
+      component: OverflowMenuStory,
+      docs: 'A "more" button with a menu of the app’s actions (type 25 with menu action items, type 26; not documented yet). Items call onInteraction like buttons; link items open their URL.',
+      controls: {
+        placement: { label: 'Placement', type: 'select', defaultValue: 'section', options: MENU_PLACEMENTS },
+        emoji: { label: 'Emoji', type: 'boolean', defaultValue: true },
+        danger: { label: 'Danger item', type: 'boolean', defaultValue: true },
+        groupLabel: { label: 'Group label', type: 'text', defaultValue: 'More' },
       },
     },
     {
