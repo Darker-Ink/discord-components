@@ -16,7 +16,8 @@ import {
   UserProfileModal,
   ActivityFlags,
   ActivityTypes,
-  openUserProfileModal,
+  useOpenUserProfileModal,
+  type OpenUserProfileModalOptions,
   type APIActivity,
   type APIMessage,
   type APIPresence,
@@ -949,6 +950,14 @@ const ASSET_RESOLVERS: MessageResolvers = {
   getApplicationIconURL: () => `${ASSETS}/icon.png`,
 };
 
+/** Opens the full profile on the modal stack, with the story's resolvers and actions. */
+const OpenProfileButton = ({ options }: { options: OpenUserProfileModalOptions }) => {
+  const openProfile = useOpenUserProfileModal();
+  return <Button text="Open the full profile" onClick={() => openProfile(options)} />;
+};
+
+OpenProfileButton.displayName = 'OpenProfileButton';
+
 const DirectPropsStory = ({
   activity,
   status,
@@ -1013,11 +1022,8 @@ const DirectPropsStory = ({
               showNote={showNote}
               renderMessageInput={actions ? renderMessageInput : undefined}
             />
-            <Button
-              text="Open the full profile"
-              onClick={() =>
-                openUserProfileModal({ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id, showNote })
-              }
+            <OpenProfileButton
+              options={{ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id, showNote }}
             />
           </WithLog>
         </UserProfileActionsContext.Provider>
@@ -1157,7 +1163,7 @@ const userProfile: StoryGroup = {
       name: 'Data From Props',
       id: 'user-profile-props',
       component: DirectPropsStory,
-      docs: 'UserPopout, UserProfileModal and openUserProfileModal take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect and avatar decoration as props; a prop left out falls back to its resolver. showNote hides the note. Only the image URLs come from resolvers here.',
+      docs: 'UserPopout, UserProfileModal and openUserProfileModal (useOpenUserProfileModal here) take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect and avatar decoration as props; a prop left out falls back to its resolver. showNote hides the note. Only the image URLs come from resolvers here.',
       controls: {
         activity: {
           label: 'Activity',
