@@ -105,7 +105,7 @@ const FlexStory = ({ direction, justify, align, wrap, items }: FlexStoryProps) =
   >
     {Array.from({ length: items }, (_, index) => (
       <Flex.Child key={index} grow={0}>
-        <div className={styles.box} style={{ minHeight: 40 + (index % 3) * 12 }}>
+        <div className={styles.box} style={{ minHeight: 40 + (index % 3) * 12, minWidth: 40 }}>
           {index + 1}
         </div>
       </Flex.Child>

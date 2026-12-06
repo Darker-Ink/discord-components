@@ -17,7 +17,6 @@ import {
   type GradientColorName,
   type ScrollbarGutter,
   type ScrollerOrientation,
-  type ScrollerOverflow,
   type StackAlign,
   type StackDirection,
   type StackJustify,
@@ -54,10 +53,13 @@ interface StackStoryProps {
   items: number;
 }
 
+// The row lets a stack that isn't full width shrink to its content.
 const StackStory = ({ items, ...props }: StackStoryProps) => (
-  <Stack {...props} className={styles.frame}>
-    <Boxes count={items} />
-  </Stack>
+  <div className={styles.stackRow}>
+    <Stack {...props} className={styles.stackFrame}>
+      <Boxes count={items} />
+    </Stack>
+  </div>
 );
 
 StackStory.displayName = 'StackStory';
@@ -70,7 +72,9 @@ interface CardStoryProps {
 
 const CardStory = ({ type, outline, text }: CardStoryProps) => (
   <Card type={CardTypes[type] as CardType} outline={outline} style={{ padding: 16, maxWidth: 400 }}>
-    <Text variant="body-md/normal">{text}</Text>
+    <Text variant="body-md/normal" color="none">
+      {text}
+    </Text>
   </Card>
 );
 
@@ -89,14 +93,15 @@ DividerStory.displayName = 'DividerStory';
 const SCROLLERS = { ScrollerThin, ScrollerAuto, ScrollerNone };
 const ADVANCED_SCROLLERS = { AdvancedScrollerThin, AdvancedScrollerAuto, AdvancedScrollerNone };
 
-const ScrollerRows = ({ orientation }: { orientation: ScrollerOrientation }) =>
+// Horizontal scrollers get a row of boxes; "auto" gets rows wider than the scroller, so both axes scroll.
+const ScrollerRows = ({ orientation, rows }: { orientation: ScrollerOrientation; rows: number }) =>
   orientation === 'horizontal' ? (
     <div className={styles.horizontalRow}>
-      <Boxes count={24} />
+      <Boxes count={rows} />
     </div>
   ) : (
-    Array.from({ length: 30 }, (_, index) => (
-      <div key={index} className={styles.scrollerRow}>
+    Array.from({ length: rows }, (_, index) => (
+      <div key={index} className={styles.scrollerRow} style={orientation === 'auto' ? { width: 600 } : undefined}>
         Row {index + 1}
       </div>
     ))
@@ -104,16 +109,17 @@ const ScrollerRows = ({ orientation }: { orientation: ScrollerOrientation }) =>
 
 interface ScrollerStoryProps {
   scroller: keyof typeof SCROLLERS;
+  rows: number;
   orientation: ScrollerOrientation;
   fade: boolean;
   scrollbarGutter: ScrollbarGutter;
 }
 
-const ScrollerStory = ({ scroller, ...props }: ScrollerStoryProps) => {
+const ScrollerStory = ({ scroller, rows, ...props }: ScrollerStoryProps) => {
   const Scroller = SCROLLERS[scroller];
   return (
     <Scroller {...props} className={styles.scroller}>
-      <ScrollerRows orientation={props.orientation} />
+      <ScrollerRows orientation={props.orientation} rows={rows} />
     </Scroller>
   );
 };
@@ -122,14 +128,13 @@ ScrollerStory.displayName = 'ScrollerStory';
 
 interface AdvancedScrollerStoryProps extends Omit<ScrollerStoryProps, 'scroller'> {
   scroller: keyof typeof ADVANCED_SCROLLERS;
-  overflow: ScrollerOverflow;
 }
 
-const AdvancedScrollerStory = ({ scroller, ...props }: AdvancedScrollerStoryProps) => {
+const AdvancedScrollerStory = ({ scroller, rows, ...props }: AdvancedScrollerStoryProps) => {
   const Scroller = ADVANCED_SCROLLERS[scroller];
   return (
     <Scroller {...props} className={styles.scroller}>
-      <ScrollerRows orientation={props.orientation} />
+      <ScrollerRows orientation={props.orientation} rows={rows} />
     </Scroller>
   );
 };
@@ -194,6 +199,22 @@ const orientationControl = {
   options: valueOptions(['vertical', 'horizontal', 'auto']),
 };
 
+// ScrollerNone hides its scrollbar, so there is nothing to fade or reserve space for.
+const hasScrollbar = (props: Record<string, unknown>) => !String(props.scroller).endsWith('None');
+
+const scrollbarControls = {
+  // Few enough rows to fit show the difference the gutter makes.
+  rows: { label: 'Rows', type: 'slider' as const, defaultValue: 30, minValue: 1, maxValue: 50 },
+  fade: { label: 'Fade', type: 'boolean' as const, defaultValue: false, isVisible: hasScrollbar },
+  scrollbarGutter: {
+    label: 'Scrollbar Gutter',
+    type: 'select' as const,
+    defaultValue: 'stable',
+    options: gutterOptions,
+    isVisible: hasScrollbar,
+  },
+};
+
 const layout: StoryGroup = {
   title: 'Layout',
   stories: [
@@ -221,7 +242,12 @@ const layout: StoryGroup = {
           defaultValue: 'start',
           options: valueOptions(['start', 'end', 'center', 'space-around', 'space-between']),
         },
-        wrap: { label: 'Wrap', type: 'boolean', defaultValue: false },
+        wrap: {
+          label: 'Wrap',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: (props) => String(props.direction).startsWith('horizontal'),
+        },
         padding: { label: 'Padding', type: 'select', defaultValue: 0, options: valueOptions(SPACES) },
         fullWidth: { label: 'Full Width', type: 'boolean', defaultValue: true },
         items: { label: 'Items', type: 'slider', defaultValue: 4, minValue: 1, maxValue: 12 },
@@ -233,7 +259,13 @@ const layout: StoryGroup = {
       component: CardStory,
       controls: {
         type: { label: 'Type', type: 'select', defaultValue: 'PRIMARY', options: keyOptions(CardTypes) },
-        outline: { label: 'Outline', type: 'boolean', defaultValue: false },
+        // Primary cards keep their background with an outline; custom cards have none to remove.
+        outline: {
+          label: 'Outline',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: (props) => props.type !== 'PRIMARY' && props.type !== 'CUSTOM',
+        },
         text: { label: 'Text', type: 'text', defaultValue: LOREM },
       },
     },
@@ -250,8 +282,7 @@ const layout: StoryGroup = {
       controls: {
         scroller: { label: 'Scroller', type: 'select', defaultValue: 'ScrollerThin', options: keyOptions(SCROLLERS) },
         orientation: orientationControl,
-        fade: { label: 'Fade', type: 'boolean', defaultValue: false },
-        scrollbarGutter: { label: 'Scrollbar Gutter', type: 'select', defaultValue: 'stable', options: gutterOptions },
+        ...scrollbarControls,
       },
     },
     {
@@ -266,14 +297,7 @@ const layout: StoryGroup = {
           options: keyOptions(ADVANCED_SCROLLERS),
         },
         orientation: orientationControl,
-        overflow: {
-          label: 'Overflow',
-          type: 'select',
-          defaultValue: 'scroll',
-          options: valueOptions(['scroll', 'auto']),
-        },
-        fade: { label: 'Fade', type: 'boolean', defaultValue: false },
-        scrollbarGutter: { label: 'Scrollbar Gutter', type: 'select', defaultValue: 'stable', options: gutterOptions },
+        ...scrollbarControls,
       },
     },
     {

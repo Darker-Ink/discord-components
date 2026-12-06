@@ -19,6 +19,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   height: 240px;
+  max-width: 100%;
   width: 360px;
 }
 .scrollerRow {
@@ -46,6 +47,7 @@
 .gradient {
   border-radius: var(--radius-md);
   height: 200px;
+  max-width: 100%;
   padding: var(--space-16);
   width: 360px;
 }
@@ -88,8 +90,10 @@
   padding: var(--space-16);
 }
 .headerBar {
-  background: var(--background-base-lower);
-  width: 600px;
+  /* A backdrop that differs from the bar's own background, so a transparent bar shows. */
+  background: linear-gradient(90deg, var(--background-brand), var(--background-base-lowest));
+  max-width: 600px;
+  width: 100%;
 }
 .navRail {
   background: var(--background-base-lowest);
@@ -109,5 +113,27 @@
 }
 .media {
   max-width: 560px;
+  width: 100%;
+}
+.popoutStage {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 360px;
+  width: 100%;
+}
+.stackFrame {
+  border: 1px dashed var(--border-normal);
+  border-radius: var(--radius-sm);
+  /* Taller than the boxes so justify has room along a vertical stack too. */
+  min-height: 360px;
+}
+.levelTag {
+  flex: none;
+  width: 24px;
+}
+.stackRow {
+  align-items: flex-start;
+  display: flex;
   width: 100%;
 }

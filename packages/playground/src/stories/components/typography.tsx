@@ -1,3 +1,5 @@
+import { useState, type ReactNode } from 'react';
+import clsx from 'clsx';
 import {
   Anchor,
   H,
@@ -22,14 +24,44 @@ interface HeadingStoryProps {
   forceLevel: number | undefined;
 }
 
+// Shows which element (h1–h6) the heading inside it rendered, since the level isn't visible otherwise.
+const LevelTag = ({ children }: { children: ReactNode }) => {
+  const [tag, setTag] = useState<string | null>(null);
+  return (
+    <Stack direction="horizontal" gap={12} align="baseline">
+      <Text variant="mono-md/normal" color="text-muted" className={styles.levelTag}>
+        {tag}
+      </Text>
+      <div ref={(element) => setTag(element?.querySelector('h1, h2, h3, h4, h5, h6')?.tagName.toLowerCase() ?? null)}>
+        {children}
+      </div>
+    </Stack>
+  );
+};
+
+LevelTag.displayName = 'LevelTag';
+
 // Each HeadingLevel nests the next heading one level deeper (h1 → h2 → h3).
 const HeadingStory = ({ variant, text, forceLevel }: HeadingStoryProps) => (
-  <HeadingLevel forceLevel={forceLevel}>
+  // An emptied number field reads as 0, which isn't a level.
+  <HeadingLevel forceLevel={forceLevel != null && forceLevel >= 1 ? Math.floor(forceLevel) : undefined}>
     <Stack gap={12}>
-      <Heading variant={variant}>{text}</Heading>
-      <HeadingLevel component={<Heading variant="heading-md/semibold">Nested section</Heading>}>
-        <Heading variant="heading-sm/semibold">Deeper section</Heading>
-        <H style={{ color: 'var(--text-default)', margin: 0 }}>Plain H at the same level</H>
+      <LevelTag>
+        <Heading variant={variant}>{text}</Heading>
+      </LevelTag>
+      <HeadingLevel
+        component={
+          <LevelTag>
+            <Heading variant="heading-md/semibold">Nested section</Heading>
+          </LevelTag>
+        }
+      >
+        <LevelTag>
+          <Heading variant="heading-sm/semibold">Deeper section</Heading>
+        </LevelTag>
+        <LevelTag>
+          <H style={{ color: 'var(--text-default)', margin: 0 }}>Plain H at the same level</H>
+        </LevelTag>
       </HeadingLevel>
     </Stack>
   </HeadingLevel>
@@ -85,7 +117,10 @@ interface MarqueeTextStoryProps {
 
 // The text scrolls on hover when it doesn't fit its container.
 const MarqueeTextStory = ({ variant, text, width }: MarqueeTextStoryProps) => (
-  <div className={styles.frame} style={{ width, padding: 8, color: 'var(--text-default)' }}>
+  <div
+    className={clsx(styles.frame, MarqueeText.rowClassName)}
+    style={{ width, maxWidth: '100%', padding: 8, color: 'var(--text-default)' }}
+  >
     <MarqueeText variant={variant}>{text}</MarqueeText>
   </div>
 );
