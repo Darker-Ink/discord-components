@@ -798,9 +798,10 @@ WithLog.displayName = 'WithLog';
 const UserPopoutStory = ({
   inGuild,
   showNote,
+  showStatus,
   actions,
   ...variantProps
-}: { inGuild: boolean; showNote: boolean; actions: boolean } & VariantControlProps) => {
+}: { inGuild: boolean; showNote: boolean; showStatus: boolean; actions: boolean } & VariantControlProps) => {
   const data = useVariantData(variantProps);
   const logged = useLoggedActions();
   return (
@@ -811,6 +812,7 @@ const UserPopoutStory = ({
           currentUser={ME}
           guildId={inGuild ? GUILD.id : null}
           showNote={showNote}
+          showStatus={showStatus}
           renderMessageInput={actions ? renderMessageInput : undefined}
         />
       </WithLog>
@@ -823,11 +825,13 @@ UserPopoutStory.displayName = 'UserPopoutStory';
 const UserModalStory = ({
   tab,
   showNote,
+  showStatus,
   actions,
   ...variantProps
 }: {
   tab: UserProfileModalTabSection;
   showNote: boolean;
+  showStatus: boolean;
   actions: boolean;
 } & VariantControlProps) => {
   const data = useVariantData(variantProps);
@@ -845,6 +849,7 @@ const UserModalStory = ({
             guildId={GUILD.id}
             initialTabSection={tab}
             showNote={showNote}
+            showStatus={showStatus}
             transitionState={ModalTransitionState.ENTERED}
             onClose={() => setOpen(false)}
           />
@@ -966,9 +971,11 @@ const DirectPropsStory = ({
   effect,
   decoration,
   showNote,
+  showStatus,
   actions,
 }: {
   showNote: boolean;
+  showStatus: boolean;
   actions: boolean;
   activity: ActivityKind | 'none';
   status: 'online' | 'idle' | 'dnd' | 'offline';
@@ -1020,10 +1027,11 @@ const DirectPropsStory = ({
               currentUser={ME}
               guildId={GUILD.id}
               showNote={showNote}
+              showStatus={showStatus}
               renderMessageInput={actions ? renderMessageInput : undefined}
             />
             <OpenProfileButton
-              options={{ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id, showNote }}
+              options={{ ...dataProps, user: BASE_USER, currentUser: ME, guildId: GUILD.id, showNote, showStatus }}
             />
           </WithLog>
         </UserProfileActionsContext.Provider>
@@ -1119,6 +1127,12 @@ const userProfile: StoryGroup = {
           defaultValue: true,
           isVisible: ({ variant, actions }) => variant !== 'webhook' && actions === true,
         },
+        showStatus: {
+          label: 'Online status',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ variant }) => variant !== 'webhook',
+        },
       },
     },
     {
@@ -1157,13 +1171,14 @@ const userProfile: StoryGroup = {
           defaultValue: true,
           isVisible: ({ actions }) => actions === true,
         },
+        showStatus: { label: 'Online status', type: 'boolean', defaultValue: true },
       },
     },
     {
       name: 'Data From Props',
       id: 'user-profile-props',
       component: DirectPropsStory,
-      docs: 'UserPopout, UserProfileModal and openUserProfileModal (useOpenUserProfileModal here) take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect and avatar decoration as props; a prop left out falls back to its resolver. showNote hides the note. Only the image URLs come from resolvers here.',
+      docs: 'UserPopout, UserProfileModal and openUserProfileModal (useOpenUserProfileModal here) take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect and avatar decoration as props; a prop left out falls back to its resolver. showNote hides the note and showStatus the online status. Only the image URLs come from resolvers here.',
       controls: {
         activity: {
           label: 'Activity',
@@ -1174,10 +1189,12 @@ const userProfile: StoryGroup = {
             { label: 'None', value: 'none' },
           ],
         },
+        showStatus: { label: 'Online status', type: 'boolean', defaultValue: true },
         status: {
           label: 'Status',
           type: 'select',
           defaultValue: 'online',
+          isVisible: ({ showStatus }) => showStatus === true,
           options: [
             { label: 'Online', value: 'online' },
             { label: 'Idle', value: 'idle' },

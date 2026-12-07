@@ -76,6 +76,8 @@ export interface UserProfileAvatarProps {
   animateOnHover?: boolean;
   /** Shows this status instead of the presence's (previews). */
   previewStatus?: StatusType;
+  /** Shows the online status on the avatar. Defaults to `true`. */
+  showStatus?: boolean;
   avatarDecorationOverride?: APIAvatarDecorationData | null;
   /** Opens the full profile when the avatar is clicked. */
   onOpenProfile?: () => void;
@@ -95,6 +97,7 @@ export const UserProfileAvatar = ({
   avatarSize,
   animateOnHover = false,
   previewStatus,
+  showStatus = true,
   avatarDecorationOverride,
   onOpenProfile,
   onOpenAvatar,
@@ -142,11 +145,11 @@ export const UserProfileAvatar = ({
     avatarDecoration: decorationSrc,
     size: `SIZE_${avatarSize}` as AvatarSize,
     'aria-label': user.username,
-    status: isWebhook ? 'unknown' : (previewStatus ?? status),
+    status: !showStatus ? null : isWebhook ? 'unknown' : (previewStatus ?? status),
     statusBackdropColor:
       isPremium && !isWebhook ? (isThemeDark(theme) ? StatusBackdropColors.BLACK : StatusBackdropColors.WHITE) : null,
-    isMobile: isMobileOnline,
-    isVR: isVROnline,
+    isMobile: showStatus && isMobileOnline,
+    isVR: showStatus && isVROnline,
     statusTooltip: true,
     statusTooltipDelay: 300,
   } as const;

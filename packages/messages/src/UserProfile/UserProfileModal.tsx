@@ -236,11 +236,13 @@ const ProfileColumn = ({
   isCurrentUser,
   guildId,
   showNote,
+  showStatus,
   onSendMessage,
   hasEntered,
 }: {
   data: UserProfileData;
   showNote: boolean;
+  showStatus: boolean;
   isCurrentUser: boolean;
   guildId: string | null;
   onSendMessage?: () => void;
@@ -274,6 +276,7 @@ const ProfileColumn = ({
           guildId={guildId}
           member={data.member}
           presence={data.presence}
+          showStatus={showStatus}
           avatarDecorationOverride={data.avatarDecoration}
           avatarSize={avatarSize}
           onOpenAvatar={
@@ -562,6 +565,8 @@ export interface UserProfileModalProps extends UserProfileDataProps {
   renderMessageInput?: (props: UserPopoutMessageInputProps) => ReactNode;
   /** Shows the Note section. Defaults to `true`. */
   showNote?: boolean;
+  /** Shows the online status on the avatar. Defaults to `true`. */
+  showStatus?: boolean;
 }
 
 /**
@@ -578,6 +583,7 @@ export const UserProfileModal = ({
   onClose,
   onSendMessage: onSendMessageProp,
   showNote = true,
+  showStatus = true,
   ...props
 }: UserProfileModalProps) => {
   const i18n = useUserProfileI18n();
@@ -598,7 +604,7 @@ export const UserProfileModal = ({
   const onSelectFriend = (friend: UserProfileMutualFriend) => {
     onClose();
     if (actions.onOpenMutualFriend != null) actions.onOpenMutualFriend(friend);
-    else openModal({ user: friend, currentUser, guildId, channelId: props.channelId, showNote });
+    else openModal({ user: friend, currentUser, guildId, channelId: props.channelId, showNote, showStatus });
   };
   const onSelectGuild =
     actions.onOpenMutualGuild != null
@@ -655,6 +661,7 @@ export const UserProfileModal = ({
                   isCurrentUser={isCurrentUser}
                   guildId={guildId}
                   showNote={showNote}
+                  showStatus={showStatus}
                   onSendMessage={onSendMessage}
                   hasEntered={transitionState == null || transitionState === ModalTransitionState.ENTERED}
                 />

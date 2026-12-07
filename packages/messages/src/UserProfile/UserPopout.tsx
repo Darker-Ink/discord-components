@@ -89,6 +89,8 @@ export interface UserPopoutProps extends UserProfileDataProps {
   disableAutoFocus?: boolean;
   /** Shows the note: the popout's note button and the full profile's Note section. Defaults to `true`. */
   showNote?: boolean;
+  /** Shows the online status on the avatar, here and in the full profile. Defaults to `true`. */
+  showStatus?: boolean;
   onClickContainer?: () => void;
   /**
    * The DM input in the footer (e.g. slate's `ChannelTextArea` with the `USER_PROFILE` type); defaults to
@@ -383,6 +385,7 @@ export const UserPopout = ({
   disableUserProfileLink = false,
   disableAutoFocus = false,
   showNote = true,
+  showStatus = true,
   onClickContainer,
   renderMessageInput: renderMessageInputProp,
   ...props
@@ -416,6 +419,7 @@ export const UserPopout = ({
             initialTabSection: options?.tabSection,
             renderMessageInput,
             showNote,
+            showStatus,
           });
         };
   const avatarSize = USER_PROFILE_SPECS[THEME_TYPE]!.avatarSize;
@@ -476,6 +480,7 @@ export const UserPopout = ({
               guildId={guildId}
               member={data.member}
               presence={data.presence}
+              showStatus={showStatus}
               avatarDecorationOverride={data.avatarDecoration}
               avatarSize={avatarSize}
               onOpenProfile={onOpenProfile != null ? () => onOpenProfile() : undefined}

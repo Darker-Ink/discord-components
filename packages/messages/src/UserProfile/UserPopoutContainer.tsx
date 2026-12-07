@@ -25,6 +25,8 @@ export interface UserPopoutContainerProps extends Omit<PopoutProps, 'renderPopou
   disableUserProfileLink?: boolean;
   /** Shows the note in the built-in popout and the profile it opens. Defaults to `true`. */
   showNote?: boolean;
+  /** Shows the online status on the avatar in the built-in popout and the profile it opens. Defaults to `true`. */
+  showStatus?: boolean;
   /** Replaces the built-in `UserPopout`. */
   renderPopout?: (props: PopoutRenderProps) => ReactNode;
 }
@@ -41,6 +43,7 @@ export const UserPopoutContainer = ({
   renderPopout,
   children,
   showNote,
+  showStatus,
   ...rest
 }: UserPopoutContainerProps) => {
   const resolvers = useMessageResolvers();
@@ -62,6 +65,7 @@ export const UserPopoutContainer = ({
             channelId={channelId}
             disableUserProfileLink={disableUserProfileLink}
             showNote={showNote}
+            showStatus={showStatus}
             closePopout={closePopout}
           />
         ))
