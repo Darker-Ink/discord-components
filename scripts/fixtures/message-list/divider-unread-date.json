@@ -1,0 +1,12 @@
+{
+  "story": "message-list-fixtures",
+  "data": {
+    "items": [
+      {
+        "type": "divider",
+        "content": "November 26, 2026",
+        "isUnread": true
+      }
+    ]
+  }
+}

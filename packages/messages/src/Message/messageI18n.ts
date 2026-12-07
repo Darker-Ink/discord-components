@@ -126,6 +126,38 @@ export const DEFAULT_MESSAGE_I18N = {
   CALENDAR_TODAY_AT: (time: string) => `Today at ${time}`,
   CALENDAR_YESTERDAY_AT: (time: string) => `Yesterday at ${time}`,
   CALENDAR_TOMORROW_AT: (time: string) => `Tomorrow at ${time}`,
+  MESSAGE_ACTIONS: 'Message Actions',
+  REPLY: 'Reply',
+  EDIT: 'Edit',
+  FORWARD: 'Forward',
+  CREATE_THREAD: 'Create Thread',
+  VIEW_THREAD: 'View Thread',
+  DELETE: 'Delete',
+  RETRY: 'Retry',
+  MORE: 'More',
+  CLICK_TO_REACT: 'Click to react',
+  CLICK_TO_REMOVE: 'Click to remove',
+  CLICK_TO_REACT_WITH: (emojiName: string) => `Click to react with ${emojiName}`,
+  CLICK_TO_REMOVE_EMOJI: (emojiName: string) => `Click to remove ${emojiName}`,
+  NEW_MESSAGES_DIVIDER: 'new',
+  CHANNEL_WELCOME: (channelName: string) => `Welcome to ${channelName}!`,
+  CHANNEL_START: (channelName: string, topic: ReactNode): ReactNode =>
+    typeof topic === 'string'
+      ? `This is the start of the ${channelName} channel. ${topic}`
+      : createElement(Fragment, null, `This is the start of the ${channelName} channel. `, topic),
+  PRIVATE_CHANNEL_START: (channelName: string, topic: ReactNode): ReactNode =>
+    createElement(
+      Fragment,
+      null,
+      `This is the start of the ${channelName} `,
+      createElement('strong', null, 'private'),
+      typeof topic === 'string' ? ` channel. ${topic}` : ' channel. ',
+      typeof topic === 'string' ? null : topic,
+    ),
+  EDIT_CHANNEL: 'Edit Channel',
+  ADD_MEMBERS_OR_ROLES: 'Add members or roles',
+  THREAD_STARTED_BY: (username: ReactNode): ReactNode => createElement(Fragment, null, 'Started by ', username),
+  PRIVATE_THREAD_HINT: '@mention users to add them to this private thread.',
 };
 
 export type MessageI18n = typeof DEFAULT_MESSAGE_I18N;

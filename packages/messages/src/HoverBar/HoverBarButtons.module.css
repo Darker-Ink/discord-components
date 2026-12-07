@@ -1,0 +1,89 @@
+.wrapper {
+  align-items: center;
+  background-color: var(--background-surface-highest);
+  border-radius: 4px;
+  box-shadow: var(--shadow-border), var(--shadow-low);
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-flow: column;
+  height: 32px;
+  justify-content: flex-start;
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow 0.1s ease-out;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+:global(.full-motion) .wrapper:hover {
+  box-shadow: var(--shadow-border), var(--shadow-medium);
+}
+.button {
+  align-items: center;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  height: 24px;
+  justify-content: center;
+  min-width: 24px;
+  padding: 4px;
+  position: relative;
+}
+.button:hover {
+  background-color: var(--interactive-background-hover);
+  color: var(--interactive-text-hover);
+}
+.button:active {
+  background-color: var(--interactive-background-active);
+  color: var(--interactive-text-active);
+  padding-bottom: 3px;
+  padding-top: 5px;
+}
+.button.selected {
+  background-color: var(--interactive-background-selected);
+  color: var(--interactive-text-active);
+}
+.separator {
+  background-color: var(--border-subtle);
+  flex: 0 0 auto;
+  height: 100%;
+  margin: 0 4px;
+  width: 1px;
+}
+.button.disabled,
+.button.disabled:active,
+.button.disabled:hover {
+  background-color: transparent;
+  color: var(--interactive-text-default);
+  cursor: default;
+  opacity: 0.5;
+  padding: 4px;
+}
+.button.dangerous {
+  color: var(--control-critical-secondary-text-default);
+}
+.button.dangerous:hover {
+  color: var(--control-critical-secondary-text-hover);
+}
+.button.dangerous:active {
+  color: var(--control-critical-secondary-text-active);
+}
+:global(.enable-forced-colors) .wrapper {
+  border: 1px solid CanvasText;
+  height: 36px;
+}
+:global(.enable-forced-colors) .button {
+  background-color: ButtonFace;
+  border: 1px solid ButtonFace;
+  color: ButtonText;
+  height: 26px;
+  min-width: 26px;
+}
+:global(.enable-forced-colors) .button.selected,
+:global(.enable-forced-colors) .button:active,
+:global(.enable-forced-colors) .button:hover {
+  background-color: HighlightText;
+  border-color: Highlight;
+  color: Highlight;
+}

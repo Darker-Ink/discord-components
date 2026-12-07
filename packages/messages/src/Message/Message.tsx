@@ -1,6 +1,15 @@
-import { useEffect, useMemo, type MouseEventHandler, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type FocusEvent,
+  type MouseEventHandler,
+  type ReactNode,
+} from 'react';
 import clsx from 'clsx';
-import { FocusRing } from '@discord-mana/components';
+import { AccessibilityPreferencesContext, FocusRing } from '@discord-mana/components';
 import { MessageAttachments } from '../attachments/MessageAttachments';
 import { MessagePoll } from '../Poll/MessagePoll';
 import { MessageEmbeds, type RenderEmbedMarkdown } from '../Embed/MessageEmbeds';
@@ -45,6 +54,7 @@ import { ForwardedMessage, isForwardedMessage } from './ForwardedMessage';
 import { hasSystemMessageRenderer, SystemMessageContent } from '../SystemMessage/SystemMessageContent';
 import { Reactions, type ReactionsProps } from './Reactions';
 import { ThreadMessageAccessory } from './ThreadMessageAccessory';
+import { MessageHoverBarContext, MessageListHoverBar } from '../HoverBar/MessageHoverBar';
 import { MessageFlags, MessageType, type APIMessage, type APIThreadChannel } from './types';
 import accessoriesStyles from './MessageAccessories.module.css';
 import listItemStyles from './MessageListItem.module.css';
@@ -140,6 +150,15 @@ export interface MessageProps {
   thread?: APIThreadChannel | null;
   /** The thread's last message on the card (defaults to the `getThreadMostRecentMessage` resolver). */
   threadMostRecentMessage?: APIMessage | null;
+  /**
+   * The buttons over the message's top right corner (e.g. `MessageHoverBarButtons`), shown while it's hovered,
+   * focused with the keyboard, selected, or one of the bar's popouts is open.
+   */
+  hoverBar?: ReactNode;
+  /** Highlights the message as hovered, e.g. while it's being edited or its context menu is open. */
+  selected?: boolean;
+  /** Marks the message the chat input is replying to. */
+  replying?: boolean;
 }
 
 const isMentioned = (message: APIMessage, currentUserId: string | undefined) =>
@@ -257,6 +276,9 @@ const MessageBody = ({
   onClickAvatar,
   thread: threadProp,
   threadMostRecentMessage,
+  hoverBar,
+  selected = false,
+  replying = false,
 }: Omit<MessageProps, 'renderMarkdown' | 'resolvers' | 'actions'>) => {
   const i18n = useMessageI18n();
   useAriaLabels(i18n.REACTIONS);
@@ -270,6 +292,40 @@ const MessageBody = ({
   // System messages (joins, pins, boosts…) have no header; their renderer replaces the content.
   const system = isSystemMessage(message);
   const thread = threadProp !== undefined ? threadProp : message.thread;
+  const { keyboardModeEnabled } = useContext(AccessibilityPreferencesContext);
+  const [hasHovered, setHasHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hasFocused, setHasFocused] = useState(false);
+  const [openPopouts, setOpenPopouts] = useState<ReadonlySet<string>>(() => new Set());
+  const setPopoutOpen = useCallback(
+    (key: string, open: boolean) =>
+      setOpenPopouts((previous) => {
+        if (previous.has(key) === open) return previous;
+        const next = new Set(previous);
+        if (open) next.add(key);
+        else next.delete(key);
+        return next;
+      }),
+    [],
+  );
+  const hoverBarContext = useMemo(() => ({ message, setPopoutOpen }), [message, setPopoutOpen]);
+  const isSelected = selected || openPopouts.size > 0 || (keyboardModeEnabled && focused);
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const active = event.currentTarget.ownerDocument.activeElement;
+    if (event.target === event.currentTarget || event.currentTarget.contains(active)) {
+      setHasFocused(true);
+      setFocused(true);
+    }
+  };
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const active = event.currentTarget.ownerDocument.activeElement;
+    if (event.target === event.currentTarget || !event.currentTarget.contains(active)) setFocused(false);
+  };
+  // The client skips the bar on ephemeral messages.
+  const showHoverBar =
+    hoverBar != null &&
+    !hasFlag(message.flags, MessageFlags.Ephemeral) &&
+    (hasHovered || hasFocused || openPopouts.size > 0);
   return (
     <FocusRing offset={{ left: 4, right: 4 }}>
       <div
@@ -282,6 +338,8 @@ const MessageBody = ({
             [listItemStyles.ephemeral]: hasFlag(message.flags, MessageFlags.Ephemeral),
             [listItemStyles.systemMessage]: system,
             [listItemStyles.groupStart]: isGroupStart || isReply,
+            [listItemStyles.selected]: isSelected,
+            [listItemStyles.replying]: replying,
           },
           {
             [styles.wrapper]: true,
@@ -297,6 +355,9 @@ const MessageBody = ({
         aria-labelledby={getMessageLabelledBy(message)}
         aria-describedby={getMessageDescribedBy(message)}
         role="article"
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onMouseMove={hasHovered ? undefined : () => setHasHovered(true)}
       >
         {isReply && message.message_reference != null ? (
           <RepliedMessage
@@ -340,6 +401,18 @@ const MessageBody = ({
           thread={thread}
           threadMostRecentMessage={threadMostRecentMessage}
         />
+        {showHoverBar ? (
+          <div className={styles.buttonContainer}>
+            <MessageHoverBarContext.Provider value={hoverBarContext}>
+              <MessageListHoverBar
+                isHeader={(isGroupStart || isReply) && !system}
+                isReply={isReply && message.message_reference != null}
+              >
+                {hoverBar}
+              </MessageListHoverBar>
+            </MessageHoverBarContext.Provider>
+          </div>
+        ) : null}
       </div>
     </FocusRing>
   );

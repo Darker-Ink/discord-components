@@ -1,0 +1,22 @@
+{
+  "story": "message-list-fixtures",
+  "data": {
+    "items": [
+      {
+        "type": "welcome",
+        "channel": {
+          "id": "1200000000000000000",
+          "name": "info",
+          "type": 0,
+          "topic": "Server rules and announcements. Read before posting!"
+        },
+        "edit": true
+      },
+      {
+        "type": "divider",
+        "content": "November 26, 2026",
+        "isUnread": true
+      }
+    ]
+  }
+}

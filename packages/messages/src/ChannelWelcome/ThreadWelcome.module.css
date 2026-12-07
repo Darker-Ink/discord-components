@@ -1,0 +1,41 @@
+.iconWrapper {
+  align-items: center;
+  background: var(--background-mod-strong);
+  border-radius: 50%;
+  display: flex;
+  height: 64px;
+  justify-content: center;
+  margin-top: 16px;
+  width: 64px;
+}
+.icon {
+  color: var(--icon-subtle);
+  height: 32px;
+  width: 32px;
+}
+.subtitle {
+  margin-bottom: 2px;
+}
+.threadCreatorName {
+  color: var(--text-strong);
+  font-weight: var(--font-weight-semibold);
+}
+.threadCreatorName:hover {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.unknownCreatorName {
+  pointer-events: none;
+}
+.autoArchiveDuration {
+  color: var(--text-strong);
+}
+.textDivider {
+  background-color: var(--background-mod-muted);
+  border-radius: 50%;
+  display: inline-block;
+  height: 4px;
+  margin: 0 8px;
+  vertical-align: middle;
+  width: 4px;
+}

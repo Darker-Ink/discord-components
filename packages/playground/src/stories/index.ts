@@ -43,6 +43,7 @@ const manaGroups = Object.values(import.meta.glob<StoryGroup>('./mana/*.tsx', { 
 // Not part of Discord's playground: message rendering (embeds, attachments, components) has no Mana stories.
 const MESSAGE_GROUP_ORDER = [
   'Message',
+  'Message List',
   'System messages',
   'Markdown',
   'Embeds',

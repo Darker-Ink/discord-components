@@ -1,0 +1,15 @@
+{
+  "story": "message-list-fixtures",
+  "data": {
+    "items": [
+      {
+        "type": "thread-welcome",
+        "channel": {
+          "id": "1200000000000000001",
+          "name": "Old thread",
+          "type": 11
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+.buttonContainer {
+  margin-top: var(--space-12);
+}
+.showHistory {
+  margin-top: 16px;
+  width: -moz-max-content;
+  width: max-content;
+}

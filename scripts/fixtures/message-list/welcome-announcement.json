@@ -1,0 +1,17 @@
+{
+  "story": "message-list-fixtures",
+  "data": {
+    "items": [
+      {
+        "type": "welcome",
+        "channel": {
+          "id": "1200000000000000000",
+          "name": "announcements",
+          "type": 5,
+          "topic": "Server rules and announcements. Read before posting!"
+        },
+        "edit": true
+      }
+    ]
+  }
+}

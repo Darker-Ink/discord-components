@@ -21,14 +21,19 @@ const getFormatter = (locale: string, options: Intl.DateTimeFormatOptions) => {
   return format;
 };
 
-/** The client's long-format tokens (`L`, `LT`, `L LT`) map onto Intl date/time styles. */
-export const formatDate = (date: Date, format: 'L' | 'LT' | 'L LT', locale: string) => {
+/**
+ * The client's long-format tokens (`L`, `LL`, `LT`, `L LT`) map onto Intl date/time styles. `LL` is the date the
+ * chat's dividers show ("November 26, 2026").
+ */
+export const formatDate = (date: Date, format: 'L' | 'LL' | 'LT' | 'L LT', locale: string) => {
   const options: Intl.DateTimeFormatOptions =
     format === 'L'
       ? { dateStyle: 'short' }
-      : format === 'LT'
-        ? { timeStyle: 'short' }
-        : { dateStyle: 'short', timeStyle: 'short' };
+      : format === 'LL'
+        ? { dateStyle: 'long' }
+        : format === 'LT'
+          ? { timeStyle: 'short' }
+          : { dateStyle: 'short', timeStyle: 'short' };
   return getFormatter(locale, options)(date);
 };
 

@@ -1,0 +1,16 @@
+{
+  "story": "message-list-fixtures",
+  "data": {
+    "items": [
+      {
+        "type": "thread-welcome",
+        "channel": {
+          "id": "1200000000000000001",
+          "name": "Release planning",
+          "type": 11
+        },
+        "started_by": "Wumpus"
+      }
+    ]
+  }
+}

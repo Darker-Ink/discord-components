@@ -3,6 +3,8 @@ import {
   MediaContextProvider,
   MediaViewerProvider,
   Message,
+  MessageHoverBarButtons,
+  type HoverBarEmoji,
   MessageListItem,
   MessageFlags,
   MessageType,
@@ -25,7 +27,18 @@ interface MessageFixtureData {
   emoji_names?: Record<string, string>;
   /** The last message of the message's `thread`, for the thread card. */
   thread_most_recent_message?: APIMessage;
-  props?: { isInteracting?: boolean };
+  props?: { isInteracting?: boolean; selected?: boolean; replying?: boolean };
+  /** The hover bar's buttons (shown on hover); popouts render a plain box of `popout` [width, height]. */
+  hover_bar?: {
+    quick_reactions?: HoverBarEmoji[];
+    react?: boolean;
+    reply?: boolean;
+    edit?: boolean;
+    forward?: boolean;
+    thread?: boolean;
+    more?: boolean;
+    popout?: [number, number];
+  };
   /** Renders content, replies, embeds and Text Displays with @discord-mana/markdown (the reference with the client's). */
   markdown?: boolean;
 }
@@ -77,6 +90,19 @@ export const ChatList = ({ children }: { children: React.ReactNode }) => (
   <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>{children}</ol>
 );
 
+const FixturePopout = ({ size }: { size?: [number, number] }) => (
+  <div
+    style={{
+      width: size?.[0] ?? 200,
+      height: size?.[1] ?? 120,
+      background: 'var(--background-surface-higher)',
+      borderRadius: 8,
+    }}
+  />
+);
+
+FixturePopout.displayName = 'FixturePopout';
+
 const MessageFixture = ({ fixture }: { fixture: string }) => {
   const data = fixtures[fixture];
   const message = useMemo(() => (data == null ? null : { ...BASE_MESSAGE, ...data.message }), [data]);
@@ -106,6 +132,24 @@ const MessageFixture = ({ fixture }: { fixture: string }) => {
               resolvers={resolvers}
               renderMarkdown={data?.markdown ? renderMessageMarkdown : undefined}
               renderEmbedMarkdown={data?.markdown ? renderEmbedMarkdown : undefined}
+              selected={data?.props?.selected}
+              replying={data?.props?.replying}
+              hoverBar={
+                data?.hover_bar != null ? (
+                  <MessageHoverBarButtons
+                    canReact={data.hover_bar.react === true}
+                    quickReactions={data.hover_bar.quick_reactions ?? []}
+                    renderEmojiPicker={() => <FixturePopout size={data.hover_bar?.popout} />}
+                    onReply={data.hover_bar.reply ? () => {} : undefined}
+                    onEdit={data.hover_bar.edit ? () => {} : undefined}
+                    onForward={data.hover_bar.forward ? () => {} : undefined}
+                    onCreateThread={data.hover_bar.thread ? () => {} : undefined}
+                    renderMoreMenu={
+                      data.hover_bar.more ? () => <FixturePopout size={data.hover_bar?.popout} /> : undefined
+                    }
+                  />
+                ) : undefined
+              }
             />
           </MessageListItem>
         </ChatList>

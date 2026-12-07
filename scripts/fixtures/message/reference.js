@@ -202,9 +202,138 @@ async (ref, data) => {
       showReplySpine: true,
     });
   };
+  // The chat's hover bar (730276 nf, nm and nh, which aren't exported) built from the client's bar pieces
+  // (194085), with the fixture's `hover_bar`: { quick_reactions: [{ id?, name, surrogates? }], react, reply, edit,
+  // forward, thread, more, popout: [width, height] }. Popouts render a plain box of that size.
+  const hoverBar = data.hover_bar;
+  const HoverBarParts = hoverBar != null ? req('194085') : null;
+  const Popout = req('265872').Y;
+  const Text = req('834730').E;
+  const EmojiComponent = req('565645').A;
+  const hoverBarStyles = req('338373');
+  const icon = (id, name) => req(id)[name] ?? req(id).A;
+  const PopoutBox = () =>
+    h('div', {
+      style: {
+        width: hoverBar.popout?.[0] ?? 200,
+        height: hoverBar.popout?.[1] ?? 120,
+        background: 'var(--background-surface-higher)',
+        borderRadius: 8,
+      },
+    });
+  const QuickReactions = () => {
+    const mine = message.reactions.filter((reaction) => reaction.me);
+    return (hoverBar.quick_reactions ?? []).slice(0, 3).map((emoji) => {
+      const reacted = mine.find((reaction) =>
+        emoji.id != null ? reaction.emoji.id === emoji.id : reaction.emoji.name === (emoji.surrogates ?? emoji.name),
+      );
+      return h(
+        HoverBarParts.qv,
+        {
+          key: `${emoji.id ?? 0}:${emoji.name}`,
+          tooltipText: h(
+            ref.React.Fragment,
+            null,
+            h(
+              Text,
+              { variant: 'body-sm/medium', color: 'text-strong', className: hoverBarStyles.zM },
+              `:${emoji.name}:`,
+            ),
+            h(
+              Text,
+              { variant: 'body-xs/normal', color: 'text-default', className: hoverBarStyles.zM },
+              reacted != null ? 'Click to remove' : 'Click to react',
+            ),
+          ),
+          label: reacted != null ? `Click to remove ${emoji.name}` : `Click to react with ${emoji.name}`,
+          onClick: () => {},
+        },
+        h(EmojiComponent, {
+          emojiId: emoji.id,
+          emojiName: emoji.id == null ? emoji.surrogates : emoji.name,
+          animated: emoji.animated,
+          size: 'reaction',
+          alt: '',
+          className: hoverBarStyles.Zg,
+          canSelect: false,
+        }),
+      );
+    });
+  };
+  const HoverBarButtons = ({ popouts, setPopout }) => {
+    const emojiRef = ref.React.useRef(null);
+    const moreRef = ref.React.useRef(null);
+    const toggleEmoji = () => setPopout({ emojiPicker: !popouts.emojiPicker });
+    const toggleMore = () => setPopout({ moreUtilities: !popouts.moreUtilities });
+    return h(
+      ref.React.Fragment,
+      null,
+      hoverBar.react
+        ? h(
+            ref.React.Fragment,
+            null,
+            h(QuickReactions),
+            h(HoverBarParts.$$),
+            h(Popout, {
+              targetElementRef: emojiRef,
+              animation: Popout.Animation.FADE,
+              renderPopout: () => h(PopoutBox),
+              shouldShow: popouts.emojiPicker === true,
+              onRequestClose: toggleEmoji,
+              position: 'left',
+              align: 'top',
+              clickTrap: true,
+              children: () =>
+                h(HoverBarParts.qv, {
+                  ref: emojiRef,
+                  label: 'Add Reaction',
+                  icon: icon('460905', 'ReactionIcon'),
+                  onClick: toggleEmoji,
+                }),
+            }),
+          )
+        : null,
+      hoverBar.reply && !hoverBar.edit
+        ? h(HoverBarParts.qv, { label: 'Reply', icon: icon('110384', 'ArrowAngleLeftUpIcon'), onClick: () => {} })
+        : null,
+      hoverBar.edit
+        ? h(HoverBarParts.qv, { label: 'Edit', icon: icon('22231', 'PencilIcon'), onClick: () => {} })
+        : null,
+      hoverBar.forward ? h(HoverBarParts.qv, { label: 'Forward', icon: req('427209').A, onClick: () => {} }) : null,
+      hoverBar.thread && !hoverBar.forward
+        ? h(HoverBarParts.qv, { label: 'Create Thread', icon: icon('163328', 'ThreadIcon'), onClick: () => {} })
+        : null,
+      hoverBar.more
+        ? h(Popout, {
+            targetElementRef: moreRef,
+            renderPopout: () => h(PopoutBox),
+            shouldShow: popouts.moreUtilities === true,
+            onRequestClose: toggleMore,
+            position: 'left',
+            align: 'top',
+            animation: Popout.Animation.NONE,
+            children: ({ onClick, ...rest }, { isShown }) =>
+              h(HoverBarParts.qv, {
+                ref: moreRef,
+                label: 'More',
+                icon: icon('365199', 'MoreHorizontalIcon'),
+                selected: isShown,
+                onClick: toggleMore,
+                ...rest,
+              }),
+          })
+        : null,
+    );
+  };
   const ChatMessage = () => {
     const author = getAuthor(message);
     const messageProps = { message, channel, compact: false };
+    const [hasHovered, setHasHovered] = ref.React.useState(false);
+    const [popouts, setPopouts] = ref.React.useState({});
+    const setPopout = (next) => setPopouts((previous) => ({ ...previous, ...next }));
+    const popoutOpen = Object.values(popouts).some(Boolean);
+    const isReply = message.type === 19 && message.messageReference != null;
+    const showButtons = hoverBar != null && (hasHovered || popoutOpen) && !message.hasFlag(64);
     return h(
       'li',
       { id: `chat-messages-${channel.id}-${message.id}`, className: listItem.Nt, 'aria-setsize': -1 },
@@ -212,9 +341,32 @@ async (ref, data) => {
         'aria-setsize': -1,
         'aria-roledescription': 'Message',
         compact: false,
-        className: [listItem.iU, listItem.HJ, message.hasFlag(64) ? listItem.M1 : null, listItem._A]
+        className: [
+          listItem.iU,
+          listItem.HJ,
+          message.hasFlag(64) ? listItem.M1 : null,
+          listItem._A,
+          props.selected || popoutOpen ? listItem.wH : null,
+          props.replying ? listItem.$n : null,
+        ]
           .filter(Boolean)
           .join(' '),
+        onMouseMove: hoverBar != null && !hasHovered ? () => setHasHovered(true) : undefined,
+        childrenButtons: showButtons
+          ? h(
+              'div',
+              {
+                className: [listItem.Uo, hoverBarStyles.kL, hoverBarStyles.gN, isReply ? hoverBarStyles.nK : null]
+                  .filter(Boolean)
+                  .join(' '),
+                onClick: (event) => event.stopPropagation(),
+                onContextMenu: (event) => event.stopPropagation(),
+                role: 'group',
+                'aria-label': 'Message Actions',
+              },
+              h(HoverBarParts.Ay, { className: listItem.Mc }, h(HoverBarButtons, { popouts, setPopout })),
+            )
+          : undefined,
         zalgo: true,
         childrenRepliedMessage: message.type === 19 && referenced != null ? h(Reply) : undefined,
         childrenExecutedCommand:
