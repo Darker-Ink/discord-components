@@ -149,6 +149,10 @@ export const guildSchema = z.looseObject({
   name: z.string().min(1).max(100),
   icon: imageRef.nullish(),
   features: z.array(z.string().max(64)).max(100).optional(),
+  // What the server profile a server tag opens shows; the counts default to the preview's members.
+  description: z.string().max(300).nullish(),
+  approximate_member_count: int().nullish(),
+  approximate_presence_count: int().nullish(),
 });
 
 export type ValidGuild = z.infer<typeof guildSchema>;

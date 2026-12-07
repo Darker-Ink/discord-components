@@ -1,0 +1,27 @@
+.guildIconContainer,
+.guildIconV2Container {
+  display: flex;
+  justify-content: center;
+  min-width: 20px;
+}
+.guildBadge .boostedGuildIconGem {
+  transition: color 0.1s linear;
+}
+:where(.disableColor) {
+  color: var(--background-mod-muted);
+}
+.tierTooltipTitle {
+  font-weight: var(--font-weight-semibold);
+}
+.boostedGuildIconGem {
+  height: 10px;
+}
+.boostedGuildTierMutedIconWithVisibleBanner {
+  color: var(--text-muted);
+}
+.iconTierNone {
+  color: var(--opacity-white-20);
+}
+.boostedGuildTierIconBackgroundWithVisibleBanner {
+  color: var(--interactive-text-active);
+}

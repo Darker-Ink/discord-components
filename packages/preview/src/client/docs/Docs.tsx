@@ -510,7 +510,11 @@ const Content = () => (
             </>,
           ],
           ['data.roles', 'object[]', "The server's roles, up to 250."],
-          ['data.guild', 'object', 'The server: id, name and icon.'],
+          [
+            'data.guild',
+            'object',
+            'The server: id, name and icon, plus description, approximate_member_count and approximate_presence_count for the server profile a server tag opens (the counts default to the members).',
+          ],
           [
             'secret',
             'boolean',

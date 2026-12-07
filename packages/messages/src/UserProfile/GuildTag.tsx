@@ -1,6 +1,25 @@
-import { memo, useState, type KeyboardEventHandler, type MouseEventHandler, type ReactNode, type Ref } from 'react';
+import {
+  memo,
+  useRef,
+  useState,
+  type KeyboardEventHandler,
+  type MouseEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import clsx from 'clsx';
-import { Clickable, HiddenVisually, Text, type TextColor, type TextVariant } from '@discord-mana/components';
+import {
+  Clickable,
+  HiddenVisually,
+  PopoutThemeContext,
+  Text,
+  type TextColor,
+  type TextVariant,
+} from '@discord-mana/components';
+import { GuildProfilePopoutContainer } from '../GuildProfile/GuildProfilePopout';
+import type { APIGuildProfileError, GuildProfileViewerState } from '../GuildProfile/resolvers';
+import type { APIGuildProfile } from '../GuildProfile/types';
+import { useMessageResolvers } from '../MessageComponents/resolvers';
 import type { GuildTagBadgePreset } from './guildTagBadgeData';
 import { getGuildTagBadgePresetURL } from './guildTagBadges';
 import { getPrimaryGuild } from './profile';
@@ -180,11 +199,20 @@ export interface UserGuildTagProps {
   inline?: boolean;
   /** The chip variant (the message header uses `MessageGuildTagChip`). */
   Component?: typeof GuildTagChip;
+  /** The server's profile for the built-in popout; overrides the `getGuildProfile` resolver. */
+  guildProfile?: APIGuildProfile | APIGuildProfileError | null;
+  /** The viewer's standing with the server; overrides the `getGuildViewerState` resolver. */
+  guildViewerState?: GuildProfileViewerState | null;
+  /** Called when the popout opens. */
+  onShowProfile?: () => void;
+  /** Called when the popout's button closes it. */
+  onClose?: () => void;
 }
 
 /**
- * The server tag a user wears (their `primary_guild`), when they show one. Clicking it opens the server's profile
- * through `onOpenGuildProfile`.
+ * The server tag a user wears (their `primary_guild`), when they show one. Clicking it opens the server's
+ * `GuildProfilePopout` when there's profile data (`guildProfile` or the `getGuildProfile` resolver), or calls
+ * `onOpenGuildProfile` when the app gives it (it wins over the popout).
  */
 export const UserGuildTag = memo(
   ({
@@ -197,8 +225,15 @@ export const UserGuildTag = memo(
     disableGuildProfile = false,
     inline = true,
     Component = GuildTagChip,
+    guildProfile,
+    guildViewerState,
+    onShowProfile,
+    onClose,
   }: UserGuildTagProps) => {
     const { onOpenGuildProfile } = useUserProfileActions();
+    const resolvers = useMessageResolvers();
+    const targetRef = useRef<HTMLSpanElement | null>(null);
+    const returnRef = useRef<HTMLElement | null>(null);
     const tag = getPrimaryGuild({ primary_guild: primaryGuild });
     if (tag == null) return null;
     const chipProps = {
@@ -212,15 +247,37 @@ export const UserGuildTag = memo(
     };
     if (disableGuildProfile)
       return <Component {...chipProps} className={clsx(styles.noTooltip, className, containerClassName)} />;
+    const hasProfile = guildProfile !== undefined || resolvers.getGuildProfile != null;
+    if (onOpenGuildProfile != null || !hasProfile)
+      return (
+        <span className={containerClassName} onClick={(event) => event.stopPropagation()}>
+          <Component
+            {...chipProps}
+            className={className}
+            aria-expanded={false}
+            onClick={() => onOpenGuildProfile?.(tag.guildId)}
+          />
+        </span>
+      );
     return (
-      <span className={containerClassName} onClick={(event) => event.stopPropagation()}>
-        <Component
-          {...chipProps}
-          className={className}
-          aria-expanded={false}
-          onClick={() => onOpenGuildProfile?.(tag.guildId)}
-        />
-      </span>
+      <PopoutThemeContext.Provider value={null}>
+        <GuildProfilePopoutContainer
+          guildId={tag.guildId}
+          profile={guildProfile}
+          viewerState={guildViewerState}
+          onRequestOpen={onShowProfile}
+          onClose={onClose}
+          returnRef={returnRef}
+          targetElementRef={targetRef}
+          clickTrap={false}
+        >
+          {(triggerProps) => (
+            <span className={containerClassName} ref={targetRef} onClick={(event) => event.stopPropagation()}>
+              <Component {...chipProps} className={className} innerRef={returnRef} {...triggerProps} />
+            </span>
+          )}
+        </GuildProfilePopoutContainer>
+      </PopoutThemeContext.Provider>
     );
   },
 );

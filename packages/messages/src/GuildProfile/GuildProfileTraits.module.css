@@ -1,0 +1,28 @@
+.container {
+  flex-wrap: wrap;
+}
+.container,
+.trait {
+  display: flex;
+  gap: 4px;
+}
+.trait {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  max-width: 268px;
+  padding: 4px 8px;
+  transition: border-color 0.2s ease;
+}
+.trait:hover {
+  border-color: var(--border-strong);
+}
+.traitEmoji {
+  height: 16px;
+  width: 16px;
+}
+.ellipsize {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

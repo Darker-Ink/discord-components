@@ -1,6 +1,7 @@
 import type {
   APIAvatarDecorationData,
   APIConnectedAccount,
+  APIGuildProfile,
   APIMessage,
   APIPresence,
   APIProfileBadge,
@@ -39,7 +40,12 @@ interface PreviewMember {
   presence?: APIPresence | null;
 }
 
-type PreviewGuild = APIProfileGuild & { icon?: string | null };
+type PreviewGuild = APIProfileGuild & {
+  icon?: string | null;
+  description?: string | null;
+  approximate_member_count?: number | null;
+  approximate_presence_count?: number | null;
+};
 
 // Stands in for the server of previews that have members or roles but no `guild`: the client only shows
 // nicknames and roles inside a server.
@@ -151,6 +157,32 @@ export const createServerResolvers = (
     };
   };
 
+  // The profile a server tag opens: the preview's server, with the tag its members wear. Only a server the preview
+  // sent has one; its counts default to the preview's members.
+  const getGuildProfile = (id: string): APIGuildProfile | null => {
+    if (sentGuild == null || guild == null || id !== guild.id) return null;
+    const tag = [...users.values()]
+      .map((user) => user.primary_guild)
+      .find((primaryGuild) => primaryGuild?.identity_guild_id === id && primaryGuild.tag != null);
+    const online = [...members.values()].filter(
+      (member) => member.presence?.status != null && member.presence.status !== 'offline',
+    ).length;
+    return {
+      id,
+      name: guild.name,
+      description: guild.description ?? null,
+      icon_hash: guild.icon ?? null,
+      online_count: guild.approximate_presence_count ?? online,
+      member_count: guild.approximate_member_count ?? members.size,
+      features: guild.features ?? [],
+      tag: tag?.tag ?? null,
+      badge: tag?.badge_preset ?? null,
+      badge_color_primary: tag?.badge_color_primary ?? null,
+      badge_color_secondary: tag?.badge_color_secondary ?? null,
+      badge_hash: tag?.badge ?? null,
+    };
+  };
+
   return {
     resolveUser: (id) => users.get(id),
     resolveMember,
@@ -160,6 +192,7 @@ export const createServerResolvers = (
     resolveChannel: (id) =>
       guildId != null && channelIds.has(id) ? { id, type: 0, guild_id: guildId, can_send_messages: false } : null,
     getUserProfile,
+    getGuildProfile,
     getUserPresence: (userId) => members.get(userId)?.presence ?? null,
     // Only the creator's own http(s) URLs; hashes fall back to Discord's CDN (and no avatar to a default one).
     getAvatarURL: (user) => ownURL(user.avatar_url) ?? ownURL(user.avatar),
@@ -168,6 +201,7 @@ export const createServerResolvers = (
     getAvatarDecorationURL: ({ decoration }) => ownURL(decoration.asset),
     getBadgeIconURL: (badge) => ownURL(badge.icon),
     getGuildTagBadgeURL: ({ badge }) => ownURL(badge),
+    getGuildIconURL: ({ icon }) => ownURL(icon),
     getActivityAssetURL: ({ asset }) => ownURL(asset),
   };
 };

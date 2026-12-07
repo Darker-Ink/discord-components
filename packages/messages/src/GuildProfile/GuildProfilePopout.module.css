@@ -1,0 +1,12 @@
+.container {
+  border-radius: 16px;
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: 300px;
+}
+.spinnerContainer {
+  background: var(--background-surface-highest);
+  padding: 16px;
+}

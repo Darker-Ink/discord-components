@@ -1,0 +1,198 @@
+{
+  "story": "guild-profile-fixture",
+  "data": {
+    "profile": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "description": "A very long description that keeps going so it wraps over several lines in the popout, with plenty of words about the server, its events, its rules and everything else people might want to know before they join it.",
+      "icon_hash": "icon",
+      "custom_banner_hash": "banner",
+      "online_count": 1234,
+      "member_count": 56789,
+      "brand_color_primary": null,
+      "visibility": 1,
+      "traits": [
+        {
+          "label": "Pixel art and animation",
+          "position": 0,
+          "emoji_name": "tada"
+        },
+        {
+          "label": "Speedrunning every weekend",
+          "position": 1,
+          "emoji_name": "fire"
+        },
+        {
+          "label": "Friendly to newcomers",
+          "position": 2
+        },
+        {
+          "label": "Voice chat nights",
+          "position": 3
+        },
+        {
+          "label": "Memes",
+          "position": 4
+        }
+      ],
+      "game_application_ids": [
+        "1200000000000000010",
+        "1200000000000000011",
+        "1200000000000000012",
+        "1200000000000000013",
+        "1200000000000000014",
+        "1200000000000000015",
+        "1200000000000000016",
+        "1200000000000000017"
+      ],
+      "game_activity": {
+        "1200000000000000010": {
+          "activity_level": 2,
+          "activity_score": 100
+        },
+        "1200000000000000011": {
+          "activity_level": 1,
+          "activity_score": 99
+        },
+        "1200000000000000012": {
+          "activity_level": 1,
+          "activity_score": 98
+        },
+        "1200000000000000013": {
+          "activity_level": 2,
+          "activity_score": 97
+        },
+        "1200000000000000014": {
+          "activity_level": 1,
+          "activity_score": 96
+        },
+        "1200000000000000015": {
+          "activity_level": 1,
+          "activity_score": 95
+        },
+        "1200000000000000016": {
+          "activity_level": 2,
+          "activity_score": 94
+        },
+        "1200000000000000017": {
+          "activity_level": 1,
+          "activity_score": 93
+        }
+      },
+      "games": [
+        {
+          "id": "1200000000000000010",
+          "name": "Game 1",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g0"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000011",
+          "name": "Game 2",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g1"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000012",
+          "name": "Game 3",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g2"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000013",
+          "name": "Game 4",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g3"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000014",
+          "name": "Game 5",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g4"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000015",
+          "name": "Game 6",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g5"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000016",
+          "name": "Game 7",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g6"
+            }
+          }
+        },
+        {
+          "id": "1200000000000000017",
+          "name": "Game 8",
+          "media": {
+            "icon": {
+              "type": "hash",
+              "value": "g7"
+            }
+          }
+        }
+      ],
+      "features": ["COMMUNITY", "DISCOVERABLE", "PARTNERED", "GUILD_TAGS"],
+      "tag": "WUMP",
+      "badge": 6,
+      "badge_color_primary": "#ff1c90",
+      "badge_color_secondary": "#ffde63",
+      "badge_hash": "7060786766c9c840eb3019e725d2b358",
+      "premium_subscription_count": 14,
+      "premium_tier": 2
+    },
+    "viewer": {
+      "isMember": true
+    },
+    "asset_urls": {
+      "icon": "{{assets}}/icon.png",
+      "banner": "{{assets}}/wide.png",
+      "games": {
+        "1200000000000000010": "{{assets}}/thumbnail.png",
+        "1200000000000000011": "{{assets}}/square.png",
+        "1200000000000000012": "{{assets}}/avatar.png",
+        "1200000000000000013": "{{assets}}/icon.png",
+        "1200000000000000014": "{{assets}}/small.png",
+        "1200000000000000015": "{{assets}}/portrait.png",
+        "1200000000000000016": "{{assets}}/landscape.png",
+        "1200000000000000017": "{{assets}}/wide.png"
+      }
+    },
+    "emoji_urls": {
+      "🔥": "{{assets}}/emoji/1f525.svg",
+      "🎉": "{{assets}}/emoji/1f389.svg"
+    }
+  },
+  "routes": {
+    "clan-badges/.*\\.png": "scripts/fixtures/guild-profile/badge-leaf.svg"
+  }
+}

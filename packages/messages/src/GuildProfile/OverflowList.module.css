@@ -1,0 +1,28 @@
+.container {
+  position: relative;
+  width: 100%;
+}
+.items {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.itemMeasurements,
+.items {
+  display: flex;
+}
+.overflowMeasurement {
+  display: inline-block;
+}
+.measurements {
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  position: absolute;
+  visibility: hidden;
+  z-index: -1;
+}
+.tooltip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

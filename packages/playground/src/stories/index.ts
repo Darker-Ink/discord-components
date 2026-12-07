@@ -51,6 +51,7 @@ const MESSAGE_GROUP_ORDER = [
   'Components',
   'Builder',
   'User Profile',
+  'Server Profile',
 ];
 
 const messageGroups = Object.values(

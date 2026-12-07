@@ -1,0 +1,178 @@
+.tooltip {
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  line-height: 16px;
+  max-width: 190px;
+  position: relative;
+  word-wrap: break-word;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  will-change: opacity, transform;
+  z-index: 1002;
+}
+.tooltipDisablePointerEvents,
+.tooltipPointer {
+  pointer-events: none;
+}
+.tooltipPointer {
+  border: 5px solid transparent;
+  border-top: 5px solid var(--tooltip-pointer-bg);
+  height: 0;
+  width: 0;
+}
+.tooltipContent {
+  overflow: hidden;
+  padding: 8px 12px;
+}
+.tooltipContentAllowOverflow {
+  overflow: visible;
+}
+.tooltipTop {
+  transform-origin: 50% 100%;
+}
+.tooltipTop .tooltipPointer {
+  inset-inline-start: 50%;
+  margin-inline-start: -5px;
+  position: absolute;
+  top: 100%;
+}
+.tooltipBottom,
+.tooltipCenter {
+  transform-origin: 50% 0;
+}
+.tooltipBottom .tooltipPointer,
+.tooltipCenter .tooltipPointer {
+  border-top-width: 5px;
+  bottom: 100%;
+  inset-inline-start: 50%;
+  margin-inline-start: -5px;
+  position: absolute;
+  transform: rotate(180deg);
+}
+.tooltipLeft {
+  transform-origin: 100% 50%;
+}
+.tooltipLeft .tooltipPointer {
+  border-right-width: 5px;
+  inset-inline-start: 100%;
+  margin-top: -5px;
+  position: absolute;
+  top: 50%;
+  transform: rotate(-90deg);
+}
+.tooltipRight {
+  transform-origin: 0 50%;
+}
+.tooltipRight .tooltipPointer {
+  border-left-width: 5px;
+  inset-inline-end: 100%;
+  margin-top: -5px;
+  position: absolute;
+  top: 50%;
+  transform: rotate(90deg);
+}
+:global(.enable-forced-colors) .tooltip {
+  border: 1px solid CanvasText;
+}
+:global(.enable-forced-colors) .tooltipPointer {
+  background-color: CanvasText;
+  border: none;
+  border-radius: 100%;
+  height: 10px;
+  width: 10px;
+}
+.tooltip {
+  box-shadow: var(--shadow-high);
+  color: var(--text-default);
+}
+.tooltipPrimary {
+  --tooltip-pointer-bg: var(--background-surface-high);
+  background-color: var(--background-surface-high);
+}
+.tooltipPrimary .tooltipPointer {
+  border-top-color: var(--background-surface-high);
+}
+.tooltipGrey {
+  background-color: var(--primary-700);
+  color: var(--white);
+  --tooltip-pointer-bg: var(--primary-700);
+}
+.tooltipGrey .tooltipPointer {
+  border-top-color: var(--primary-700);
+}
+.tooltipBrand {
+  background-color: var(--brand-500);
+  color: var(--white);
+  --tooltip-pointer-bg: var(--brand-500);
+}
+.tooltipBrand .tooltipPointer {
+  border-top-color: var(--brand-500);
+}
+.tooltipRed {
+  background-color: var(--background-feedback-mod-critical);
+  color: var(--white);
+  --tooltip-pointer-bg: var(--border-feedback-critical);
+}
+.tooltipRed .tooltipPointer {
+  border-top-color: var(--border-feedback-critical);
+}
+.tooltipGreen {
+  background-color: var(--green-360);
+  color: var(--white);
+  --tooltip-pointer-bg: var(--green-360);
+}
+.tooltipGreen .tooltipPointer {
+  border-top-color: var(--green-360);
+}
+.tooltipPointerBg {
+  display: none;
+}
+.tooltipPointer:not(.tooltipPointerBg) {
+  z-index: 1;
+}
+.tooltipTop .tooltipPointer:not(.tooltipPointerBg) {
+  margin-top: -1.5px;
+}
+.tooltipLeft .tooltipPointer:not(.tooltipPointerBg) {
+  margin-inline-start: -1.5px;
+}
+.tooltipRight .tooltipPointer:not(.tooltipPointerBg) {
+  margin-inline-end: -1.5px;
+}
+.tooltipBottom .tooltipPointer:not(.tooltipPointerBg),
+.tooltipCenter .tooltipPointer:not(.tooltipPointerBg) {
+  margin-bottom: -1.5px;
+}
+.tooltipPointer.tooltipPointerBg {
+  display: block;
+  --border-width: 5px;
+}
+.tooltipPointer.tooltipPointerBg:after,
+.tooltipPointer.tooltipPointerBg:before {
+  border-inline-end: var(--border-width) solid transparent;
+  border-inline-start: var(--border-width) solid transparent;
+  content: '';
+  inset-inline-start: 50%;
+  margin-inline-start: calc(var(--border-width) * -1);
+  position: absolute;
+  top: 100%;
+}
+.tooltipPointer.tooltipPointerBg:before {
+  border-top: var(--border-width) solid var(--tooltip-pointer-bg);
+  margin-top: -5px;
+}
+.tooltipPointer.tooltipPointerBg:after {
+  border-top: var(--border-width) solid var(--border-subtle);
+  margin-top: -5px;
+  z-index: 1;
+}
+:global(.custom-theme-background) .tooltipPointer {
+  display: none;
+}
+:global(.custom-theme-background) .tooltip {
+  border: 1px solid var(--border-strong);
+}
+:global(.refresh-fast-follow-distinct-borders) .tooltip {
+  border-color: var(--app-frame-border);
+}

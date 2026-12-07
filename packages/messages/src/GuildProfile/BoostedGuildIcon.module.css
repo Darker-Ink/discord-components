@@ -1,0 +1,24 @@
+.boostedGuildIconGem {
+  height: 12px;
+  transition: color 0.1s linear;
+  width: 12px;
+}
+:where(.boostedGuildIconGem) {
+  height: 10px;
+}
+.iconBackgroundTierNone,
+.iconBackgroundTierOne,
+.iconBackgroundTierThree,
+.iconBackgroundTierTwo {
+  color: var(--icon-muted);
+}
+.iconTierNone {
+  color: var(--opacity-white-20);
+}
+.iconTierOne,
+.iconTierTwo {
+  color: var(--white);
+}
+.iconTierThree {
+  color: var(--guild-boosting-pink);
+}

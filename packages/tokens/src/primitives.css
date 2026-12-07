@@ -60,6 +60,8 @@
   --illo-yellow-70-hsl: 30.137 calc(var(--saturation-factor, 1) * 100%) 42.941%;
   --platform-gold: hsl(var(--platform-gold-hsl)/1);
   --platform-gold-hsl: 45.652 calc(var(--saturation-factor, 1) * 100%) 54.902%;
+  --premium-tier-2-pink: hsl(var(--premium-tier-2-pink-hsl)/1);
+  --premium-tier-2-pink-hsl: 342 calc(var(--saturation-factor, 1) * 57.971%) 72.941%;
   --premium-tier-2-pink-for-gradients: hsl(var(--premium-tier-2-pink-for-gradients-hsl)/1);
   --premium-tier-2-pink-for-gradients-hsl: 325.385 calc(var(--saturation-factor, 1) * 31.707%) 51.765%;
   --premium-tier-2-pink-for-gradients-2: hsl(var(--premium-tier-2-pink-for-gradients-2-hsl)/1);
@@ -552,6 +554,8 @@
   --orange-new-20-hsl: 22.051 calc(var(--saturation-factor, 1) * 81.818%) 71.961%;
   --orange-new-22: hsl(var(--orange-new-22-hsl)/1);
   --orange-new-22-hsl: 22.131 calc(var(--saturation-factor, 1) * 79.221%) 69.804%;
+  --orange-new-30: hsl(var(--orange-new-30-hsl)/1);
+  --orange-new-30-hsl: 22.128 calc(var(--saturation-factor, 1) * 71.574%) 61.373%;
   --orange-new-31: hsl(var(--orange-new-31-hsl)/1);
   --orange-new-31-hsl: 22.238 calc(var(--saturation-factor, 1) * 70.443%) 60.196%;
   --orange-new-61: hsl(var(--orange-new-61-hsl)/1);
@@ -687,6 +691,8 @@
   --red-400-hsl: var(--red-new-46-hsl);
   --red-430: var(--red-new-48);
   --red-430-hsl: var(--red-new-48-hsl);
+  --orange-330: var(--orange-new-30);
+  --orange-330-hsl: var(--orange-new-30-hsl);
   --yellow-300: var(--yellow-new-36);
   --yellow-300-hsl: var(--yellow-new-36-hsl);
   --yellow-400: var(--yellow-new-63);

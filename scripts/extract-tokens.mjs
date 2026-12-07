@@ -121,6 +121,16 @@ resetRoot.walkDecls((d) => varRefs(d.value).forEach(mark));
 const ownCss = collectCss(PACKAGES).filter((f) => !f.startsWith(OUT));
 for (const file of ownCss)
   postcss.parse(fs.readFileSync(file, 'utf8')).walkDecls((d) => varRefs(d.value).forEach(mark));
+// Raw colors components set from JS (`tokens.unsafe_rawColors.NAME.css`).
+const collectSources = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return entry.name === 'node_modules' || entry.name === 'dist' ? [] : collectSources(full);
+    return /\.tsx?$/.test(entry.name) ? [full] : [];
+  });
+for (const file of collectSources(PACKAGES).filter((f) => !f.startsWith(OUT)))
+  for (const [, name] of fs.readFileSync(file, 'utf8').matchAll(/unsafe_rawColors\.([A-Z0-9_]+)\.css/g))
+    mark(`--${name.toLowerCase().replace(/_/g, '-')}`);
 
 while (queue.length) {
   const prop = queue.pop();

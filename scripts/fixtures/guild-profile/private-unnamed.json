@@ -1,0 +1,23 @@
+{
+  "story": "guild-profile-fixture",
+  "data": {
+    "viewer": {},
+    "asset_urls": {
+      "icon": "{{assets}}/icon.png",
+      "banner": "{{assets}}/wide.png",
+      "games": {
+        "1200000000000000001": "{{assets}}/thumbnail.png",
+        "1200000000000000002": "{{assets}}/square.png",
+        "1200000000000000003": "{{assets}}/avatar.png"
+      }
+    },
+    "emoji_urls": {
+      "🔥": "{{assets}}/emoji/1f525.svg",
+      "🎉": "{{assets}}/emoji/1f389.svg"
+    },
+    "error": {
+      "code": 50001,
+      "message": "Missing Access"
+    }
+  }
+}

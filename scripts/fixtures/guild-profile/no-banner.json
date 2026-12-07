@@ -1,0 +1,47 @@
+{
+  "story": "guild-profile-fixture",
+  "data": {
+    "profile": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "description": "",
+      "icon_hash": "icon",
+      "custom_banner_hash": null,
+      "online_count": 12,
+      "member_count": 48,
+      "brand_color_primary": null,
+      "visibility": 1,
+      "traits": [],
+      "game_application_ids": [],
+      "game_activity": {},
+      "games": [],
+      "features": ["GUILD_TAGS"],
+      "tag": "WUMP",
+      "badge": 6,
+      "badge_color_primary": "#ff1c90",
+      "badge_color_secondary": "#ffde63",
+      "badge_hash": "7060786766c9c840eb3019e725d2b358",
+      "premium_subscription_count": 3,
+      "premium_tier": 1
+    },
+    "viewer": {
+      "isMember": true
+    },
+    "asset_urls": {
+      "icon": "{{assets}}/icon.png",
+      "banner": "{{assets}}/wide.png",
+      "games": {
+        "1200000000000000001": "{{assets}}/thumbnail.png",
+        "1200000000000000002": "{{assets}}/square.png",
+        "1200000000000000003": "{{assets}}/avatar.png"
+      }
+    },
+    "emoji_urls": {
+      "🔥": "{{assets}}/emoji/1f525.svg",
+      "🎉": "{{assets}}/emoji/1f389.svg"
+    }
+  },
+  "routes": {
+    "clan-badges/.*\\.png": "scripts/fixtures/guild-profile/badge-leaf.svg"
+  }
+}

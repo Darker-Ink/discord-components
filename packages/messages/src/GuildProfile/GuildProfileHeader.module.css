@@ -1,0 +1,68 @@
+.header {
+  align-items: flex-start;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+  margin-top: 8px;
+  padding: 0 16px;
+  width: 100%;
+}
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.memberCount {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+.dot {
+  background: var(--text-status-offline);
+}
+.dot,
+.dotOnline {
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+.dotOnline {
+  background: var(--text-status-online);
+}
+.dotHighContrast {
+  background: var(--text-default);
+}
+.established {
+  display: flex;
+}
+.nameContainer {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  width: 100%;
+}
+.guildNameContainer {
+  overflow: hidden;
+}
+.guildNameContainer:hover {
+  cursor: pointer;
+}
+.guildNameContainer:hover .guildName {
+  text-decoration: underline;
+}
+.guildName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guildBadge {
+  cursor: pointer;
+  height: 16px;
+  width: 16px;
+}
+.guildBadge,
+.serverTag {
+  flex-shrink: 0;
+}
