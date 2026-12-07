@@ -1,7 +1,5 @@
 import chroma from 'chroma-js';
-import { GUILD_TAG_BADGES, type GuildTagBadgePreset, type GuildTagBadgeTintSlot } from './guildTagBadgeData';
-
-export * from './guildTagBadgeData';
+import { GUILD_TAG_BADGES, type GuildTagBadgePreset, type GuildTagBadgeTintSlot } from '@discord-mana/icons/artwork';
 
 /** The client's tint: each shade keeps its weighted luminance in the picked color's hue. */
 const tintSlot = (slot: GuildTagBadgeTintSlot, color: string | null | undefined) => {

@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const UnlockRive = createRiveAnimation('UnlockRive', {
-  src: 'https://cdn.discordapp.com/assets/content/bee5073bff85cffaf0f4236456029b067925cd9de6742c5bb582f0ce39f1fa49.riv',
+  src: RIVE_ANIMATION_URLS.UnlockRive,
   defaultArtboard: 'Icon Unlock',
   artboardProperties: { 'Icon Unlock': { reducedMotion: 'boolean', locked: 'boolean', fill: 'color' } },
   artboardViewModelInstances: { 'Icon Unlock': ['locked', 'unlock'] },

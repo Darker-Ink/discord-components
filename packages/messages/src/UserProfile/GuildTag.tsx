@@ -16,11 +16,11 @@ import {
   type TextColor,
   type TextVariant,
 } from '@discord-mana/components';
+import type { GuildTagBadgePreset } from '@discord-mana/icons/artwork';
 import { GuildProfilePopoutContainer } from '../GuildProfile/GuildProfilePopout';
 import type { APIGuildProfileError, GuildProfileViewerState } from '../GuildProfile/resolvers';
 import type { APIGuildProfile } from '../GuildProfile/types';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
-import type { GuildTagBadgePreset } from './guildTagBadgeData';
 import { getGuildTagBadgePresetURL } from './guildTagBadges';
 import { getPrimaryGuild } from './profile';
 import { useProfileAssets } from './resolvers';

@@ -11,8 +11,8 @@
   object-position: 100px;
 }
 :global(.images-light) .imageLoading {
-  background-image: url('../assets/emoji-picker/image-loading-light.png');
+  background-image: url('@discord-mana/icons/assets/emoji-picker/image-loading-light.png');
 }
 :global(.images-dark) .imageLoading {
-  background-image: url('../assets/emoji-picker/image-loading-dark.png');
+  background-image: url('@discord-mana/icons/assets/emoji-picker/image-loading-dark.png');
 }

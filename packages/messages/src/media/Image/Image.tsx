@@ -9,6 +9,7 @@ import {
 } from 'react';
 import clsx from 'clsx';
 import { Clickable, FocusRing, Text } from '@discord-mana/components';
+import { IMAGE_ERROR_ILLUSTRATION_URL } from '@discord-mana/icons/artwork';
 import { ImageReadyState, MediaLayoutType } from '../constants';
 import { useMediaContext } from '../MediaContext';
 import { fit, type Dimensions } from '../sizing';
@@ -106,13 +107,10 @@ const getWrapperStyle = (
         }
       : size;
 
-const ERROR_ILLUSTRATION =
-  'https://cdn.discordapp.com/assets/content/9704f78db46554d26701d9fdb7e758c796cea63014fb2633f39bec487a3322b6.svg';
-
 const ImageErrorIllustration = ({ alt }: { alt: string }) => (
   <img
     style={{ width: 'auto', height: 'auto', aspectRatio: '288 / 162' }}
-    src={ERROR_ILLUSTRATION}
+    src={IMAGE_ERROR_ILLUSTRATION_URL}
     className={illustrationStyles.contain}
     alt={alt}
     role="img"

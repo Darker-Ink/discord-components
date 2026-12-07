@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const ServerHubPerkRive = createRiveAnimation('ServerHubPerkRive', {
-  src: 'https://cdn.discordapp.com/assets/content/67d52916de05ae5374f3644778bee66c05ae690f07026521e7d55ff97dd80850.riv',
+  src: RIVE_ANIMATION_URLS.ServerHubPerkRive,
   defaultArtboard: 'Server Hub Perk',
   artboardProperties: { 'Server Hub Perk': { on: 'boolean', reducedMotion: 'boolean' }, _Asset_Pencil: {} },
   artboardViewModelInstances: { 'Server Hub Perk': ['Instance'], _Asset_Pencil: [] },

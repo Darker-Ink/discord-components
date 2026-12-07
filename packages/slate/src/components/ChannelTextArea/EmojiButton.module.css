@@ -30,7 +30,7 @@
   top: 0;
 }
 .spriteColored {
-  background-image: url('./assets/emoji-sprite.png');
+  background-image: url('@discord-mana/icons/assets/chat-input/emoji-sprite.png');
   background-position: var(--custom-emoji-sprite-bg-position);
   background-size: var(--custom-emoji-sprite-bg-size);
 }
@@ -39,8 +39,8 @@
 }
 .spriteGreyscale,
 .spritePremiumColored {
-  -webkit-mask-image: url('./assets/emoji-sprite-mask.png');
-  mask-image: url('./assets/emoji-sprite-mask.png');
+  -webkit-mask-image: url('@discord-mana/icons/assets/chat-input/emoji-sprite-mask.png');
+  mask-image: url('@discord-mana/icons/assets/chat-input/emoji-sprite-mask.png');
   -webkit-mask-position: var(--custom-emoji-sprite-bg-position);
   mask-position: var(--custom-emoji-sprite-bg-position);
   -webkit-mask-size: var(--custom-emoji-sprite-bg-size);

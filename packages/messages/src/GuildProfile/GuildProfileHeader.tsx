@@ -1,8 +1,8 @@
 import { useCallback, useMemo, type MouseEvent } from 'react';
 import clsx from 'clsx';
 import { Clickable, Heading, Text, Tooltip } from '@discord-mana/components';
+import { GUILD_TAG_BADGES, type GuildTagBadgePreset } from '@discord-mana/icons/artwork';
 import { GuildTagChip, type GuildTagBadgeValue } from '../UserProfile/GuildTag';
-import { GUILD_TAG_BADGES, type GuildTagBadgePreset } from '../UserProfile/guildTagBadgeData';
 import { GuildHeaderBadge } from './GuildBadge';
 import type { GuildProfileRecord } from './guildProfile';
 import { useGuildProfileActions } from './GuildProfileActions';

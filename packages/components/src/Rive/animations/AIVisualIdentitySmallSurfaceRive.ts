@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const AIVisualIdentitySmallSurfaceRive = createRiveAnimation('AIVisualIdentitySmallSurfaceRive', {
-  src: 'https://cdn.discordapp.com/assets/content/72e3c4b99b3c059f834115e197341d9ca7d5d5a133ba23b6b36e8be09b0a0a12.riv',
+  src: RIVE_ANIMATION_URLS.AIVisualIdentitySmallSurfaceRive,
   defaultArtboard: 'Artboard 2',
   artboardProperties: {
     'Artboard 2': {

@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const PerfTestRive = createRiveAnimation('PerfTestRive', {
-  src: 'https://cdn.discordapp.com/assets/content/a9d4129fe10ee310d96f95d04fbf382b9c26914a30780ebb307e908a826248f2.riv',
+  src: RIVE_ANIMATION_URLS.PerfTestRive,
   defaultArtboard: 'box-wumpus',
   artboardProperties: {
     'box-wumpus': {},

@@ -3,6 +3,7 @@ import { animated } from '@react-spring/web';
 import { useHover, useSwitch } from 'react-aria';
 import { useToggleState } from 'react-stately';
 import type { FocusRingProps } from 'react-focus-rings';
+import { SWITCH_ICON_PATHS } from '@discord-mana/icons';
 import { AccessibilityPreferencesContext } from '../AccessibilityPreferences';
 import { FocusRing } from '../FocusRing';
 import { HiddenVisually } from '../HiddenVisually';
@@ -10,13 +11,8 @@ import { useSpring } from '../hooks';
 import { tokens, useToken } from '../tokens';
 import styles from './Switch.module.css';
 
-// Thumb icon paths: the "x" (two strokes), the pressed "-" (two halves) and the checkmark.
-const X_STROKE_1 = 'M4.10585 5.3837L5.37864 4.11091L11.884 10.61632L10.6112 11.88912L4.10585 5.3837Z';
-const X_STROKE_2 = 'M10.61632 4.11091L11.88912 5.3837L5.3837 11.88912L4.11091 10.61632L10.61632 4.11091Z';
-const DASH_1 = 'M5.25333 8.80104L5.25333 7.17346L10.85336 7.17346L10.85336 8.80104L5.25333 8.80104Z';
-const DASH_2 = 'M10.84656 7.17346L10.84656 8.80104L5.24954 8.80104L5.24954 7.17346L10.84656 7.17346Z';
-const CHECK_LONG = 'M6.31649 11.88304L5.0437 10.61032L11.44792 4.20604L12.72072 5.47883L6.31649 11.88304Z';
-const CHECK_SHORT = 'M3.26914 8.87224L4.54194 7.59943L7.5588 10.61632L6.28601 11.88912L3.26914 8.87224Z';
+// The thumb icon's "x", pressed "-" and checkmark paths.
+const { X_STROKE_1, X_STROKE_2, DASH_1, DASH_2, CHECK_LONG, CHECK_SHORT } = SWITCH_ICON_PATHS;
 
 // Keyframes of the spring's `state` (0 = off, 1 = on) the thumb and colors are interpolated over.
 const THUMB_POSITION_RANGE = [0, 0.1, 0.4, 0.6, 0.9, 1];

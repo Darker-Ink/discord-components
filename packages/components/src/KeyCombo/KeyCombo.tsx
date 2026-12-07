@@ -1,22 +1,8 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
+import { KeybindArrowIcon } from '@discord-mana/icons';
 import { useManaContext } from '../ManaContext';
 import styles from './KeyCombo.module.css';
-
-type ArrowDirection = 'up' | 'down' | 'left' | 'right';
-
-const BindArrow = ({ direction = 'up' }: { direction?: ArrowDirection }) => (
-  <svg width="10" height="10" xmlns="http://www.w3.org/2000/svg" className={clsx(styles.bindArrow, styles[direction])}>
-    <g fill="#FFFFFF">
-      <polygon
-        transform="translate(5.025000, 5.000000) scale(1, -1) translate(-5.025000, -5.000000) "
-        points="4.16666667 10 4.16666672 3.33333333 1.25 6.25 0.05 5 5.00000005 0 9.99999967 5 8.75 6.25 5.83333338 3.33333333 5.83333333 10"
-      />
-    </g>
-  </svg>
-);
-
-BindArrow.displayName = 'BindArrow';
 
 // Discord's desktop app on macOS reports its platform; in a browser, the user agent tells.
 const isMac = () => {
@@ -64,22 +50,22 @@ export const KeyCombo = ({ shortcut, dim = false, className, keyClassName }: Key
     shift: () => <Key macText={'⇧'} text={i18n.KEY_SHIFT} label={i18n.KEY_SHIFT_A11Y_LABEL} />,
     up: () => (
       <Key label={i18n.KEY_UP_A11Y_LABEL} macText={'▲'}>
-        <BindArrow direction="up" />
+        <KeybindArrowIcon className={clsx(styles.bindArrow, styles.up)} />
       </Key>
     ),
     down: () => (
       <Key label={i18n.KEY_DOWN_A11Y_LABEL} macText={'▼'}>
-        <BindArrow direction="down" />
+        <KeybindArrowIcon className={clsx(styles.bindArrow, styles.down)} />
       </Key>
     ),
     left: () => (
       <Key label={i18n.KEY_LEFT_A11Y_LABEL} macText={'◀'}>
-        <BindArrow direction="left" />
+        <KeybindArrowIcon className={clsx(styles.bindArrow, styles.left)} />
       </Key>
     ),
     right: () => (
       <Key label={i18n.KEY_RIGHT_A11Y_LABEL} macText={'▶'}>
-        <BindArrow direction="right" />
+        <KeybindArrowIcon className={clsx(styles.bindArrow, styles.right)} />
       </Key>
     ),
     pageup: () => i18n.KEY_PAGEUP,

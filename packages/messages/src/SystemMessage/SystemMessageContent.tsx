@@ -24,6 +24,7 @@ import {
   PaintbrushThinIcon,
   PencilIcon,
   PinIcon,
+  PollNoVotesIcon,
   PollsIcon,
   RefreshIcon,
   ScreenXIcon,
@@ -36,6 +37,7 @@ import {
   UserMinusIcon,
   VoiceNormalIcon,
 } from '@discord-mana/icons';
+import { AUTOMOD_AVATAR, LEADERBOARD_CROWN_URLS, SYSTEM_MESSAGE_ICONS } from '@discord-mana/icons/artwork';
 import { useMessageActions } from '../MessageComponents/MessageActions';
 import {
   createResolver,
@@ -66,13 +68,6 @@ import { useSystemMessageI18n, type Hook, type SystemMessageI18n } from './syste
 import { humanizeDuration } from './duration';
 import { ROLE_SUBSCRIPTION_STICKERS, WELCOME_STICKERS, WelcomeSticker } from './WelcomeSticker';
 import { cardNameHook, ThankYouCard, WelcomeCard } from './PurchaseCards';
-import callIcon from './assets/call.svg';
-import callMissedIcon from './assets/call-missed.svg';
-import discoveryDisqualifiedIcon from './assets/discovery-disqualified.svg';
-import discoveryRequalifiedIcon from './assets/discovery-requalified.svg';
-import autoModAvatar from './assets/automod-avatar.png';
-import joinIcon from './assets/join.svg';
-import leaveIcon from './assets/leave.svg';
 import headerStyles from '../Message/Message.module.css';
 import illustrationStyles from '../media/Image/Illustration.module.css';
 import boostStyles from './GuildBoost.module.css';
@@ -151,7 +146,7 @@ const RecipientAdd = (props: RendererProps) => {
   const targetAuthor = target != null ? getMessageAuthor(target, resolver) : null;
   if (channel != null && THREAD_CHANNEL_TYPES.has(channel.type))
     return (
-      <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+      <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
         {i18n.THREAD_MEMBER_ADD({
           actorName: author.nick,
           actorHook: authorHook(props),
@@ -161,7 +156,7 @@ const RecipientAdd = (props: RendererProps) => {
       </SystemMessage>
     );
   return (
-    <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+    <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
       {i18n.RECIPIENT_ADD({
         username: author.nick,
         usernameHook: authorHook(props),
@@ -195,7 +190,7 @@ const RecipientRemove = (props: RendererProps) => {
     });
   else text = i18n.RECIPIENT_LEFT({ username: author.nick, usernameHook: authorHook(props) });
   return (
-    <SystemMessage icon={leaveIcon} timestamp={message.timestamp} compact={compact}>
+    <SystemMessage icon={SYSTEM_MESSAGE_ICONS.LEAVE} timestamp={message.timestamp} compact={compact}>
       {text}
     </SystemMessage>
   );
@@ -216,12 +211,12 @@ const Call = (props: RendererProps) => {
   const user = { username: author.nick, usernameHook: authorHook(props) };
   if (missed)
     return (
-      <SystemMessage icon={callMissedIcon} timestamp={message.timestamp} compact={compact}>
+      <SystemMessage icon={SYSTEM_MESSAGE_ICONS.CALL_MISSED} timestamp={message.timestamp} compact={compact}>
         {callDuration != null ? i18n.CALL_MISSED_WITH_DURATION({ ...user, callDuration }) : i18n.CALL_MISSED(user)}
       </SystemMessage>
     );
   return (
-    <SystemMessage icon={callIcon} timestamp={message.timestamp} compact={compact}>
+    <SystemMessage icon={SYSTEM_MESSAGE_ICONS.CALL} timestamp={message.timestamp} compact={compact}>
       {callDuration != null ? i18n.CALL_STARTED_WITH_DURATION({ ...user, callDuration }) : i18n.CALL_STARTED(user)}
       {isActive ? (
         <SystemMessage.Action onClick={() => actions.onJoinCall?.(message.channel_id)}>
@@ -366,7 +361,7 @@ const UserJoin = (props: RendererProps) => {
       ) : null,
     ];
     return (
-      <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+      <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
         {actor != null && actorAuthor != null
           ? i18n.BOT_JOIN_BY_USER({
               username: actorAuthor.nick,
@@ -387,7 +382,7 @@ const UserJoin = (props: RendererProps) => {
     ((guild?.system_channel_flags ?? 0) & SUPPRESS_JOIN_NOTIFICATION_REPLIES) === 0;
   return (
     <>
-      <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+      <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
         {variant({ username: author.nick, usernameHook: authorHook(props) })}
       </SystemMessage>
       {showWelcome ? <WelcomeCTA {...props} /> : null}
@@ -451,7 +446,7 @@ const ChannelFollowAdd = (props: RendererProps) => {
   const { message, author, actions, i18n, compact } = props;
   const guildId = message.message_reference?.guild_id;
   return (
-    <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+    <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
       {i18n.CHANNEL_FOLLOW_ADD({
         username: author.nick,
         usernameHook: authorHook(props),
@@ -485,7 +480,7 @@ const GuildDiscovery = (props: RendererProps) => {
   switch (message.type) {
     case MessageType.GuildDiscoveryDisqualified:
       return (
-        <SystemMessage icon={discoveryDisqualifiedIcon} {...common}>
+        <SystemMessage icon={SYSTEM_MESSAGE_ICONS.DISCOVERY_DISQUALIFIED} {...common}>
           {i18n.GUILD_DISCOVERY_DISQUALIFIED({
             ...discoveryGuild(props),
             settingsLink: linkHook(() => {
@@ -496,7 +491,7 @@ const GuildDiscovery = (props: RendererProps) => {
       );
     case MessageType.GuildDiscoveryRequalified:
       return (
-        <SystemMessage icon={discoveryRequalifiedIcon} {...common}>
+        <SystemMessage icon={SYSTEM_MESSAGE_ICONS.DISCOVERY_REQUALIFIED} {...common}>
           {i18n.GUILD_DISCOVERY_REQUALIFIED}
         </SystemMessage>
       );
@@ -710,7 +705,11 @@ const GuildJoinRequestNotification = ({ message, i18n, compact }: RendererProps)
   const accepted = message.type === UndocumentedMessageType.GuildJoinRequestAcceptNotification;
   const rejected = message.type === UndocumentedMessageType.GuildJoinRequestRejectNotification;
   return (
-    <SystemMessage icon={accepted ? joinIcon : leaveIcon} timestamp={message.timestamp} compact={compact}>
+    <SystemMessage
+      icon={accepted ? SYSTEM_MESSAGE_ICONS.JOIN : SYSTEM_MESSAGE_ICONS.LEAVE}
+      timestamp={message.timestamp}
+      compact={compact}
+    >
       {accepted
         ? i18n.GUILD_JOIN_REQUEST_ACCEPTED_FALLBACK
         : rejected
@@ -754,7 +753,11 @@ const PrivateChannelIntegration = (props: RendererProps) => {
       ? i18n.PRIVATE_CHANNEL_INTEGRATION_ADDED_DELETED({ ...user, helpCenterLink })
       : i18n.PRIVATE_CHANNEL_INTEGRATION_REMOVED_DELETED({ ...user, helpCenterLink });
   return (
-    <SystemMessage icon={added ? joinIcon : leaveIcon} timestamp={message.timestamp} compact={compact}>
+    <SystemMessage
+      icon={added ? SYSTEM_MESSAGE_ICONS.JOIN : SYSTEM_MESSAGE_ICONS.LEAVE}
+      timestamp={message.timestamp}
+      compact={compact}
+    >
       {text}
     </SystemMessage>
   );
@@ -952,19 +955,6 @@ const truncateText = (text: string, length: number, ellipsis = '\u2026') => {
   return `${head.replace(/[\s.]+$/, '')}${ellipsis}`;
 };
 
-const NoVotesIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--interactive-text-default)" aria-hidden>
-    <path
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M12 23C18.0751 23 23 18.0751 23 12C23 5.92487 18.0751 1 12 1C5.92487 1 1 5.92487 1 12C1 18.0751 5.92487 23 12 23ZM5.70711 9.29289C5.31658 8.90237 4.68342 8.90237 4.29289 9.29289C3.90237 9.68342 3.90237 10.3166 4.29289 10.7071L5.08579 11.5L4.29289 12.2929C3.90237 12.6834 3.90237 13.3166 4.29289 13.7071C4.68342 14.0976 5.31658 14.0976 5.70711 13.7071L6.5 12.9142L7.29289 13.7071C7.68342 14.0976 8.31658 14.0976 8.70711 13.7071C9.09763 13.3166 9.09763 12.6834 8.70711 12.2929L7.91421 11.5L8.70711 10.7071C9.09763 10.3166 9.09763 9.68342 8.70711 9.29289C8.31658 8.90237 7.68342 8.90237 7.29289 9.29289L6.5 10.0858L5.70711 9.29289ZM15.2929 9.29289C15.6834 8.90237 16.3166 8.90237 16.7071 9.29289L17.5 10.0858L18.2929 9.29289C18.6834 8.90237 19.3166 8.90237 19.7071 9.29289C20.0976 9.68342 20.0976 10.3166 19.7071 10.7071L18.9142 11.5L19.7071 12.2929C20.0976 12.6834 20.0976 13.3166 19.7071 13.7071C19.3166 14.0976 18.6834 14.0976 18.2929 13.7071L17.5 12.9142L16.7071 13.7071C16.3166 14.0976 15.6834 14.0976 15.2929 13.7071C14.9024 13.3166 14.9024 12.6834 15.2929 12.2929L16.0858 11.5L15.2929 10.7071C14.9024 10.3166 14.9024 9.68342 15.2929 9.29289ZM9.08869 17.5563C8.78148 18.0152 8.16038 18.1382 7.70142 17.831C7.24247 17.5238 7.11947 16.9027 7.42669 16.4437C8.41166 14.9723 10.092 14 11.9999 14C13.9078 14 15.5881 14.9723 16.5731 16.4437C16.8803 16.9027 16.7573 17.5238 16.2984 17.831C15.8394 18.1382 15.2183 18.0152 14.9111 17.5563C14.2815 16.6158 13.2124 16 11.9999 16C10.7874 16 9.71825 16.6158 9.08869 17.5563Z"
-      fill="currentColor"
-    />
-  </svg>
-);
-
-NoVotesIcon.displayName = 'NoVotesIcon';
-
 /** The card under a closed poll: the winning answer (or a tie, or no votes) and "View Poll". */
 const PollResultEmbed = ({
   data,
@@ -980,7 +970,7 @@ const PollResultEmbed = ({
   const percentage = totalVotes > 0 ? Math.round(((data.victorAnswerVotes ?? 0) / totalVotes) * 100) : 0;
   const hasImage = data.victorEmoji != null || noVotes;
   let image: ReactNode = null;
-  if (noVotes) image = <NoVotesIcon />;
+  if (noVotes) image = <PollNoVotesIcon />;
   else if (data.victorEmoji != null)
     image = (
       <Emoji emojiId={data.victorEmoji.id} emojiName={data.victorEmoji.name} animated={data.victorEmoji.animated} />
@@ -1108,7 +1098,7 @@ const RoleSubscriptionPurchase = (props: RendererProps) => {
   const labels = data.is_renewal ? i18n.ROLE_SUBSCRIPTION_RENEWAL_CTA : i18n.ROLE_SUBSCRIPTION_CTA;
   return (
     <>
-      <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+      <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
         {text}
       </SystemMessage>
       {data.total_months_subscribed != null && data.total_months_subscribed <= 1 ? (
@@ -1142,7 +1132,7 @@ const PurchaseNotification = (props: RendererProps) => {
   const product = purchase.guild_product_purchase;
   return (
     <>
-      <SystemMessage icon={joinIcon} timestamp={message.timestamp} compact={compact}>
+      <SystemMessage icon={SYSTEM_MESSAGE_ICONS.JOIN} timestamp={message.timestamp} compact={compact}>
         {i18n.PURCHASE_NOTIFICATION({
           username: author.nick,
           usernameHook: authorHook(props),
@@ -1198,7 +1188,7 @@ const IncidentMessage = (props: RendererProps) => {
         iconNode={
           compact ? null : (
             <div className={autoModAvatarStyles.avatarContainer}>
-              <Avatar src={autoModAvatar} size={AvatarSizes.SIZE_40} aria-label={i18n.AUTOMOD} />
+              <Avatar src={AUTOMOD_AVATAR} size={AvatarSizes.SIZE_40} aria-label={i18n.AUTOMOD} />
             </div>
           )
         }
@@ -1239,9 +1229,7 @@ const LeaderboardStats = { HOURS_PLAYED: 1, DAYS_PLAYED: 2, UNIQUE_GAMES_PLAYED:
 const MusicEvents = { TOP_SONG_CHANGED: 1, TOP_ARTIST_CHANGED: 2, TOP_LISTENER_CHANGED: 3 } as const;
 
 // The crown after the winner of a finished competition.
-const CROWN_URL =
-  'https://cdn.discordapp.com/assets/content/e3ff12ce9ff6af64661e245a86c558e608cffbcb918af93a1114fe79804d7861.png';
-const CROWN_SRC_SET = `${CROWN_URL} 1x, https://cdn.discordapp.com/assets/content/8f5f221111fa3615d69d879043b508468a28555a8f79f1d8c2c72c02d341f6cd.png 2x, https://cdn.discordapp.com/assets/content/7932e36c4b8669c5e63659892d67e50374cd334d7d34026d428db30055172f4a.png 3x`;
+const CROWN_SRC_SET = `${LEADERBOARD_CROWN_URLS[1]} 1x, ${LEADERBOARD_CROWN_URLS[2]} 2x, ${LEADERBOARD_CROWN_URLS[3]} 3x`;
 
 const LEADERBOARD_MESSAGES = {
   [LeaderboardEvents.COMPETITION_ENDED]: {
@@ -1301,7 +1289,7 @@ const GuildSpaceLeaderboard = (props: RendererProps) => {
             <span className={headerStyles.roleIcon}>
               <img
                 style={{ width: 16, height: 16 }}
-                src={CROWN_URL}
+                src={LEADERBOARD_CROWN_URLS[1]}
                 srcSet={CROWN_SRC_SET}
                 className={illustrationStyles.contain}
                 alt=""

@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const CheckpointCharacterRive = createRiveAnimation('CheckpointCharacterRive', {
-  src: 'https://cdn.discordapp.com/assets/content/ac944bbc27f5b24b0e933be35727383c207161789acfb0ae4788c49de7c1bb93.riv',
+  src: RIVE_ANIMATION_URLS.CheckpointCharacterRive,
   defaultArtboard: 'AB_Master',
   artboardProperties: {
     AB_Master: {

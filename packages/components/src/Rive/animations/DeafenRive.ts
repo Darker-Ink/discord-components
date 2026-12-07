@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const DeafenRive = createRiveAnimation('DeafenRive', {
-  src: 'https://cdn.discordapp.com/assets/content/970a59ccae327b43fa4f1a8326739e99af8bdba1d0bc39a5563025286c3d1da3.riv',
+  src: RIVE_ANIMATION_URLS.DeafenRive,
   defaultArtboard: 'Icon Deafen',
   artboardProperties: {
     'Icon Deafen': { reducedMotion: 'boolean', fill: 'color', on: 'boolean' },

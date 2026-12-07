@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const TeenScreenTimeRive = createRiveAnimation('TeenScreenTimeRive', {
-  src: 'https://cdn.discordapp.com/assets/content/0e8095ebdbf89e1289f83a859a892a5790e8a76949d9bf9bb02e4dfc16190d10.riv',
+  src: RIVE_ANIMATION_URLS.TeenScreenTimeRive,
   defaultArtboard: 'Teen Screen Time Illo',
   artboardProperties: {
     'Teen Screen Time Illo': {},

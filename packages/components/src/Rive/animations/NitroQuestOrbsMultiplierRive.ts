@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const NitroQuestOrbsMultiplierRive = createRiveAnimation('NitroQuestOrbsMultiplierRive', {
-  src: 'https://cdn.discordapp.com/assets/content/a5e059af7c16750f382df02ee50c55be2ee90575e42ff1790aa2067c7c890a16.riv',
+  src: RIVE_ANIMATION_URLS.NitroQuestOrbsMultiplierRive,
   defaultArtboard: 'Torbs_Multiply',
   artboardProperties: {
     Torbs_Multiply: { reducedMotion: 'boolean' },

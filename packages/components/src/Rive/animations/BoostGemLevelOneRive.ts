@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const BoostGemLevelOneRive = createRiveAnimation('BoostGemLevelOneRive', {
-  src: 'https://cdn.discordapp.com/assets/content/43b5fa41a3e3cada2b5bb7dfdc456d22a834d01c2947ffc986b4996ee40c063b.riv',
+  src: RIVE_ANIMATION_URLS.BoostGemLevelOneRive,
   defaultArtboard: 'Gem L1',
   artboardProperties: {
     'Gem L1': { reducedMotion: 'boolean' },

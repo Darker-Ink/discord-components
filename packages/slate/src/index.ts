@@ -48,6 +48,7 @@ export {
   LottieIcon,
   type ChannelTextAreaButtonProps,
   type ChannelTextAreaButtonsProps,
+  type LottieAnimationData,
 } from './components/ChannelTextArea/ChannelTextAreaButtons';
 export {
   CharacterCount as ChannelTextAreaCharacterCount,

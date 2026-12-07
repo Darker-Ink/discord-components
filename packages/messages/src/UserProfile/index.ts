@@ -143,17 +143,20 @@ export {
   type UserProfileMutualFriend,
   type UserProfileMutualGuild,
 } from './UserProfileMutuals';
-export { CONNECTED_ACCOUNT_ICONS, getDefaultConnectedAccountIconURL } from './connectionIcons';
 export {
+  CONNECTED_ACCOUNT_ICONS,
   GUILD_TAG_BADGES,
   GUILD_TAG_BADGE_COLOR_PRESETS,
   GUILD_TAG_BADGE_ORDER,
   GUILD_TAG_BADGE_PACKS,
   GuildTagBadgePresets,
-  getGuildTagBadgePresetSVG,
-  getGuildTagBadgePresetURL,
+  getDefaultConnectedAccountIconURL,
   type GuildTagBadgeData,
   type GuildTagBadgePreset,
-  type GuildTagBadgePresetOptions,
   type GuildTagBadgeTintSlot,
+} from '@discord-mana/icons/artwork';
+export {
+  getGuildTagBadgePresetSVG,
+  getGuildTagBadgePresetURL,
+  type GuildTagBadgePresetOptions,
 } from './guildTagBadges';

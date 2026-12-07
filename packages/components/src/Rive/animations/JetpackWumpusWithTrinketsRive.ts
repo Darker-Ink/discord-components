@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const JetpackWumpusWithTrinketsRive = createRiveAnimation('JetpackWumpusWithTrinketsRive', {
-  src: 'https://cdn.discordapp.com/assets/content/3889308dc0ac18c0008d95e338fff015d0d1c4070c161205ad826896c82af71c.riv',
+  src: RIVE_ANIMATION_URLS.JetpackWumpusWithTrinketsRive,
   defaultArtboard: 'Base',
   artboardProperties: {
     Base: { EntryTrigger: 'trigger', ExitTrigger: 'trigger', PosX: 'number', PosY: 'number' },

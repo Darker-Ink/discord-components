@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const GlowButtonRive = createRiveAnimation('GlowButtonRive', {
-  src: 'https://cdn.discordapp.com/assets/content/bd712b6e0f8e5ee33f7f102f7bb02e40850fe06ccdf425523f3093c838ef6a28.riv',
+  src: RIVE_ANIMATION_URLS.GlowButtonRive,
   defaultArtboard: 'HoverDarkmode',
   artboardProperties: {
     HoverDarkmode: { posy: 'number', posx: 'number' },

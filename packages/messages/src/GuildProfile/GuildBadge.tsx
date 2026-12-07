@@ -1,4 +1,4 @@
-import { Children, useId, type ComponentProps, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
+import { Children, useId, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import clsx from 'clsx';
 import {
   Clickable,
@@ -10,13 +10,18 @@ import {
   useThemeContext,
 } from '@discord-mana/components';
 import {
+  BoostGemBadgeIcon,
   BoostTier1SimpleIcon,
   BoostTier2SimpleIcon,
   BoostTier3SimpleIcon,
   CheckmarkSmallIcon,
   ExperimentalWebBadgeIcon,
+  FlowerStarIcon,
   HomeIcon,
+  PartnerIcon,
   StaffBadgeIcon,
+  type FlowerStarIconProps,
+  type PartnerIconProps,
 } from '@discord-mana/icons';
 import {
   GuildBadgeTypes,
@@ -46,29 +51,6 @@ export interface GuildBadgeGuild {
 
 const stopPropagation = (event: KeyboardEvent) => event.stopPropagation();
 
-type SvgProps = Omit<ComponentProps<'svg'>, 'color'> & { color?: string; size?: string; foreground?: string };
-
-const FlowerStar = ({ width = 16, height = 16, color = 'currentColor', foreground, ...props }: SvgProps) => (
-  <svg
-    {...props}
-    aria-hidden={props['aria-hidden'] ?? props['aria-label'] == null}
-    role={props.role ?? 'img'}
-    width={width}
-    height={height}
-    viewBox="0 0 16 16"
-  >
-    <path
-      className={foreground}
-      fill={color}
-      fillRule="evenodd"
-      clipRule="evenodd"
-      d="M5.52995 0.431867C6.27995 0.181867 7.2 1.23199 8 1.23199C8.8 1.23199 9.75007 0.231867 10.4701 0.431867C11.19 0.631965 11.38 2.07173 12 2.52171C12.62 2.9717 14.0003 2.70184 14.4603 3.32184C14.9199 3.94191 14.2303 5.16178 14.4603 5.91169C14.6903 6.66159 15.9998 7.21166 16 8.00153C16 8.79146 14.72 9.38146 14.4798 10.0914C14.2398 10.8014 14.9198 12.0919 14.4798 12.6819C14.0397 13.2716 12.6401 13.0321 12.0202 13.482C11.4002 13.932 11.2298 15.3219 10.4798 15.5719C9.72987 15.8216 8.80967 14.7717 8.00973 14.7717C7.2098 14.7719 6.25964 15.7718 5.53971 15.5719C4.81995 15.3716 4.61982 13.9321 4 13.482C3.38 13.032 1.99971 13.3019 1.53971 12.6819C1.07975 12.0619 1.76971 10.8414 1.53971 10.0914C1.30939 9.34159 0 8.79139 0 8.00153C0.000177681 7.21159 1.2802 6.62163 1.52018 5.91169C1.76012 5.20167 1.08021 3.91183 1.52018 3.32184C1.96018 2.73184 3.36999 3.0017 4 2.52171C4.62997 2.04173 4.78003 0.681954 5.52995 0.431867Z"
-    />
-  </svg>
-);
-
-FlowerStar.displayName = 'FlowerStar';
-
 export interface FlowerStarContainerProps {
   children: ReactElement;
   size?: number;
@@ -92,7 +74,10 @@ export const FlowerStarContainer = ({
   const isRedesignIcon = !props.allowFullSizedIcon;
   return (
     <div className={clsx(flowerStarStyles.flowerStarContainer, className)} style={{ width: size, height: size }}>
-      <FlowerStar {...(props as SvgProps)} className={clsx(flowerStarClassName, flowerStarStyles.flowerStar)} />
+      <FlowerStarIcon
+        {...(props as FlowerStarIconProps)}
+        className={clsx(flowerStarClassName, flowerStarStyles.flowerStar)}
+      />
       <div
         className={clsx(flowerStarStyles.childContainer, {
           [flowerStarStyles.redesignIconChildContainer]: isRedesignIcon,
@@ -105,90 +90,6 @@ export const FlowerStarContainer = ({
 };
 
 FlowerStarContainer.displayName = 'FlowerStarContainer';
-
-type IconComponentProps = {
-  size?: 'custom';
-  width?: number;
-  height?: number;
-  className?: string;
-  color?: string;
-  colorClass?: string;
-};
-
-const PartnerIcon = ({ size, width, height, color, colorClass, ...props }: IconComponentProps) => (
-  <svg
-    {...({ ...props, size, foreground: colorClass } as ComponentProps<'svg'>)}
-    aria-hidden
-    role="img"
-    width={width ?? 24}
-    height={height ?? 24}
-    viewBox="0 0 16 16"
-  >
-    <path
-      d="M10.5906 6.39993L9.19223 7.29993C8.99246 7.39993 8.89258 7.39993 8.69281 7.29993C8.59293 7.19993 8.39317 7.09993 8.29328 6.99993C7.89375 6.89993 7.5941 6.99993 7.29445 7.19993L6.79504 7.49993L4.29797 9.19993C3.69867 9.49993 2.99949 9.39993 2.69984 8.79993C2.30031 8.29993 2.50008 7.59993 2.99949 7.19993L5.99598 5.19993C6.79504 4.69993 7.79387 4.49993 8.69281 4.69993C9.49188 4.89993 10.0912 5.29993 10.5906 5.89993C10.7904 6.09993 10.6905 6.29993 10.5906 6.39993Z"
-      fill={color ?? 'currentColor'}
-    />
-    <path
-      d="M13.4871 7.79985C13.4871 8.19985 13.2874 8.59985 12.9877 8.79985L9.89135 10.7999C9.29206 11.1999 8.69276 11.3999 7.99358 11.3999C7.69393 11.3999 7.49417 11.3999 7.19452 11.2999C6.39545 11.0999 5.79616 10.6999 5.29674 10.0999C5.19686 9.89985 5.29674 9.69985 5.39663 9.59985L6.79499 8.69985C6.89487 8.59985 7.09463 8.59985 7.19452 8.69985C7.39428 8.79985 7.59405 8.89985 7.69393 8.99985C8.09346 8.99985 8.39311 8.99985 8.69276 8.79985L9.39194 8.39985L11.3896 6.99985L11.6892 6.79985C12.1887 6.49985 12.9877 6.59985 13.2874 7.09985C13.4871 7.39985 13.4871 7.59985 13.4871 7.79985Z"
-      fill={color ?? 'currentColor'}
-    />
-  </svg>
-);
-
-PartnerIcon.displayName = 'PartnerIcon';
-
-const GemIcon = ({ width = 10, height = 10, className }: { width?: number; height?: number; className?: string }) => (
-  <svg
-    className={className}
-    aria-hidden
-    role="img"
-    width={width}
-    height={height}
-    viewBox="0 0 17 22"
-    fill="currentColor"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <g filter="url(#filter0_d_1296_1706)">
-      <path
-        opacity="0.55"
-        d="M8.49999 3.7998L4.85999 7.4398V12.5598L8.49999 16.1998L12.14 12.5598V7.4398L8.49999 3.7998ZM10.32 11.7998L8.49999 13.6265L6.67999 11.8065V8.19314L8.49999 6.37314L10.32 8.19314V11.7998Z"
-        fill="white"
-      />
-      <path
-        opacity="0.8"
-        d="M6.67999 8.19354V11.8069L8.49999 13.6269L10.32 11.8069V8.19354L8.49999 6.37354L6.67999 8.19354Z"
-        fill="white"
-      />
-      <path d="M8.5 3.7998V6.37314L10.32 8.19314L12.14 7.4398L8.5 3.7998Z" fill="white" />
-    </g>
-    <defs>
-      <filter
-        id="filter0_d_1296_1706"
-        x="-3.5"
-        y="-1"
-        width="24"
-        height="24"
-        filterUnits="userSpaceOnUse"
-        colorInterpolationFilters="sRGB"
-      >
-        <feFlood floodOpacity="0" result="BackgroundImageFix" />
-        <feColorMatrix
-          in="SourceAlpha"
-          type="matrix"
-          values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
-          result="hardAlpha"
-        />
-        <feOffset dy="1" />
-        <feGaussianBlur stdDeviation="2" />
-        <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.14 0" />
-        <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1296_1706" />
-        <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1296_1706" result="shape" />
-      </filter>
-    </defs>
-  </svg>
-);
-
-GemIcon.displayName = 'GemIcon';
 
 export const getPremiumTierName = (i18n: GuildProfileI18n, tier: number) => {
   switch (tier) {
@@ -232,7 +133,7 @@ const getBadgeTooltip = (i18n: GuildProfileI18n, badgeType: GuildBadgeType, visi
 };
 
 interface BadgeConfig {
-  IconComponent?: (props: IconComponentProps) => ReactNode;
+  IconComponent?: (props: PartnerIconProps) => ReactNode;
   foregroundDarkColor?: string;
   foregroundLightColor?: string;
   backgroundDarkColor?: string;
@@ -290,7 +191,7 @@ const PremiumTooltipFooter = ({ guildTraits }: { guildTraits: GuildTraits }) => 
   return (
     <div className={styles.tooltipPremiumFooterContainer}>
       <div className={clsx(styles.tooltipPremiumFooterSegment, styles.tooltipPremiumFooterTierSegment)}>
-        <GemIcon width={18} height={18} className={styles.gemIcon} />
+        <BoostGemBadgeIcon width={18} height={18} className={styles.gemIcon} />
         <Text variant="body-xs/semibold" color="text-overlay-light">
           {getPremiumTierName(i18n, guildTraits.premiumTier)}
         </Text>

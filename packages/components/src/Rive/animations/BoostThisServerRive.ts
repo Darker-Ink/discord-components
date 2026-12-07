@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const BoostThisServerRive = createRiveAnimation('BoostThisServerRive', {
-  src: 'https://cdn.discordapp.com/assets/content/4e02ee0451e556464805350795ce905d3f1fae8d476d249189c0d236fd312029.riv',
+  src: RIVE_ANIMATION_URLS.BoostThisServerRive,
   defaultArtboard: 'Boost Server',
   artboardProperties: {
     'Boost Server': { reducedMotion: 'boolean' },

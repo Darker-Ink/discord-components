@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const AppsRive = createRiveAnimation('AppsRive', {
-  src: 'https://cdn.discordapp.com/assets/content/ed34d9609815cf4a74f2f10677bcf6f003fd636317fbf116f8ac432b341f39ec.riv',
+  src: RIVE_ANIMATION_URLS.AppsRive,
   defaultArtboard: 'Icon Apps',
   artboardProperties: {
     'Icon Apps': { triggerHover: 'trigger', reducedMotion: 'boolean', fill: 'color' },

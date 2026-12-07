@@ -1,9 +1,9 @@
 import clsx from 'clsx';
 import { Anchor, Text, Tooltip, isThemeDark } from '@discord-mana/components';
 import { LinkExternalSmallIcon } from '@discord-mana/icons';
+import { getDefaultConnectedAccountIconURL } from '@discord-mana/icons/artwork';
 import { useMessageActions } from '../MessageComponents/MessageActions';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
-import { getDefaultConnectedAccountIconURL } from './connectionIcons';
 import { useUserProfileThemeContext } from './theme';
 import type { APIConnectedAccount } from './types';
 import { useUserProfileActions } from './UserProfileActions';

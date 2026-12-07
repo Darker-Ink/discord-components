@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const SoundboardRive = createRiveAnimation('SoundboardRive', {
-  src: 'https://cdn.discordapp.com/assets/content/288f3e1773a2d5ecd66b085e33a1c3d56c16032e6f111012d891ac91c2080b7e.riv',
+  src: RIVE_ANIMATION_URLS.SoundboardRive,
   defaultArtboard: 'Icon Soundboard',
   artboardProperties: {
     'Icon Soundboard': { reducedMotion: 'boolean', fill: 'color' },

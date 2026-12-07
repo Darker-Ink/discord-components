@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const BadgeUnlockPulseRive = createRiveAnimation('BadgeUnlockPulseRive', {
-  src: 'https://cdn.discordapp.com/assets/content/f9902a37a9e65cbeee19648efc6501868d5394d331eb8e8fff9405e9b42adbad.riv',
+  src: RIVE_ANIMATION_URLS.BadgeUnlockPulseRive,
   defaultArtboard: 'Web',
   artboardProperties: { Web: { fill: 'color' }, Mobile: { fill: 'color' } },
   artboardViewModelInstances: { Web: ['Instance'], Mobile: ['Instance'] },

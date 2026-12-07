@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const PulseGradientRive = createRiveAnimation('PulseGradientRive', {
-  src: 'https://cdn.discordapp.com/assets/content/5ff46e6a38cbffb1450e062ca9e8dcabf8452f6890907b70dc0489fb3ec489de.riv',
+  src: RIVE_ANIMATION_URLS.PulseGradientRive,
   defaultArtboard: 'Artboard',
   artboardProperties: { Artboard: {} },
   artboardViewModelInstances: { Artboard: [] },

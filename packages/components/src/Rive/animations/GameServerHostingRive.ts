@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const GameServerHostingRive = createRiveAnimation('GameServerHostingRive', {
-  src: 'https://cdn.discordapp.com/assets/content/03622d5cf6122c0557116bfd66c48955caf9a146c3dc6dcbd53c94fe0fe58a3a.riv',
+  src: RIVE_ANIMATION_URLS.GameServerHostingRive,
   defaultArtboard: 'Game_Server_Hosting_Main',
   artboardProperties: {
     Game_Server_Hosting_Main: { reducedMotion: 'boolean' },

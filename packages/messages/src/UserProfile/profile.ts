@@ -1,4 +1,4 @@
-import type { GuildTagBadgePreset } from './guildTagBadgeData';
+import type { GuildTagBadgePreset } from '@discord-mana/icons/artwork';
 import type { GuildTagBadgeValue } from './GuildTag';
 import {
   CollectibleTypes,

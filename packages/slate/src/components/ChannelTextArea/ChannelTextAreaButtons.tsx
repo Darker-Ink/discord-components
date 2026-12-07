@@ -23,10 +23,6 @@ import giftStyles from './GiftButton.module.css';
 import appLauncherStyles from './AppLauncherButton.module.css';
 import lottieStyles from './LottieIcon.module.css';
 import sendStyles from './sendButton.module.css';
-import appsAnimation from './lottie/apps.json';
-import gifAnimation from './lottie/gif.json';
-import giftAnimation from './lottie/gift.json';
-import stickerAnimation from './lottie/sticker.json';
 
 /** The class the client's expression picker positions against. */
 const EXPRESSION_PICKER_BUTTON = 'expression-picker-chat-input-button';
@@ -45,6 +41,16 @@ const HOVER_MARKERS: Record<string, LottieMarker> = {
 let lottiePromise: Promise<LottiePlayer> | null = null;
 const loadLottie = () => (lottiePromise ??= import('lottie-web').then((module) => module.default));
 
+/** Lottie animation data, or a function that loads it. */
+export type LottieAnimationData = object | (() => Promise<object>);
+
+// The buttons' animations are large, so they load with lottie-web.
+const loadAnimations = () => import('@discord-mana/icons/lottie');
+const appsAnimation = () => loadAnimations().then((module) => module.APP_LAUNCHER_ANIMATION);
+const gifAnimation = () => loadAnimations().then((module) => module.GIF_BUTTON_ANIMATION);
+const giftAnimation = () => loadAnimations().then((module) => module.GIFT_BUTTON_ANIMATION);
+const stickerAnimation = () => loadAnimations().then((module) => module.STICKER_BUTTON_ANIMATION);
+
 export interface LottieIconHandle {
   play: (marker: string) => void;
   stopIfPlaying: (marker: string) => void;
@@ -59,7 +65,7 @@ export const LottieIcon = ({
   className,
 }: {
   ref?: Ref<LottieIconHandle>;
-  animationData: object;
+  animationData: LottieAnimationData;
   markers: Record<string, LottieMarker>;
   size?: number;
   className?: string;
@@ -104,14 +110,15 @@ export const LottieIcon = ({
     const initial = names.length === 1 ? names[0] : undefined;
     let canceled = false;
     // Loaded on demand: lottie-web touches `document` as soon as it's imported, which breaks server rendering.
-    void loadLottie().then((lottie) => {
+    const data = typeof animationData === 'function' ? animationData() : Promise.resolve(animationData);
+    void Promise.all([loadLottie(), data]).then(([lottie, animation]) => {
       if (canceled) return;
       animationRef.current = lottie.loadAnimation({
         container,
         renderer: 'svg',
         loop: false,
         autoplay: false,
-        animationData: structuredClone(animationData),
+        animationData: structuredClone(animation),
         initialSegment: initial != null ? [initial.start, initial.start + initial.duration] : undefined,
       });
     });
@@ -146,7 +153,7 @@ const usePickerId = () => {
   return id;
 };
 
-const useLottieButton = (animationData: object, markers: Record<string, LottieMarker> = HOVER_MARKERS) => {
+const useLottieButton = (animationData: LottieAnimationData, markers: Record<string, LottieMarker> = HOVER_MARKERS) => {
   const ref = useRef<LottieIconHandle>(null);
   const Component = useCallback(
     () => <LottieIcon ref={ref} animationData={animationData} markers={markers} />,
@@ -386,7 +393,7 @@ const LottieButton = ({
   className,
   onClick,
 }: {
-  animationData: object;
+  animationData: LottieAnimationData;
   label: string;
   /** The GIF button carries a tooltip that only shows after a GIF is favorited. */
   tooltip?: string;

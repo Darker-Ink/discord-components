@@ -1,5 +1,5 @@
 .gifTag {
-  background-image: url('../../assets/gif-tag.svg');
+  background-image: url('@discord-mana/icons/assets/message/gif-tag.svg');
   height: 22px;
   width: 29px;
 }

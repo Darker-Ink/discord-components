@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const TabHoverGradientRive = createRiveAnimation('TabHoverGradientRive', {
-  src: 'https://cdn.discordapp.com/assets/content/068d7e953bf2dd5c6e2e63bb703245f76c75d991e7f3d14d3216f6e8175d7c79.riv',
+  src: RIVE_ANIMATION_URLS.TabHoverGradientRive,
   defaultArtboard: 'Tab Gradient Dawn',
   artboardProperties: {
     'Tab Gradient Dawn': {

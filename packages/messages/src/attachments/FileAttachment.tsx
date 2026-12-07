@@ -1,9 +1,9 @@
 import type { MouseEvent, ReactNode } from 'react';
 import clsx from 'clsx';
 import { Anchor, Text } from '@discord-mana/components';
+import { FILE_ICONS } from '@discord-mana/icons/artwork';
 import { useMediaContext } from '../media/MediaContext';
 import { formatFileSize, getFileType } from '../media/utils/filesize';
-import { FILE_ICONS } from './fileIcons';
 import styles from './FileAttachment.module.css';
 
 export const AttachmentFileIcon = ({ filename }: { filename: string }) => {

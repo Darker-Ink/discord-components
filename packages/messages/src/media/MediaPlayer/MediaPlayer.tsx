@@ -18,7 +18,7 @@ import {
 import clsx from 'clsx';
 import { animated, useSpringValue } from '@react-spring/web';
 import { Clickable, FocusRingScope, ThemeProvider, createLayer } from '@discord-mana/components';
-import { PauseIcon, PlayIcon } from '@discord-mana/icons';
+import { PauseIcon, PlayIcon, ReplayIcon } from '@discord-mana/icons';
 import { ThemeTypes } from '@discord-mana/tokens';
 import { MediaLayoutType } from '../constants';
 import { useMediaContext } from '../MediaContext';
@@ -57,17 +57,6 @@ const FULLSCREEN_STYLE: CSSProperties = { width: '100%', height: '100%', backgro
 const MIN_WIDTH = 150;
 const MIN_HEIGHT = 110;
 const EMPTY_TIME = '-:--';
-
-const ReplayIcon = ({ className }: { className?: string }) => (
-  <svg className={className} aria-hidden="true" role="img" width={16} height={16} viewBox="0 0 24 24">
-    <path
-      fill="currentColor"
-      d="M12,5 L12,1 L7,6 L12,11 L12,7 C15.31,7 18,9.69 18,13 C18,16.31 15.31,19 12,19 C8.69,19 6,16.31 6,13 L4,13 C4,17.42 7.58,21 12,21 C16.42,21 20,17.42 20,13 C20,8.58 16.42,5 12,5 L12,5 Z"
-    />
-  </svg>
-);
-
-ReplayIcon.displayName = 'ReplayIcon';
 
 /** The big play button shown over a video before it has been played. */
 export const MediaPlayOverlay = ({

@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const StickerRive = createRiveAnimation('StickerRive', {
-  src: 'https://cdn.discordapp.com/assets/content/a216dbb295723b9f8ac54d1cd10511fac12a2fb99fa73c04a5e4f84c3adbe8ba.riv',
+  src: RIVE_ANIMATION_URLS.StickerRive,
   defaultArtboard: 'Icon Sticker',
   artboardProperties: {
     'Icon Sticker': { reducedMotion: 'boolean', fill: 'color' },

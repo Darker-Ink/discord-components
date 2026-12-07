@@ -1,7 +1,8 @@
+import { RIVE_ANIMATION_URLS } from '@discord-mana/icons/artwork';
 import { createRiveAnimation } from './createRiveAnimation';
 
 export const VibingWumpusBackgroundRive = createRiveAnimation('VibingWumpusBackgroundRive', {
-  src: 'https://cdn.discordapp.com/assets/content/905fd829443af468087dff86c879838d5fc2dba35ccdaa856f6481b1af1d5c74.riv',
+  src: RIVE_ANIMATION_URLS.VibingWumpusBackgroundRive,
   defaultArtboard: 'Wumpus',
   artboardProperties: { Wumpus: {}, Background: {} },
   artboardViewModelInstances: { Wumpus: [], Background: [] },
