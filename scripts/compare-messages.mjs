@@ -21,6 +21,9 @@
 //               | { "blur": true }]
 //                           run after the page settled, on both sides (selectors are document-wide); blur makes
 //                           the window lose focus, which stops ambient animations such as the typing dots
+//   "ignore": { "selector": sel, "reason": "…" }
+//                           elements we intentionally draw differently from the client; hidden on both sides
+//                           and left out of the DOM compare (the reason is printed with the result)
 //   "routes": { "<url regex>": "<file>" }
 //                           serves matching requests (workers' too) from a repo file ($1… substitute groups),
 //                           for assets Discord loads from its CDN (e.g. stickers)
@@ -91,15 +94,13 @@ const normalizeHtml = (html) =>
     // Hidden spoilers number their focus-blocking attribute with a page-wide counter (StrictMode counts twice).
     .replace(/\bdata-focus-blocked-\d+=/g, 'data-focus-blocked-N=')
     // Bundled SVG assets: Discord serves them from /assets, Vite inlines them (same files, copied from the build).
-    .replace(
-      /src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*|[^"]*\/messages\/emoji\/[0-9a-f-]+\.svg)"/g,
-      'src="{svg}"',
-    )
+    .replace(/src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*|[^"]*\/messages\/emoji\/[0-9a-f-]+\.svg)"/g, 'src="{svg}"')
     .replace(/url\((?:&quot;)?(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^)]*?)(?:&quot;)?\)/g, 'url({svg})')
     // Stickers: Discord loads them from its media proxy, we bundle their first frames.
     .replace(/src="(?:[^"]*\/stickers\/\d+\.png[^"]*|data:image\/png[^"]*)"/g, 'src="{sticker}"')
     // Images from the client's assets (the AutoMod avatar), which we bundle.
     .replace(/src="(?:\/assets\/[0-9a-f]+\.png|\/@fs\/[^"]+\.png)"/g, 'src="{png}"')
+    .replace(/<(\w+)[^>]*\bdata-ignored=""[^>]*>(?:<\/\1>)?/g, '')
     .replace(/></g, '>\n<');
 
 const STYLE_PROPS = [
@@ -190,6 +191,14 @@ const settle = async (page, fixture) => {
 
 const capture = async (page, errors, fixture) => {
   const root = await settle(page, fixture);
+  // Parts we draw differently from the client on purpose: left out of the DOM and hidden in the screenshot.
+  if (fixture.ignore != null)
+    await page.evaluate((sel) => {
+      for (const el of document.querySelectorAll(sel)) {
+        el.style.visibility = 'hidden';
+        el.setAttribute('data-ignored', '');
+      }
+    }, fixture.ignore.selector);
   const box = await root.boundingBox();
   const shot = await page.screenshot({
     clip:
@@ -323,6 +332,7 @@ for (const name of names) {
     console.log(
       `${theme}: ${changed} px differ (${((changed / (width * height)) * 100).toFixed(3)}%), DOM ${domMatch ? 'identical' : 'differs'} -> ${base}-*.png`,
     );
+    if (fixture.ignore != null) console.log(`  ignored ${fixture.ignore.selector}: ${fixture.ignore.reason}`);
     for (const [label, result] of [
       ['ref', ref],
       ['ours', ours],

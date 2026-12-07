@@ -94,32 +94,39 @@ export const getStatusRect = (specs: AvatarSpecs, status: StatusType, options: S
   return { ...rect, x, y: specs.size - rect.height - specs.offset };
 };
 
+// Where the backdrop goes behind a status. This intentionally differs from the client for the typing indicator:
+// Discord draws a circle whose center uses the pill's x for both coordinates, so it sits off the pill (a dark blob
+// over the avatar at small sizes). Ours is a pill around the typing indicator; every other status matches the client.
+export const getStatusBackdropRect = (specs: AvatarSpecs, status: StatusType, options: StatusOptions) => {
+  const rect = getStatusRect(specs, status, options);
+  const isOnlineVR = status === StatusTypes.ONLINE && options.isVR === true;
+  if (!(options.isTyping || options.isMobile || isOnlineVR)) {
+    const radius = rect.height / 2 + specs.stroke;
+    const center = rect.x + specs.status / 2;
+    return { x: center - radius, y: center - radius, width: 2 * radius, height: 2 * radius, radius };
+  }
+  const height = rect.height + 2 * specs.stroke;
+  return {
+    x: rect.x - specs.stroke,
+    y: rect.y - specs.stroke,
+    width: rect.width + 2 * specs.stroke,
+    height,
+    radius: options.isTyping || isOnlineVR ? height / 2 : specs.stroke,
+  };
+};
+
 export const renderStatusBackdrop = (
   color: StatusBackdropColor | string,
   specs: AvatarSpecs,
   status: StatusType,
   options: StatusOptions,
 ) => {
-  const rect = getStatusRect(specs, status, options);
   const opacity = getStatusBackdropOpacity(status, color);
-  const isOnlineVR = status === StatusTypes.ONLINE && options.isVR;
-  if (!(options.isMobile || isOnlineVR)) {
-    const radius = rect.height / 2 + specs.stroke;
-    const center = rect.x + specs.status / 2;
-    return <circle style={{ opacity }} fill={color} r={radius} cx={center} cy={center} />;
+  const { x, y, width, height, radius } = getStatusBackdropRect(specs, status, options);
+  if (!(options.isTyping || options.isMobile || (status === StatusTypes.ONLINE && options.isVR))) {
+    return <circle style={{ opacity }} fill={color} r={radius} cx={x + radius} cy={y + radius} />;
   }
-  const height = rect.height + 2 * specs.stroke;
-  return (
-    <rect
-      fill={color}
-      height={height}
-      width={rect.width + 2 * specs.stroke}
-      style={{ opacity }}
-      x={rect.x - specs.stroke}
-      y={rect.y - specs.stroke}
-      rx={isOnlineVR ? height / 2 : specs.stroke}
-    />
-  );
+  return <rect fill={color} height={height} width={width} style={{ opacity }} x={x} y={y} rx={radius} />;
 };
 
 export const SpeakingSpreadDirections = {

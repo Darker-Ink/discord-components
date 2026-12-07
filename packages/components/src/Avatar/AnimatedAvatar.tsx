@@ -4,6 +4,7 @@ import { animated } from '@react-spring/web';
 import { useSpring } from '../hooks';
 import { LoadingDots } from '../LoadingDots';
 import {
+  getStatusBackdropOpacity,
   getStatusValues,
   humanizeStatus,
   renderStatusMask,
@@ -12,7 +13,7 @@ import {
   type StatusType,
 } from '../Status/statusUtils';
 import { Tooltip } from '../Tooltip';
-import { Avatar, AvatarImg, AvatarWrapper, renderStatusBackdrop, type AvatarProps } from './Avatar';
+import { Avatar, AvatarImg, AvatarWrapper, getStatusBackdropRect, type AvatarProps } from './Avatar';
 import { getAvatarSize, getAvatarSpecs, type AvatarSize, type AvatarSpecs } from './avatarSizes';
 import styles from './Avatar.module.css';
 
@@ -63,10 +64,18 @@ const getAvatarCutout = (specs: AvatarSpecs, isTyping: boolean, isMobile: boolea
   };
 };
 
+// Unlike the client, which draws the backdrop in its final place right away, ours is one rect that springs along
+// with the status so it stays behind it while it morphs (see getStatusBackdropRect for the typing pill).
+const getAnimatedBackdrop = (specs: AvatarSpecs, status: StatusType, isMobile: boolean, isTyping: boolean) => {
+  const { x, y, width, height, radius } = getStatusBackdropRect(specs, status, { isMobile, isTyping, isVR: false });
+  return { backdropX: x, backdropY: y, backdropWidth: width, backdropHeight: height, backdropRadius: radius };
+};
+
 const getAnimatedValues = (size: AvatarSize, status: StatusType, isMobile: boolean, isTyping: boolean) => {
   const mobile = isMobile && !isTyping && status === StatusTypes.ONLINE;
   const specs = getAvatarSpecs(size);
   return {
+    ...getAnimatedBackdrop(specs, status, isMobile, isTyping),
     ...getAvatarCutout(specs, isTyping, mobile),
     ...getStatusValues({ status, size: specs.status, isMobile: mobile, isTyping, topOffset: 2, leftOffset: 6 }),
   };
@@ -130,6 +139,11 @@ const AnimatedStatusAvatar = ({
     avatarCutoutWidth,
     avatarCutoutHeight,
     avatarCutoutRadius,
+    backdropX,
+    backdropY,
+    backdropWidth,
+    backdropHeight,
+    backdropRadius,
     fill: animatedFill,
     ...statusValues
   } = useSpring({ config: STATUS_SPRING, from, to }, getMotion());
@@ -188,8 +202,17 @@ const AnimatedStatusAvatar = ({
             speakingStylesConfig={speakingStylesConfig}
           />
         </foreignObject>
-        {statusBackdropColor != null &&
-          renderStatusBackdrop(statusBackdropColor, specs, status, { isMobile, isTyping, isVR: false })}
+        {statusBackdropColor != null && (
+          <animated.rect
+            fill={statusBackdropColor}
+            style={{ opacity: getStatusBackdropOpacity(status, statusBackdropColor) }}
+            x={backdropX}
+            y={backdropY}
+            width={backdropWidth}
+            height={backdropHeight}
+            rx={backdropRadius}
+          />
+        )}
         <Tooltip
           text={statusTooltip ? humanizeStatus(status) : null}
           ariaHidden

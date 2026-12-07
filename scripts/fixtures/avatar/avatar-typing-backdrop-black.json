@@ -1,6 +1,10 @@
 {
   "story": "avatar-fixtures",
   "collection": "void",
+  "ignore": {
+    "selector": "[data-story] svg[viewBox] > [style*=\"opacity\"]",
+    "reason": "Intentional: the typing backdrop is a pill behind the typing indicator, not the client's circle centered on its x (getStatusBackdropRect)"
+  },
   "data": {
     "component": "Avatar",
     "props": {

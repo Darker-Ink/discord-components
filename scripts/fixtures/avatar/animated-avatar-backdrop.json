@@ -1,6 +1,10 @@
 {
   "story": "avatar-fixtures",
   "collection": "void",
+  "ignore": {
+    "selector": "[data-story] svg[viewBox] > [style*=\"opacity\"]",
+    "reason": "Intentional: AnimatedAvatar springs its backdrop as a rect so it follows the status (same pixels as the client's circle at rest)"
+  },
   "data": {
     "component": "AnimatedAvatar",
     "props": {
