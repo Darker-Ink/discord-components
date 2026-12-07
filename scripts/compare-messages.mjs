@@ -94,7 +94,10 @@ const normalizeHtml = (html) =>
     // Hidden spoilers number their focus-blocking attribute with a page-wide counter (StrictMode counts twice).
     .replace(/\bdata-focus-blocked-\d+=/g, 'data-focus-blocked-N=')
     // Bundled SVG assets: Discord serves them from /assets, Vite inlines them (same files, copied from the build).
-    .replace(/src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*|[^"]*\/messages\/emoji\/[0-9a-f-]+\.svg)"/g, 'src="{svg}"')
+    .replace(
+      /src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*|[^"]*\/messages\/emoji\/[0-9a-f-]+\.svg)"/g,
+      'src="{svg}"',
+    )
     .replace(/url\((?:&quot;)?(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^)]*?)(?:&quot;)?\)/g, 'url({svg})')
     // Stickers: Discord loads them from its media proxy, we bundle their first frames.
     .replace(/src="(?:[^"]*\/stickers\/\d+\.png[^"]*|data:image\/png[^"]*)"/g, 'src="{sticker}"')
