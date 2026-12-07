@@ -11,7 +11,8 @@
       "@discord-mana/messages",
       "@discord-mana/markdown",
       "@discord-mana/slate",
-      "@discord-mana/builders"
+      "@discord-mana/builders",
+      "@discord-mana/emoji"
     ]
   ],
   "linked": [],
