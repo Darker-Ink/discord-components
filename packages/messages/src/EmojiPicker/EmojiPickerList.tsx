@@ -24,6 +24,7 @@ import {
   isUnicodeEmoji,
   type EmojiGridItem,
   type EmojiPickerEmoji,
+  type EmojiPickerGuild,
   type EmojiPickerSectionDescriptor,
 } from './emojiPickerData';
 import { getSpriteTileStyle, getUnicodeEmojiImage } from './emojiImage';
@@ -392,6 +393,8 @@ export interface EmojiPickerListProps {
   rowCount: number;
   isUsingKeyboardNavigation: RefObject<boolean>;
   listHeaderClassName?: string;
+  /** The servers of the custom emoji, which their labels name. */
+  guilds: EmojiPickerGuild[];
 }
 
 /** The picker's grid: a section per category with a sticky heading, or the search results. */
@@ -411,6 +414,7 @@ export const EmojiPickerList = memo(
     rowCount,
     isUsingKeyboardNavigation,
     listHeaderClassName,
+    guilds,
   }: EmojiPickerListProps) => {
     const i18n = useEmojiPickerI18n();
     const store = useExpressionPickerStore();
@@ -418,15 +422,7 @@ export const EmojiPickerList = memo(
     const activeCategoryIndex = useExpressionPickerState((state) => state.activeCategoryIndex);
     const isScrolling = useRef(false);
     const frameRef = useRef(0);
-    const guildNames = useMemo(
-      () =>
-        new Map(
-          sectionDescriptors.flatMap((section) =>
-            section.guild != null ? [[section.guild.id, section.guild.name]] : [],
-          ),
-        ),
-      [sectionDescriptors],
-    );
+    const guildNames = useMemo(() => new Map(guilds.map((guild) => [guild.id, guild.name])), [guilds]);
     const toggleSection = useCallback(
       (sectionId: string) => {
         const next = new Set(collapsedSections);

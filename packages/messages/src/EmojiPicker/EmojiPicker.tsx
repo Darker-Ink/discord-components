@@ -193,6 +193,7 @@ const EmojiPickerInspector = memo(
           </Text>
         ) : (
           <img
+            key={image.type}
             alt={names}
             src={image.type === 'url' ? image.url : EMOJI_SPRITE_SRC}
             style={image.type === 'sprite' ? image.style : undefined}
@@ -208,7 +209,7 @@ const EmojiPickerInspector = memo(
             {null}
           </Text>
         ) : (
-          <img alt={names} src={src} className={inspectorEmojiStyles.emoji} />
+          <img key="custom" alt={names} src={src} className={inspectorEmojiStyles.emoji} />
         );
     }
     return (
@@ -523,6 +524,7 @@ const EmojiPickerContent = ({
                 sectionDescriptors={sectionDescriptors}
                 setCollapsedSections={setCollapsedSections}
                 listHeaderClassName={listHeaderClassName}
+                guilds={guilds}
               />
             ) : null}
           </div>
