@@ -4,7 +4,9 @@
 //   props       the first render's props
 //   steps       [{ after, props }]: each step waits `after` ms after the previous one, then merges its props
 //               in (status changes, typing), so animated avatars can be compared mid-animation and at rest
-// Our story (avatar-fixtures in the components collection) renders the same data with ours.
+//   variants    optional [props]: renders one component per entry, side by side, each with the entry merged
+//               over the current props (e.g. every size of a combination in one fixture)
+// Our story (avatar-fixtures in the void collection) renders the same data with ours.
 async (ref, data) => {
   await ref.boot(['97808', '935154']);
   const React = ref.React;
@@ -31,7 +33,12 @@ async (ref, data) => {
         clearTimeout(timer);
       };
     }, []);
-    return React.createElement(Component, props);
+    if (data.variants == null) return React.createElement(Component, props);
+    return React.createElement(
+      'div',
+      { style: { display: 'flex', gap: 8, alignItems: 'flex-start' } },
+      data.variants.map((variant, index) => React.createElement(Component, { key: index, ...props, ...variant })),
+    );
   };
   return React.createElement(Steps);
 };

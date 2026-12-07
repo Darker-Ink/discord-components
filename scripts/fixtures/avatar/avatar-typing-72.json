@@ -1,6 +1,6 @@
 {
   "story": "avatar-fixtures",
-  "collection": "components",
+  "collection": "void",
   "data": {
     "component": "Avatar",
     "props": {
@@ -10,5 +10,13 @@
       "status": "online",
       "isTyping": true
     }
-  }
+  },
+  "actions": [
+    {
+      "blur": true
+    },
+    {
+      "wait": 300
+    }
+  ]
 }

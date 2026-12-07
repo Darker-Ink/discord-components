@@ -1,0 +1,70 @@
+{
+  "story": "avatar-fixtures",
+  "collection": "void",
+  "data": {
+    "component": "AnimatedAvatar",
+    "props": {
+      "src": "{{assets}}/avatar.png",
+      "aria-label": "Sample User",
+      "status": "online",
+      "statusBackdropColor": "white"
+    },
+    "variants": [
+      {
+        "size": "SIZE_16"
+      },
+      {
+        "size": "SIZE_20"
+      },
+      {
+        "size": "SIZE_24"
+      },
+      {
+        "size": "SIZE_32"
+      },
+      {
+        "size": "SIZE_40"
+      },
+      {
+        "size": "SIZE_44"
+      },
+      {
+        "size": "SIZE_48"
+      },
+      {
+        "size": "SIZE_56"
+      },
+      {
+        "size": "SIZE_72"
+      },
+      {
+        "size": "SIZE_80"
+      },
+      {
+        "size": "SIZE_96"
+      },
+      {
+        "size": "SIZE_120"
+      }
+    ],
+    "steps": [
+      {
+        "after": 200,
+        "props": {
+          "isTyping": true
+        }
+      }
+    ]
+  },
+  "actions": [
+    {
+      "wait": 1600
+    },
+    {
+      "blur": true
+    },
+    {
+      "wait": 300
+    }
+  ]
+}

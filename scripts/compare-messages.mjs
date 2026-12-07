@@ -17,8 +17,10 @@
 //   "capture": "viewport"   screenshot the whole viewport instead of the story's box
 //   "dom": "<selector>"     compare the DOM of this element (document-wide) instead of the story root
 //   "now": "<ISO date>"     freezes the clock there on both sides (message timestamps, interaction timeouts)
-//   "actions": [{ "click": sel } | { "hover": sel } | { "key": "ArrowRight" } | { "wheel": [dx, dy] } | { "wait": ms }]
-//                           run after the page settled, on both sides (selectors are document-wide)
+//   "actions": [{ "click": sel } | { "hover": sel } | { "key": "ArrowRight" } | { "wheel": [dx, dy] } | { "wait": ms }
+//               | { "blur": true }]
+//                           run after the page settled, on both sides (selectors are document-wide); blur makes
+//                           the window lose focus, which stops ambient animations such as the typing dots
 //   "routes": { "<url regex>": "<file>" }
 //                           serves matching requests (workers' too) from a repo file ($1… substitute groups),
 //                           for assets Discord loads from its CDN (e.g. stickers)
@@ -89,7 +91,7 @@ const normalizeHtml = (html) =>
     // Hidden spoilers number their focus-blocking attribute with a page-wide counter (StrictMode counts twice).
     .replace(/\bdata-focus-blocked-\d+=/g, 'data-focus-blocked-N=')
     // Bundled SVG assets: Discord serves them from /assets, Vite inlines them (same files, copied from the build).
-    .replace(/src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*)"/g, 'src="{svg}"')
+    .replace(/src="(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^"]*|[^"]*\/messages\/emoji\/[0-9a-f-]+\.svg)"/g, 'src="{svg}"')
     .replace(/url\((?:&quot;)?(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^)]*?)(?:&quot;)?\)/g, 'url({svg})')
     // Stickers: Discord loads them from its media proxy, we bundle their first frames.
     .replace(/src="(?:[^"]*\/stickers\/\d+\.png[^"]*|data:image\/png[^"]*)"/g, 'src="{sticker}"')
@@ -137,6 +139,11 @@ const runActions = async (page, actions = []) => {
     else if (action.key) await page.keyboard.press(action.key);
     else if (action.wheel) await page.mouse.wheel(action.wheel[0], action.wheel[1]);
     else if (action.wait) await page.waitForTimeout(action.wait);
+    else if (action.blur)
+      await page.evaluate(() => {
+        document.hasFocus = () => false;
+        window.dispatchEvent(new Event('blur'));
+      });
   }
 };
 

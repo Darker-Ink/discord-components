@@ -1,6 +1,6 @@
 {
   "story": "avatar-fixtures",
-  "collection": "components",
+  "collection": "void",
   "data": {
     "component": "AnimatedAvatar",
     "props": {
@@ -21,6 +21,12 @@
   "actions": [
     {
       "wait": 1600
+    },
+    {
+      "blur": true
+    },
+    {
+      "wait": 300
     }
   ]
 }

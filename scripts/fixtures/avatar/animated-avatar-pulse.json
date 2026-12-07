@@ -1,6 +1,6 @@
 {
   "story": "avatar-fixtures",
-  "collection": "components",
+  "collection": "void",
   "data": {
     "component": "AnimatedAvatar",
     "props": {
