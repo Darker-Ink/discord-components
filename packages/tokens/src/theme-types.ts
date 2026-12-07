@@ -7,4 +7,13 @@ export const ThemeTypes = {
 
 export type Theme = (typeof ThemeTypes)[keyof typeof ThemeTypes];
 
-export const themeClassName = (theme: Theme) => `theme-${theme}`;
+// Dark and Onyx are variants of Ash, so they also carry its classes, as Discord's root does.
+const BASE_THEMES = new Map<Theme, Theme>([
+  [ThemeTypes.DARK, ThemeTypes.ASH],
+  [ThemeTypes.ONYX, ThemeTypes.ASH],
+]);
+
+export const themeClassName = (theme: Theme) => {
+  const base = BASE_THEMES.get(theme);
+  return base != null ? `theme-${base} theme-${theme} images-${base}` : `theme-${theme} images-${theme}`;
+};

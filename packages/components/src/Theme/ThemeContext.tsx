@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { ThemeTypes, type Theme } from '@discord-mana/tokens';
+import { ThemeTypes, themeClassName, type Theme } from '@discord-mana/tokens';
 
 export type ThemeDensity = 'compact' | 'cozy' | 'default';
 
@@ -106,17 +106,8 @@ export const ThemeContextProvider = ({
 
 ThemeContextProvider.displayName = 'ThemeContextProvider';
 
-// Ash and Onyx are variants of the dark theme, so they also get the dark classes.
-const BASE_THEMES = new Map<Theme, Theme>([
-  [ThemeTypes.DARK, ThemeTypes.ASH],
-  [ThemeTypes.ONYX, ThemeTypes.ASH],
-]);
-
-export const getThemeClassName = (theme: Theme | null | undefined) => {
-  if (theme == null) return undefined;
-  const base = BASE_THEMES.get(theme);
-  return base != null ? `theme-${base} theme-${theme} images-${base}` : `theme-${theme} images-${theme}`;
-};
+export const getThemeClassName = (theme: Theme | null | undefined) =>
+  theme == null ? undefined : themeClassName(theme);
 
 export const isThemeDark = (theme: Theme | null | undefined) =>
   theme === ThemeTypes.ASH || theme === ThemeTypes.ONYX || theme === ThemeTypes.DARK;
@@ -142,15 +133,16 @@ export const ThemeProvider = ({
   children,
 }: ThemeProviderProps) => {
   const { theme: contextTheme } = useContext(ThemeContext);
+  const resolvedTheme = gradient?.theme ?? theme;
   return (
     <ThemeContextProvider
-      theme={theme}
+      theme={resolvedTheme}
       gradient={gradient ?? undefined}
       disableAdaptiveTheme={disableAdaptiveTheme}
       reduceAdaptiveTheme={reduceAdaptiveTheme}
     >
       {children(
-        clsx(getThemeClassName(gradient?.theme ?? theme ?? contextTheme), {
+        clsx(getThemeClassName(resolvedTheme ?? contextTheme), {
           [customBackgroundClassName ?? '']: gradient != null && customBackgroundClassName != null,
           'disable-adaptive-theme': disableAdaptiveTheme,
           'reduce-adaptive-theme': reduceAdaptiveTheme,

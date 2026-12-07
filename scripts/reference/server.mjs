@@ -58,6 +58,7 @@ const APP_ROOT_MODULES = [
   '267102',
   '616667',
   '573435',
+  '611635',
 ];
 
 // Experiments that gate features (not variants) in Discord's playground; we always show these features.
@@ -211,7 +212,7 @@ window.__BILLING_STANDALONE__ = false;
 `;
 
 const page = (body) => `<!doctype html>
-<html lang="en-US" class="theme-darker platform-web density-default font-size-16 visual-refresh full-motion mouse-mode has-webkit-scrollbar">
+<html lang="en-US" class="theme-dark theme-darker images-dark platform-web density-default font-size-16 visual-refresh full-motion mouse-mode has-webkit-scrollbar">
 <head><meta charset="utf-8"><title>reference</title>
 ${stylesheets.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 <script src="/runtime.js"></script>
@@ -224,7 +225,7 @@ const helpers = `
 <script>
 window.ref = (() => {
   const { req, loadClosure } = window.__ref;
-  let React, ReactDOM, root, lastElement = null, keyboardMode = false;
+  let React, ReactDOM, root, lastElement = null, keyboardMode = false, currentTheme = 'darker';
   const boot = async (ids) => {
     await loadClosure(['582128', '379800', ...${JSON.stringify(APP_ROOT_MODULES)}, ...ids]);
     React = req('582128');
@@ -236,10 +237,10 @@ window.ref = (() => {
   // theme, a focus ring scope (559106) over document.body holding the SVG mask library (573435), the App and Verification layers
   // (750506, 80556) with the modal stack (638495) after the app content, followed by the
   // #popover-portal target (337836) and the layer containers inside two display: contents wrappers
-  // (638274), then the app's toast container (616667).
+  // (638274), then the app's toast container (616667). The root element context (611635) reports window focus.
   const appRoot = (element) => {
     const h = React.createElement;
-    const theme = document.documentElement.className.match(/theme-(\\w+)/)?.[1] ?? 'darker';
+    const theme = currentTheme;
     const a11y = req('844222').C;
     const mana = req('116711');
     const a11yValue = { ...a11y._currentValue, reducedMotion: { enabled: matchMedia('(prefers-reduced-motion: reduce)').matches, rawValue: 'auto' }, keyboardModeEnabled: keyboardMode, minToastDurationMs: 3000 };
@@ -247,7 +248,8 @@ window.ref = (() => {
     const verification = req('80556');
     const contents = req('638274').P;
     const manaValue = { ...mana.VO._currentValue, theme, saturation: 1, defaultLayerContext: layers.uY, dynamicGraphicComponents: req('116833').Q };
-    return h(a11y.Provider, { value: a11yValue },
+    const rootElement = { lang: document.documentElement.lang, style: '--saturation-factor: 1', className: document.documentElement.className, focused: document.hasFocus() };
+    return h(req('611635').q.Provider, { value: rootElement }, h(a11y.Provider, { value: a11yValue },
       h(mana.GE, { value: manaValue },
         h(req('86182').w, { theme },
           h(req('559106').xp, { containerRef: { current: document.body } },
@@ -258,11 +260,30 @@ window.ref = (() => {
                 h(req('638495').b),
                 h('div', { className: contents },
                   h('div', { className: contents }, h(req('337836').P), h(layers.C8), h(verification.ok)))),
-              h(req('616667').N, { appContext: 'APP' }))))));
+              h(req('616667').N, { appContext: 'APP' })))))));
   };
   const rerender = () => root.render(appRoot(lastElement));
+  // The client's RootElementContextProvider reports window focus (and adds app-focused to <html>); ambient
+  // animations such as the typing dots only run while it's set.
+  const onFocusChange = () => {
+    document.documentElement.classList.toggle('app-focused', document.hasFocus());
+    if (root) rerender();
+  };
+  window.addEventListener('focus', onFocusChange);
+  window.addEventListener('blur', onFocusChange);
+  onFocusChange();
   const render = (element) => new Promise((resolve) => { lastElement = element; rerender(); setTimeout(resolve, 50); });
-  const setTheme = (theme) => { document.documentElement.className = document.documentElement.className.replace(/theme-\\w+/, 'theme-' + theme); };
+  // The client's root theme classes (112834): Dark and Onyx are variants of Ash, so they carry its classes too.
+  const themeClasses = (theme) => {
+    const base = theme === 'darker' || theme === 'midnight' ? 'dark' : null;
+    return base != null ? ['theme-' + base, 'theme-' + theme, 'images-' + base] : ['theme-' + theme, 'images-' + theme];
+  };
+  const setTheme = (theme) => {
+    const classList = document.documentElement.classList;
+    classList.remove(...[...classList].filter((c) => /^(theme|images)-/.test(c)));
+    classList.add(...themeClasses(theme));
+    currentTheme = theme;
+  };
   // Translations load lazily per chunk; wait for the English strings of every loader that's been required.
   const loadTranslations = async () => {
     const loaders = new Set();
