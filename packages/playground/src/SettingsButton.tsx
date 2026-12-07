@@ -37,9 +37,14 @@ const DENSITY_OPTIONS = [
   { label: 'Spacious', value: 'cozy' },
 ] as const;
 
+const MESSAGE_DISPLAY_OPTIONS = [
+  { label: 'Cozy', value: false },
+  { label: 'Compact', value: true },
+] as const;
+
 // The menu reads its items from its children, so these are hooks that return them, not components.
 const useAppearanceItems = (showControlsLayout: boolean) => {
-  const { theme } = useAppSettings();
+  const { theme, messageDisplayCompact } = useAppSettings();
   const controlsLayout = playgroundStore.useField('controlsLayout');
   return (
     <>
@@ -52,6 +57,18 @@ const useAppearanceItems = (showControlsLayout: boolean) => {
             label={option.label}
             checked={option.value === theme}
             action={() => updateAppSettings({ theme: option.value })}
+          />
+        ))}
+      </MenuGroup>
+      <MenuGroup label="Message display">
+        {MESSAGE_DISPLAY_OPTIONS.map((option) => (
+          <MenuRadioItem
+            key={option.label}
+            id={`message-display-${option.label.toLowerCase()}`}
+            group="message-display"
+            label={option.label}
+            checked={option.value === messageDisplayCompact}
+            action={() => updateAppSettings({ messageDisplayCompact: option.value })}
           />
         ))}
       </MenuGroup>

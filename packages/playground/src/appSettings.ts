@@ -13,6 +13,7 @@ export interface AppSettings {
   saturation: number;
   uiDensity: UIDensity;
   switchIconsEnabled: boolean;
+  messageDisplayCompact: boolean;
 }
 
 const location = readLocation();
@@ -24,6 +25,7 @@ let settings: AppSettings = {
   saturation: 1,
   uiDensity: 'default',
   switchIconsEnabled: false,
+  messageDisplayCompact: false,
 };
 
 const listeners = new Set<() => void>();

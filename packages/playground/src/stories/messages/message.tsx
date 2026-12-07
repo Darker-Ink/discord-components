@@ -280,7 +280,7 @@ const MessageStory = ({
             message={message}
             renderMarkdown={markdown ? renderMessageMarkdown : undefined}
             renderEmbedMarkdown={markdown ? renderEmbedMarkdown : undefined}
-            compact={compact}
+            compact={compact || undefined}
             onInteraction={({ data }) => {
               setInteraction(data);
               return new Promise((resolve) => setTimeout(resolve, 1000));
@@ -403,7 +403,7 @@ const message: StoryGroup = {
           label: 'Compact',
           type: 'boolean',
           defaultValue: false,
-          hint: 'The compact message display: time, name and content on one line, no avatar.',
+          hint: 'The compact message display: time, name and content on one line, no avatar. Off follows the Message display setting.',
         },
         loading: {
           label: 'Loading (thinking)',

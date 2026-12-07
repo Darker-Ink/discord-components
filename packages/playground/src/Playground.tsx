@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import clsx from 'clsx';
 import { AppRoot, BlobMask, HeaderBar, IconButton, NavItem, ScrollerThin, Tooltip } from '@discord-mana/components';
 import { MenuIcon } from '@discord-mana/icons';
+import { MessageDisplayCompactContext } from '@discord-mana/messages';
 import { ThemeTypes, type Theme } from '@discord-mana/tokens';
 import { useAppSettings, type ThemeSetting } from './appSettings';
 import { dynamicGraphicComponents } from './dynamicGraphics';
@@ -201,7 +202,11 @@ export const Playground = ({ collections }: { collections: Collection[] }) => {
                 ) : null}
               </ScrollerThin>
             )}
-            <div className={styles.content}>{Provider != null ? <Provider>{view}</Provider> : view}</div>
+            <div className={styles.content}>
+              <MessageDisplayCompactContext.Provider value={settings.messageDisplayCompact}>
+                {Provider != null ? <Provider>{view}</Provider> : view}
+              </MessageDisplayCompactContext.Provider>
+            </div>
           </div>
         </div>
         {narrow && drawerOpen && collection != null && (
