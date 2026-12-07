@@ -1,6 +1,24 @@
-import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { animated } from '@react-spring/web';
 import clsx from 'clsx';
-import { AccessibilityPreferencesContext, Clickable, HiddenVisually, Text, Tooltip } from '@discord-mana/components';
+import {
+  AccessibilityPreferencesContext,
+  Clickable,
+  HiddenVisually,
+  Text,
+  Tooltip,
+  useSpring,
+} from '@discord-mana/components';
 import { ArrowAngleLeftUpIcon, ChevronSmallDownIcon, ReactionIcon } from '@discord-mana/icons';
 import { Emoji } from '../Emoji/Emoji';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
@@ -33,6 +51,8 @@ const StatusEmoji = ({ emoji, animate }: { emoji: APIActivityEmoji; animate: boo
 
 StatusEmoji.displayName = 'StatusEmoji';
 
+const getLayoutHeight = (element: HTMLElement) => parseFloat(getComputedStyle(element).height);
+
 export interface CustomStatusBubbleProps {
   emoji: APIActivityEmoji | null;
   text: string | null;
@@ -45,6 +65,11 @@ export interface CustomStatusBubbleProps {
   /** The hover toolbar; it gets whether the bubble can expand. */
   renderToolbar?: (isExpandable: boolean) => ReactNode;
   onShowToolbar?: (show: boolean) => void;
+  /**
+   * Whether the profile has finished opening. The bubble measures its text only then: while a modal scales in,
+   * the measured heights are scaled too and would clip the text.
+   */
+  hasEntered?: boolean;
   ref?: Ref<HTMLDivElement>;
 }
 
@@ -62,6 +87,7 @@ export const CustomStatusBubble = ({
   referenceClassName,
   renderToolbar,
   onShowToolbar,
+  hasEntered = true,
   ref,
 }: CustomStatusBubbleProps) => {
   const i18n = useUserProfileI18n();
@@ -70,15 +96,19 @@ export const CustomStatusBubble = ({
   const emojiAllowance = emoji != null ? 1.25 : 0;
   const collapsedMax = 36 + emojiAllowance;
   const expandedMax = 144 + emojiAllowance;
-  const isModal = themeType === UserProfileThemeTypes.MODAL_V2;
-  const clampHeight = (height: number) => (isModal ? height : Math.min(height, expandedMax));
   const clampedRef = useRef<HTMLDivElement>(null);
   const unclampedRef = useRef<HTMLDivElement>(null);
-  const heights = useRef({ clamped: collapsedMax, full: collapsedMax });
+  const clampedHeight = useRef(collapsedMax);
+  const fullHeight = useRef(collapsedMax);
+  const isEmojiOnly = emoji != null && text == null;
   const [collapsed, setCollapsed] = useState(true);
-  const [expandable, setExpandable] = useState(!(emoji != null && text == null));
+  const [expandable, setExpandable] = useState(!isEmojiOnly && hasEntered);
   const [expanded, setExpanded] = useState(false);
-  const [maxHeight, setMaxHeight] = useState(collapsedMax);
+  const isModal = themeType === UserProfileThemeTypes.MODAL_V2;
+  const clampHeight = useCallback(
+    (height: number) => (isModal ? height : Math.min(height, expandedMax)),
+    [expandedMax, isModal],
+  );
   const timeout = useRef<number | null>(null);
   useEffect(
     () => () => {
@@ -86,23 +116,46 @@ export const CustomStatusBubble = ({
     },
     [],
   );
+  const [style, api] = useSpring(() => ({
+    maxHeight: `${clampedHeight.current}px`,
+    config: { clamp: true, duration: 150 },
+  }));
   const setExpandedState = (expand: boolean) => {
     if (!expandable) return;
     setExpanded(expand);
-    setMaxHeight(expand ? clampHeight(heights.current.full) : Math.min(heights.current.clamped, collapsedMax));
+    if (expand)
+      api.start({
+        maxHeight: `${clampHeight(fullHeight.current)}px`,
+        delay: reducedMotion.enabled ? 0 : 300,
+        config: { clamp: true, duration: reducedMotion.enabled ? 0 : 150 },
+      });
+    else api.start({ maxHeight: `${Math.min(clampedHeight.current, collapsedMax)}px`, delay: 0 });
     if (timeout.current != null) window.clearTimeout(timeout.current);
     if (reducedMotion.enabled) setCollapsed(!expand);
     else timeout.current = window.setTimeout(() => setCollapsed(!expand), expand ? 300 : 150);
   };
-  useLayoutEffect(() => {
+  // The client measures with getBoundingClientRect, which a modal's scale-in transform shrinks: read the layout
+  // height instead, and measure again when the copies resize (fonts or emoji images that load late rewrap the text).
+  const measure = useCallback(() => {
     if (clampedRef.current == null || unclampedRef.current == null) return;
-    const clamped = clampedRef.current.getBoundingClientRect().height;
-    const full = unclampedRef.current.getBoundingClientRect().height;
-    heights.current = { clamped, full };
-    setExpandable(clampHeight(full) > clamped);
-    setMaxHeight(collapsed ? Math.min(clamped, collapsedMax) : clampHeight(full));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, emoji, collapsed, collapsedMax]);
+    const clamped = getLayoutHeight(clampedRef.current);
+    const full = getLayoutHeight(unclampedRef.current);
+    const fullClamped = clampHeight(full);
+    setExpandable(fullClamped > clamped);
+    clampedHeight.current = clamped;
+    fullHeight.current = full;
+    api.start({ maxHeight: `${collapsed ? Math.min(clamped, collapsedMax) : fullClamped}px` });
+  }, [api, collapsed, collapsedMax, clampHeight]);
+  useLayoutEffect(() => {
+    if (hasEntered) measure();
+  }, [hasEntered, text, emoji, measure]);
+  useEffect(() => {
+    if (!hasEntered || clampedRef.current == null || unclampedRef.current == null) return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(clampedRef.current);
+    observer.observe(unclampedRef.current);
+    return () => observer.disconnect();
+  }, [hasEntered, measure]);
   const emojiNode = emoji != null ? <StatusEmoji emoji={emoji} animate={animate} /> : null;
   const textNode =
     text != null && text !== '' ? (
@@ -144,9 +197,9 @@ export const CustomStatusBubble = ({
       >
         <div ref={ref} className={styles.outer} role="group" aria-label={statusLabel}>
           <span className={styles.inner}>
-            <div
+            <animated.div
               id={contentId}
-              style={{ maxHeight: `${maxHeight}px` }}
+              style={style}
               className={clsx(styles.content, {
                 [styles.unclamped]: !collapsed && isModal,
                 [styles.compactExpanded]: !collapsed && !isModal,
@@ -154,7 +207,7 @@ export const CustomStatusBubble = ({
             >
               {emojiNode}
               {textNode}
-            </div>
+            </animated.div>
           </span>
         </div>
         {renderToolbar?.(expandable)}
@@ -247,6 +300,8 @@ export interface UserProfileCustomStatusProps {
   animate?: boolean;
   className?: string;
   referenceClassName?: string;
+  /** Whether the profile has finished opening (the modal's enter transition); the bubble measures only then. */
+  hasEntered?: boolean;
 }
 
 /** A user's custom status bubble; other people's get the React and Reply toolbar on hover. */
@@ -261,6 +316,7 @@ export const UserProfileCustomStatus = ({
   animate,
   className,
   referenceClassName,
+  hasEntered,
 }: UserProfileCustomStatusProps) => {
   const i18n = useUserProfileI18n();
   const [showToolbar, setShowToolbar] = useState(false);
@@ -277,6 +333,7 @@ export const UserProfileCustomStatus = ({
       animate={animate}
       className={className}
       referenceClassName={referenceClassName}
+      hasEntered={hasEntered}
       onShowToolbar={withToolbar ? setShowToolbar : undefined}
       renderToolbar={
         withToolbar

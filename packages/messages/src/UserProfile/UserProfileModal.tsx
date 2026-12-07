@@ -11,6 +11,7 @@ import {
   MenuGroup,
   MenuItem,
   ModalRoot,
+  ModalTransitionState,
   Popout,
   ScrollerThin,
   Text,
@@ -236,12 +237,14 @@ const ProfileColumn = ({
   guildId,
   showNote,
   onSendMessage,
+  hasEntered,
 }: {
   data: UserProfileData;
   showNote: boolean;
   isCurrentUser: boolean;
   guildId: string | null;
   onSendMessage?: () => void;
+  hasEntered: boolean;
 }) => {
   const i18n = useUserProfileI18n();
   const assets = useProfileAssets();
@@ -288,6 +291,7 @@ const ProfileColumn = ({
             isCurrentUser={isCurrentUser}
             themeType={THEME_TYPE}
             disableToolbar={user.bot === true}
+            hasEntered={hasEntered}
           />
         )}
       </div>
@@ -652,6 +656,7 @@ export const UserProfileModal = ({
                   guildId={guildId}
                   showNote={showNote}
                   onSendMessage={onSendMessage}
+                  hasEntered={transitionState == null || transitionState === ModalTransitionState.ENTERED}
                 />
                 <Tabs
                   data={data}
