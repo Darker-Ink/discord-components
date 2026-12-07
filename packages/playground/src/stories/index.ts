@@ -1,4 +1,4 @@
-import { EmojiProvider } from '@discord-mana/emoji';
+import { EmojiProvider, loadEmojiResolvers } from '@discord-mana/emoji';
 import type { Collection, StoryGroup } from '../types';
 
 // Groups appear in the same order as in Discord's playground.
@@ -85,6 +85,9 @@ const COMPONENTS_GROUP_ORDER = [
 const componentsGroups = Object.values(
   import.meta.glob<StoryGroup>('./components/*.tsx', { eager: true, import: 'default' }),
 );
+
+// Loads the Twemoji lookup while the playground starts, so message stories don't show emoji as text first.
+void loadEmojiResolvers('twemoji');
 
 export const collections: Collection[] = [
   { id: 'mana', name: 'Mana', groups: manaGroups.sort(byOrder(MANA_GROUP_ORDER)) },

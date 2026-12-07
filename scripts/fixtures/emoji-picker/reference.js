@@ -112,12 +112,6 @@ async (ref, data) => {
         if (key === 'getById') return (id) => customById.get(id) ?? target.getById(id);
         if (key === 'getFrequentlyUsedEmojisWithoutFetchingLatest') return () => frequent;
         if (key === 'getFrequentlyUsedReactionEmojisWithoutFetchingLatest') return () => frequent;
-        if (key === 'nameMatchesChain')
-          return (match) => {
-            const chain = target.nameMatchesChain(match);
-            const custom = allCustom.filter((emoji) => match(emoji.name));
-            return { reduce: (fn, init) => [...chain.value(), ...custom].reduce(fn, init) };
-          };
         const value = target[key];
         return typeof value === 'function' ? value.bind(target) : value;
       },
@@ -127,6 +121,19 @@ async (ref, data) => {
   await ref.boot(['891540']);
   const HotspotStore = req('891540').A;
   HotspotStore.hasHotspot = () => false;
+  // Search goes through the store's own emoji context, which doesn't have the fixture's custom emoji.
+  const search = EmojiStore.searchWithoutFetchingLatest.bind(EmojiStore);
+  EmojiStore.searchWithoutFetchingLatest = (options) => {
+    const result = search(options);
+    const query = options.query.toLowerCase().replaceAll(/[ _]/g, '');
+    const custom = allCustom.filter((emoji) => emoji.name.replaceAll('_', '').toLowerCase().includes(query));
+    if (custom.length === 0) return result;
+    const unlocked = [...result.unlocked, ...custom];
+    return {
+      ...result,
+      unlocked: EmojiStore.getSearchResultsOrder(unlocked, options.query, options.count ?? 0, options.intention),
+    };
+  };
   const Picker = req('577383').default;
   const { EmojiIntention } = req('307731');
   window.__selected = null;

@@ -142,6 +142,8 @@ const EmojiPickerEmojiImage = memo(
       );
     return (
       <div
+        // A new element when the artwork arrives keeps the style in the client's order.
+        key={image != null ? 'sprite' : 'text'}
         className={spriteStyles.emojiSpriteImage}
         style={
           image != null

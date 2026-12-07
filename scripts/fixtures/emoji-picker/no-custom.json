@@ -1,4 +1,9 @@
 {
-  "data": {},
+  "sample": true,
+  "data": {
+    "guild_id": null,
+    "guilds": [],
+    "frequently_used": []
+  },
   "steps": []
 }
