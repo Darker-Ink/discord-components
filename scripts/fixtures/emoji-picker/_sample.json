@@ -1,0 +1,79 @@
+{
+  "guild_id": "1100000000000000000",
+  "guilds": [
+    {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "emojis": [
+        {
+          "id": "1400000000000000001",
+          "name": "wumpus_wave"
+        },
+        {
+          "id": "1400000000000000002",
+          "name": "party_blob",
+          "animated": true
+        },
+        {
+          "id": "1400000000000000003",
+          "name": "wumpus_heart"
+        }
+      ]
+    },
+    {
+      "id": "1100000000000000002",
+      "name": "Snowsgiving",
+      "emojis": [
+        {
+          "id": "1400000000000000004",
+          "name": "snowflake_spin"
+        },
+        {
+          "id": "1400000000000000005",
+          "name": "cocoa"
+        }
+      ]
+    }
+  ],
+  "frequently_used": [
+    {
+      "name": "😂"
+    },
+    {
+      "id": "1400000000000000001"
+    },
+    {
+      "name": "🔥"
+    },
+    {
+      "name": "🎉"
+    },
+    {
+      "name": "✨"
+    },
+    {
+      "name": "😄"
+    }
+  ],
+  "emoji_urls": {
+    "1400000000000000001": "{{assets}}/icon.png",
+    "1400000000000000002": "{{assets}}/small.png",
+    "1400000000000000003": "{{assets}}/square.png",
+    "1400000000000000004": "{{assets}}/thumbnail.png",
+    "1400000000000000005": "{{assets}}/avatar.png",
+    "👏": "{{assets}}/emoji/1f44f.svg",
+    "👏🏻": "{{assets}}/emoji/1f44f-1f3fb.svg",
+    "👏🏼": "{{assets}}/emoji/1f44f-1f3fc.svg",
+    "👏🏽": "{{assets}}/emoji/1f44f-1f3fd.svg",
+    "👏🏾": "{{assets}}/emoji/1f44f-1f3fe.svg",
+    "👏🏿": "{{assets}}/emoji/1f44f-1f3ff.svg",
+    "😂": "{{assets}}/emoji/1f602.svg",
+    "😀": "{{assets}}/emoji/1f600.svg",
+    "👋": "{{assets}}/emoji/1f44b.svg",
+    "👋🏽": "{{assets}}/emoji/1f44b-1f3fd.svg",
+    "🔥": "{{assets}}/emoji/1f525.svg",
+    "🎉": "{{assets}}/emoji/1f389.svg",
+    "✨": "{{assets}}/emoji/2728.svg",
+    "😄": "{{assets}}/emoji/1f604.svg"
+  }
+}

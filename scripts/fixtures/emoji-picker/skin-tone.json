@@ -1,0 +1,14 @@
+{
+  "sample": true,
+  "data": {
+    "diversity_surrogate": "🏽"
+  },
+  "steps": [
+    {
+      "type": "wave"
+    },
+    {
+      "hover": "[data-name=\"wave::skin-tone-3\"]"
+    }
+  ]
+}

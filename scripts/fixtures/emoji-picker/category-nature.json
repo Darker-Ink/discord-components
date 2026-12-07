@@ -1,0 +1,12 @@
+{
+  "sample": true,
+  "data": {},
+  "steps": [
+    {
+      "click": "[aria-label=\"nature\"]"
+    },
+    {
+      "wait": 500
+    }
+  ]
+}

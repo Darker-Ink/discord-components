@@ -1,0 +1,9 @@
+{
+  "sample": true,
+  "data": {},
+  "steps": [
+    {
+      "click": "[data-name=\"grinning\"]"
+    }
+  ]
+}

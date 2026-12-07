@@ -1,0 +1,15 @@
+{
+  "sample": true,
+  "data": {},
+  "steps": [
+    {
+      "press": "ArrowDown"
+    },
+    {
+      "press": "ArrowRight"
+    },
+    {
+      "press": "ArrowRight"
+    }
+  ]
+}

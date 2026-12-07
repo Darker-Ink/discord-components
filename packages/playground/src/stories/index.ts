@@ -1,3 +1,4 @@
+import { EmojiProvider } from '@discord-mana/emoji';
 import type { Collection, StoryGroup } from '../types';
 
 // Groups appear in the same order as in Discord's playground.
@@ -53,6 +54,7 @@ const MESSAGE_GROUP_ORDER = [
   'Builder',
   'User Profile',
   'Server Profile',
+  'Emoji',
 ];
 
 const messageGroups = Object.values(
@@ -87,6 +89,12 @@ const componentsGroups = Object.values(
 export const collections: Collection[] = [
   { id: 'mana', name: 'Mana', groups: manaGroups.sort(byOrder(MANA_GROUP_ORDER)) },
   { id: 'void', name: 'Void', groups: voidGroups.sort(byOrder(VOID_GROUP_ORDER)) },
-  { id: 'messages', name: 'Messages', groups: messageGroups.sort(byOrder(MESSAGE_GROUP_ORDER)) },
+  // Unicode emoji in the message stories are drawn with Twemoji, like the client's.
+  {
+    id: 'messages',
+    name: 'Messages',
+    groups: messageGroups.sort(byOrder(MESSAGE_GROUP_ORDER)),
+    Provider: EmojiProvider,
+  },
   { id: 'components', name: 'Components', groups: componentsGroups.sort(byOrder(COMPONENTS_GROUP_ORDER)) },
 ];

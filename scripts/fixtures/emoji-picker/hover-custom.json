@@ -1,0 +1,9 @@
+{
+  "sample": true,
+  "data": {},
+  "steps": [
+    {
+      "hover": "[data-name=\"wumpus_wave\"]"
+    }
+  ]
+}

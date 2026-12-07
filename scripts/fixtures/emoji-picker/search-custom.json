@@ -1,0 +1,12 @@
+{
+  "sample": true,
+  "data": {},
+  "steps": [
+    {
+      "type": "wumpus"
+    },
+    {
+      "hover": "[data-name=\"wumpus_heart\"]"
+    }
+  ]
+}
