@@ -1,5 +1,4 @@
 import { memo, useRef, type ReactNode } from 'react';
-import clsx from 'clsx';
 import { Popout, Text, type PopoutRenderProps } from '@discord-mana/components';
 import {
   ArrowAngleLeftUpIcon,
@@ -10,8 +9,7 @@ import {
   ThreadIcon,
   TrashIcon,
 } from '@discord-mana/icons';
-import { createResolver, useMessageResolvers } from '../MessageComponents/resolvers';
-import { EMOJI_SIZES } from '../Emoji/Emoji';
+import { Emoji } from '../Emoji/Emoji';
 import { useMessageI18n } from '../Message/messageI18n';
 import { HoverBarButton, HoverBarSeparator, type HoverBarButtonProps } from './HoverBar';
 import { useHoverBarPopout, useMessageHoverBar } from './MessageHoverBar';
@@ -35,40 +33,6 @@ export const DEFAULT_QUICK_REACTIONS: readonly HoverBarEmoji[] = [
 ];
 
 export type HoverBarReactionType = 'add' | 'remove';
-
-// The client draws these with its emoji component in its non-selectable form: a background image, not an <img>.
-const QuickReactionEmoji = ({ emoji }: { emoji: HoverBarEmoji }) => {
-  const resolver = createResolver(useMessageResolvers(), null);
-  const emojiName = emoji.id == null ? (emoji.surrogates ?? emoji.name) : emoji.name;
-  const url =
-    emoji.id != null
-      ? resolver.emojiURL({ id: emoji.id, name: emoji.name, animated: false, size: EMOJI_SIZES.reaction })
-      : resolver.emojiURL({ name: emojiName, size: EMOJI_SIZES.reaction });
-  const data = emoji.id != null && emoji.id !== '' ? { 'data-id': emoji.id } : { 'data-name': emojiName };
-  if (url == null || url === '')
-    return (
-      <span className="emoji emoji-text" data-type="emoji" {...data}>
-        {emoji.surrogates ?? emojiName}
-      </span>
-    );
-  return (
-    <div
-      className={clsx('emoji', styles.emoji)}
-      data-type="emoji"
-      {...data}
-      role="img"
-      aria-label=""
-      style={{
-        backgroundImage: `url(${url})`,
-        backgroundSize: 'contain',
-        backgroundRepeat: 'no-repeat',
-        backgroundPosition: 'center center',
-      }}
-    />
-  );
-};
-
-QuickReactionEmoji.displayName = 'QuickReactionEmoji';
 
 export interface HoverBarQuickReactionsProps {
   /** Up to three are shown; the client offers the viewer's most used emojis. */
@@ -107,7 +71,15 @@ export const HoverBarQuickReactions = memo(
               label={reacted ? i18n.CLICK_TO_REMOVE_EMOJI(emoji.name) : i18n.CLICK_TO_REACT_WITH(emoji.name)}
               onClick={() => onReact?.(emoji, reacted ? 'remove' : 'add')}
             >
-              <QuickReactionEmoji emoji={emoji} />
+              <Emoji
+                emojiId={emoji.id}
+                emojiName={emoji.id == null ? (emoji.surrogates ?? emoji.name) : emoji.name}
+                animated={emoji.animated}
+                size="reaction"
+                alt=""
+                className={styles.emoji}
+                canSelect={false}
+              />
             </HoverBarButton>
           );
         })}
