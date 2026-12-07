@@ -101,8 +101,9 @@ const normalizeHtml = (html) =>
     .replace(/url\((?:&quot;)?(?:\/assets\/[0-9a-f]+\.svg|data:image\/svg\+xml[^)]*?)(?:&quot;)?\)/g, 'url({svg})')
     // Stickers: Discord loads them from its media proxy, we bundle their first frames.
     .replace(/src="(?:[^"]*\/stickers\/\d+\.png[^"]*|data:image\/png[^"]*)"/g, 'src="{sticker}"')
-    // Images from the client's assets (the AutoMod avatar), which we bundle.
-    .replace(/src="(?:\/assets\/[0-9a-f]+\.png|\/@fs\/[^"]+\.png)"/g, 'src="{png}"')
+    // Images from the client's assets (the AutoMod avatar, connection logos), which @discord-mana/icons ships. Its
+    // `new URL(…, import.meta.url)` resolves them to absolute URLs.
+    .replace(/src="(?:\/assets\/[0-9a-f]+\.png|(?:https?:\/\/[^/"]+)?\/@fs\/[^"]+\.png)"/g, 'src="{png}"')
     .replace(/<(\w+)[^>]*\bdata-ignored=""[^>]*>(?:<\/\1>)?/g, '')
     .replace(/></g, '>\n<');
 
