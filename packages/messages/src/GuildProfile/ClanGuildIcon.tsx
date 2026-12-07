@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { Mask, MaskIDs, getGuildAcronym, useWindowFocused } from '@discord-mana/components';
-import { isDataURL } from './guildProfile';
+import { isDataURL } from './guildProfileUtils';
 import { useGuildProfileI18n } from './guildProfileI18n';
 import { useGuildProfileAssets } from './resolvers';
 import styles from './ClanGuildIcon.module.css';

@@ -20,7 +20,7 @@ export {
   type GuildProfileTraitEmoji,
   type GuildTraits,
   type GuildVisibility,
-} from './guildProfile';
+} from './guildProfileUtils';
 export {
   isGuildProfileError,
   useGuildProfileAssets,

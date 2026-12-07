@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import { Mask, MaskIDs, tokens, useToken } from '@discord-mana/components';
 import { useImagePalette } from '../UserProfile/theme';
 import { ClanGuildIcon } from './ClanGuildIcon';
-import { GuildFeatures, getGuildProfileBannerGradient, isDataURL, type GuildProfileRecord } from './guildProfile';
+import { GuildFeatures, getGuildProfileBannerGradient, isDataURL, type GuildProfileRecord } from './guildProfileUtils';
 import { GuildProfileBody } from './GuildProfileBody';
 import { GuildProfileCTA, useGuildProfileViewerState } from './GuildProfileCTA';
 import { GuildProfileHeader } from './GuildProfileHeader';

@@ -26,7 +26,7 @@ import { CircleErrorIcon } from '@discord-mana/icons';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
 import { ClanGuildIcon, ClanGuildIconAcronym } from './ClanGuildIcon';
 import { GuildProfile, useGuildProfileBannerDefaultColor } from './GuildProfile';
-import { getGuildProfileBannerGradient, getGuildProfileRecord } from './guildProfile';
+import { getGuildProfileBannerGradient, getGuildProfileRecord } from './guildProfileUtils';
 import { useGuildProfileActions } from './GuildProfileActions';
 import { useGuildProfileI18n } from './guildProfileI18n';
 import { isGuildProfileError, type APIGuildProfileError, type GuildProfileViewerState } from './resolvers';

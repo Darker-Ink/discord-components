@@ -14,7 +14,7 @@ import { Emoji } from '../Emoji/Emoji';
 import { convertNameToSurrogate } from '../Emoji/unicodeEmoji';
 import { useGuildProfileActions } from './GuildProfileActions';
 import { GuildGameActivityLevels } from './types';
-import type { GuildProfileRecord, GuildProfileTrait, GuildProfileTraitEmoji } from './guildProfile';
+import type { GuildProfileRecord, GuildProfileTrait, GuildProfileTraitEmoji } from './guildProfileUtils';
 import { OverflowList, OverflowListTooltip } from './OverflowList';
 import { useGuildProfileAssets } from './resolvers';
 import type { APIGuildProfileGame } from './types';

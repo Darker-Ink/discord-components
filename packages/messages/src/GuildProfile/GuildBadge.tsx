@@ -31,7 +31,7 @@ import {
   type GuildBadgeType,
   type GuildTraits,
   type GuildVisibility,
-} from './guildProfile';
+} from './guildProfileUtils';
 import { useGuildProfileActions } from './GuildProfileActions';
 import { useGuildProfileI18n, type GuildProfileI18n } from './guildProfileI18n';
 import { LegacyTooltip, LegacyTooltipColors, type LegacyTooltipColor } from './LegacyTooltip';

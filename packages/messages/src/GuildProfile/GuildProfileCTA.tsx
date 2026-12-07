@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type MouseEvent } from 'react';
 import { Button } from '@discord-mana/components';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
-import { GuildFeatures, type GuildProfileRecord } from './guildProfile';
+import { GuildFeatures, type GuildProfileRecord } from './guildProfileUtils';
 import { useGuildProfileActions } from './GuildProfileActions';
 import { useGuildProfileI18n } from './guildProfileI18n';
 import type { GuildProfileViewerState } from './resolvers';

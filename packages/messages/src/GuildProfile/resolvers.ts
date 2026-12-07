@@ -7,7 +7,7 @@ import {
   type GameIconURLOptions,
   type GuildDiscoverySplashURLOptions,
   type GuildIconURLOptions,
-} from './guildProfile';
+} from './guildProfileUtils';
 import type { APIGuildProfile } from './types';
 
 /** An API error (`{ code, message }`); code 50001 (Missing Access) is a profile the server keeps private. */

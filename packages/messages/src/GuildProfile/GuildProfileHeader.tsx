@@ -4,7 +4,7 @@ import { Clickable, Heading, Text, Tooltip } from '@discord-mana/components';
 import { GUILD_TAG_BADGES, type GuildTagBadgePreset } from '@discord-mana/icons/artwork';
 import { GuildTagChip, type GuildTagBadgeValue } from '../UserProfile/GuildTag';
 import { GuildHeaderBadge } from './GuildBadge';
-import type { GuildProfileRecord } from './guildProfile';
+import type { GuildProfileRecord } from './guildProfileUtils';
 import { useGuildProfileActions } from './GuildProfileActions';
 import { useGuildProfileI18n } from './guildProfileI18n';
 import styles from './GuildProfileHeader.module.css';
