@@ -40,6 +40,20 @@ export const DEFAULT_MESSAGE_I18N = {
   JUMP_TO_REPLY: 'Jump To Reply',
   REPLY_NOT_LOADED: 'Message could not be loaded',
   REPLY_DELETED: 'Original message was deleted',
+  THREAD: 'Thread',
+  OPEN_THREAD_BUTTON: 'Open Thread Button',
+  /** The thread card's link; `count` is the client's capped count ("12", "50+", "100k+"), formatted as a number. */
+  THREAD_MESSAGE_COUNT: (count: string) => {
+    const value = Number(count);
+    return value === 0 ? 'See Thread ›' : `${value.toLocaleString('en-US')} ${value === 1 ? 'Message' : 'Messages'} ›`;
+  },
+  THREAD_NO_MESSAGES: 'There are no messages in this thread yet.',
+  THREAD_NO_RECENT_MESSAGES: 'There are no recent messages in this thread.',
+  TIME_AGO_MINUTES: (count: number) => `${count}m ago`,
+  TIME_AGO_HOURS: (count: number) => `${count}h ago`,
+  TIME_AGO_DAYS: (count: number) => `${count}d ago`,
+  TIME_AGO_MONTHS: '>30d ago',
+  TIME_AGO_DATE: (date: Date) => date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
   /** Between the user and the command of "<user> used <command>". */
   USED_COMMAND: 'used',
   CLICK_TO_SEE_STICKER: 'Click to see sticker',

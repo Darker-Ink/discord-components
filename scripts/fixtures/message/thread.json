@@ -1,0 +1,64 @@
+{
+  "story": "message-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "message": {
+      "content": "Should we release the new renderer today?",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      },
+      "flags": 32,
+      "thread": {
+        "id": "1300000000000000000",
+        "type": 11,
+        "guild_id": "1100000000000000000",
+        "parent_id": "1200000000000000000",
+        "owner_id": "1000000000000000001",
+        "name": "Release planning",
+        "last_message_id": "1575487537152000000",
+        "message_count": 12,
+        "member_count": 4,
+        "total_message_sent": 12,
+        "rate_limit_per_user": 0,
+        "flags": 0,
+        "thread_metadata": {
+          "archived": false,
+          "auto_archive_duration": 1440,
+          "archive_timestamp": "2026-11-26T12:00:00.000Z",
+          "locked": false,
+          "create_timestamp": "2026-11-26T12:00:00.000Z"
+        }
+      }
+    },
+    "thread_most_recent_message": {
+      "id": "1575487537152000000",
+      "channel_id": "1300000000000000000",
+      "type": 0,
+      "content": "Sounds good, I will cut the release after lunch.",
+      "timestamp": "2026-11-26T12:25:00.000Z",
+      "edited_timestamp": null,
+      "flags": 0,
+      "attachments": [],
+      "embeds": [],
+      "components": [],
+      "mentions": [],
+      "mention_roles": [],
+      "pinned": false,
+      "mention_everyone": false,
+      "tts": false,
+      "author": {
+        "id": "1000000000000000003",
+        "username": "clyde",
+        "global_name": "Clyde",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/square.png"
+      }
+    }
+  }
+}

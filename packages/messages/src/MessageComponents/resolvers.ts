@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { StatusType } from '@discord-mana/components';
 import type { UserProfileResolvers } from '../UserProfile/resolvers';
 import type { APIAvatarDecorationData, APIUserCollectibles, APIUserPrimaryGuild } from '../UserProfile/types';
+import type { APIMessage } from '../Message/types';
 
 // Users, roles and channels the client reads from its stores. Apps pass resolvers (and the message's
 // `resolved` data is used as a fallback) so selects, mentions and headers can show names, avatars and colors.
@@ -130,6 +131,11 @@ export interface MessageResolvers extends UserProfileResolvers {
   getEmojiName?: (emoji: { id?: string | null; name?: string | null }) => string | null | undefined;
   /** Avatar URL for a user at a CSS pixel size; defaults to the CDN (or the default avatar). */
   getAvatarURL?: (user: APIResolvedUser, size: number) => string | null | undefined;
+  /**
+   * The last message of a thread, for the thread card under the message that started it (the client keeps the
+   * thread's most recent message from the gateway). `<Message threadMostRecentMessage>` wins over it.
+   */
+  getThreadMostRecentMessage?: (threadId: string) => APIMessage | null | undefined;
 }
 
 export const MessageResolversContext = createContext<MessageResolvers>({});

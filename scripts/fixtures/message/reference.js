@@ -9,6 +9,9 @@
 // Text Displays' parser returns the raw text. With `markdown`, everything goes through the client's markdown.
 // Stores that would be filled by the gateway are patched: the user store returns the author (so the avatar
 // resolves), the channel store the fixture's channel. Fixtures may set `now` (the clock is frozen there).
+// A message with a `thread` (and the HAS_THREAD flag) gets the thread card: the channel store returns the thread,
+// the thread message store its `message_count` and the fixture's `thread_most_recent_message`, and the read state
+// store its `last_message_id`.
 async (ref, data) => {
   await ref.boot([
     '491182',
@@ -90,6 +93,24 @@ async (ref, data) => {
   for (const user of data.users ?? []) addUser(user);
   addUser(apiMessage.referenced_message?.author);
   addUser(apiMessage.interaction_metadata?.user);
+  if (apiMessage.thread != null) {
+    // The channel store keeps the gateway's channels as records made from the API object (95701 UE).
+    const thread = req('95701').UE(apiMessage.thread);
+    const getThreadChannel = ChannelStore.getChannel;
+    ChannelStore.getChannel = (id) => (id === thread.id ? thread : getThreadChannel(id));
+    ChannelStore.getBasicChannel = ChannelStore.getChannel;
+    const rawRecent = data.thread_most_recent_message;
+    addUser(rawRecent?.author);
+    const recent = rawRecent != null ? createMessage({ channel_id: thread.id, ...rawRecent }) : null;
+    if (recent != null && users.has(recent.author.id)) recent.author = users.get(recent.author.id);
+    const ThreadMessageStore = req('456874').A;
+    ThreadMessageStore.getCount = (id) => (id === thread.id ? (thread.messageCount ?? 0) : null);
+    ThreadMessageStore.getMostRecentMessage = (id) => (id === thread.id ? recent : null);
+    const ReadStateStore = req('218461').Ay;
+    const lastMessageId = ReadStateStore.lastMessageId.bind(ReadStateStore);
+    ReadStateStore.lastMessageId = (id) =>
+      id === thread.id ? (apiMessage.thread.last_message_id ?? null) : lastMessageId(id);
+  }
   const message = createMessage(apiMessage);
   if (message.interaction != null && users.has(message.interaction.user.id))
     message.interaction.user = users.get(message.interaction.user.id);
@@ -219,6 +240,7 @@ async (ref, data) => {
           data.markdown ? markdownContent(message, MESSAGE_OPTIONS) : rawContent(message),
         ),
         hasReply: message.type === 19,
+        hasThread: message.hasFlag(32) && apiMessage.thread != null,
         'aria-labelledby': req('860227').fF(message),
         'aria-describedby': req('860227').ZD(message),
         author,

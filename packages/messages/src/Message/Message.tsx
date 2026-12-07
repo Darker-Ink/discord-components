@@ -44,7 +44,8 @@ import { ExecutedCommand, RepliedMessage } from './RepliedMessage';
 import { ForwardedMessage, isForwardedMessage } from './ForwardedMessage';
 import { hasSystemMessageRenderer, SystemMessageContent } from '../SystemMessage/SystemMessageContent';
 import { Reactions, type ReactionsProps } from './Reactions';
-import { MessageFlags, MessageType, type APIMessage } from './types';
+import { ThreadMessageAccessory } from './ThreadMessageAccessory';
+import { MessageFlags, MessageType, type APIMessage, type APIThreadChannel } from './types';
 import accessoriesStyles from './MessageAccessories.module.css';
 import listItemStyles from './MessageListItem.module.css';
 import styles from './Message.module.css';
@@ -79,6 +80,7 @@ export const getMessageLabelledBy = (message: APIMessage) => {
     (message.attachments?.length ?? 0) > 0 ||
     (message.sticker_items?.length ?? 0) > 0 ||
     hasFlag(message.flags, MessageFlags.HasThread) ||
+    message.thread != null ||
     (message.components?.length ?? 0) > 0 ||
     message.poll != null ||
     message.type === MessageType.ThreadCreated;
@@ -131,6 +133,13 @@ export interface MessageProps {
   accessories?: ReactNode;
   onClickUsername?: MouseEventHandler<HTMLElement>;
   onClickAvatar?: MouseEventHandler<HTMLImageElement>;
+  /**
+   * The thread started from the message, shown as a card under it (defaults to the API's `message.thread`).
+   * Clicking it calls `MessageActions.onOpenThread`.
+   */
+  thread?: APIThreadChannel | null;
+  /** The thread's last message on the card (defaults to the `getThreadMostRecentMessage` resolver). */
+  threadMostRecentMessage?: APIMessage | null;
 }
 
 const isMentioned = (message: APIMessage, currentUserId: string | undefined) =>
@@ -147,7 +156,8 @@ type AccessoriesProps = Pick<
   | 'onReactionClick'
   | 'accessories'
   | 'now'
-> & { isMessageSnapshot?: boolean };
+  | 'threadMostRecentMessage'
+> & { isMessageSnapshot?: boolean; thread?: APIThreadChannel | null };
 
 const MessageAccessories = (props: AccessoriesProps) => {
   const {
@@ -159,8 +169,11 @@ const MessageAccessories = (props: AccessoriesProps) => {
     onReactionClick,
     accessories,
     now,
+    thread,
+    threadMostRecentMessage,
   } = props;
   const actions = useMessageActions();
+  const resolvers = useMessageResolvers();
   const isComponentsV2 = hasFlag(message.flags, MessageFlags.IsComponentsV2);
   const attachments = message.attachments ?? [];
   const embeds: APIEmbed[] = message.embeds ?? [];
@@ -174,7 +187,13 @@ const MessageAccessories = (props: AccessoriesProps) => {
         <ForwardedMessage
           message={message}
           renderAccessories={(snapshot) => (
-            <MessageAccessories {...props} accessories={undefined} message={snapshot} isMessageSnapshot />
+            <MessageAccessories
+              {...props}
+              accessories={undefined}
+              thread={undefined}
+              message={snapshot}
+              isMessageSnapshot
+            />
           )}
         />
       ) : null}
@@ -202,6 +221,18 @@ const MessageAccessories = (props: AccessoriesProps) => {
       <MessageEditedTag message={message} location={EDITED_LOCATION.AFTER_ACCESSORIES} />
       {(message.reactions?.length ?? 0) > 0 ? <Reactions message={message} onReactionClick={onReactionClick} /> : null}
       {isEphemeral ? <EphemeralMessageFooter onDismiss={actions.onDismissMessage} /> : null}
+      {thread != null ? (
+        <ThreadMessageAccessory
+          thread={thread}
+          mostRecentMessage={
+            threadMostRecentMessage !== undefined
+              ? threadMostRecentMessage
+              : resolvers.getThreadMostRecentMessage?.(thread.id)
+          }
+          isSystemMessage={isSystemMessage(message)}
+          now={now}
+        />
+      ) : null}
     </div>
   );
 };
@@ -224,6 +255,8 @@ const MessageBody = ({
   accessories,
   onClickUsername,
   onClickAvatar,
+  thread: threadProp,
+  threadMostRecentMessage,
 }: Omit<MessageProps, 'renderMarkdown' | 'resolvers' | 'actions'>) => {
   const i18n = useMessageI18n();
   useAriaLabels(i18n.REACTIONS);
@@ -236,6 +269,7 @@ const MessageBody = ({
   const isReply = message.type === MessageType.Reply;
   // System messages (joins, pins, boosts…) have no header; their renderer replaces the content.
   const system = isSystemMessage(message);
+  const thread = threadProp !== undefined ? threadProp : message.thread;
   return (
     <FocusRing offset={{ left: 4, right: 4 }}>
       <div
@@ -253,6 +287,7 @@ const MessageBody = ({
             [styles.wrapper]: true,
             [styles.cozy]: true,
             [styles.zalgo]: true,
+            [styles.hasThread]: thread != null,
             [styles.hasReply]: isReply,
             [styles.isSystemMessage]: system,
           },
@@ -302,6 +337,8 @@ const MessageBody = ({
           shouldDisableInteractiveComponents={shouldDisableInteractiveComponents}
           onReactionClick={onReactionClick}
           accessories={accessories}
+          thread={thread}
+          threadMostRecentMessage={threadMostRecentMessage}
         />
       </div>
     </FocusRing>

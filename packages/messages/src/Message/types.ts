@@ -198,6 +198,43 @@ export interface APIMessagePurchaseNotification {
   guild_product_purchase?: { listing_id: string; product_name: string };
 }
 
+/** A thread's archive and lock state (`thread_metadata` of a thread channel). */
+export interface APIThreadMetadata {
+  archived: boolean;
+  /** Minutes of inactivity before the thread archives (60, 1440, 4320 or 10080). */
+  auto_archive_duration: number;
+  archive_timestamp: string;
+  locked: boolean;
+  /** Whether non-moderators can add others to a private thread. */
+  invitable?: boolean;
+  /** When the thread was created (threads created after 2022-01-09). */
+  create_timestamp?: string | null;
+}
+
+/** A thread channel, as the API sends it in a message's `thread` (the thread started from the message). */
+export interface APIThreadChannel {
+  id: string;
+  /** 10: announcement thread, 11: public thread, 12: private thread. */
+  type: number;
+  guild_id?: string;
+  /** The text, announcement or forum channel the thread is in. */
+  parent_id?: string | null;
+  name: string;
+  owner_id?: string;
+  /** The id of the thread's last message, for "how long ago" (it may not point to an existing message). */
+  last_message_id?: string | null;
+  /** Messages in the thread, without the starter message and deleted ones. */
+  message_count?: number;
+  /** Members in the thread (stops counting at 50). */
+  member_count?: number;
+  /** Messages ever sent in the thread (deleted ones too). */
+  total_message_sent?: number;
+  thread_metadata?: APIThreadMetadata;
+  flags?: number;
+  rate_limit_per_user?: number;
+  applied_tags?: string[];
+}
+
 /** Undocumented: a server space's leaderboard update (`guild_space_data.leaderboard`). */
 export interface APIGuildSpaceLeaderboard {
   /** 1: the week's competition ended, 2: a new one started, 3: someone took 1st place. */
@@ -317,6 +354,8 @@ export interface APIMessage {
   purchase_notification?: APIMessagePurchaseNotification;
   /** Undocumented: who added the app of a bot's USER_JOIN message. */
   actor?: APIUser;
+  /** The thread started from this message (with the HAS_THREAD flag). */
+  thread?: APIThreadChannel;
   /** Undocumented: what a GUILD_SPACE_MESSAGE announces. */
   guild_space_data?: APIGuildSpaceData | null;
 }

@@ -26,8 +26,19 @@ ReplyIcon.displayName = 'ReplyIcon';
 
 const ICON_SIZE = 20;
 
-/** The replied message's preview text, or a placeholder and icon when it has no text (the client's `getReplyContent`). */
-const getReplyPreview = (message: APIMessage, content: ReactNode, i18n: ReturnType<typeof useMessageI18n>) => {
+/**
+ * The replied message's preview text, or a placeholder and icon when it has no text (the client's
+ * `getReplyContent`). The thread card's last message uses it with its own classes.
+ */
+export const getReplyPreview = (
+  message: APIMessage,
+  content: ReactNode,
+  i18n: ReturnType<typeof useMessageI18n>,
+  classes: { content: string; trailingIcon: string } = {
+    content: styles.repliedTextContent,
+    trailingIcon: styles.repliedTextContentTrailingIcon,
+  },
+) => {
   const empty = content == null || content === '';
   const hasStickers = (message.sticker_items?.length ?? 0) > 0;
   const hasInteraction = message.interaction != null || message.interaction_metadata != null;
@@ -37,9 +48,7 @@ const getReplyPreview = (message: APIMessage, content: ReactNode, i18n: ReturnTy
   let trailingIcon: ReactNode;
   if (empty) {
     if (message.poll != null)
-      rendered = (
-        <div className={clsx(styles.repliedTextContent, markupStyles.markup)}>{message.poll.question.text}</div>
-      );
+      rendered = <div className={clsx(classes.content, markupStyles.markup)}>{message.poll.question.text}</div>;
     else if (hasStickers) placeholder = i18n.CLICK_TO_SEE_STICKER;
     else if (hasInteraction) placeholder = i18n.CLICK_TO_SEE_COMMAND;
     else if (isVoice) placeholder = i18n.CLICK_TO_SEE_VOICE_MESSAGE;
@@ -50,18 +59,17 @@ const getReplyPreview = (message: APIMessage, content: ReactNode, i18n: ReturnTy
         <ImageIcon
           size="custom"
           color="currentColor"
-          className={styles.repliedTextContentTrailingIcon}
+          className={classes.trailingIcon}
           width={ICON_SIZE}
           height={ICON_SIZE}
         />
       );
     }
-  } else
-    rendered = <MessageContent message={message} content={content} className={styles.repliedTextContent} compact />;
+  } else rendered = <MessageContent message={message} content={content} className={classes.content} compact />;
   const iconProps = {
     size: 'custom' as const,
     color: 'currentColor',
-    className: styles.repliedTextContentTrailingIcon,
+    className: classes.trailingIcon,
     width: ICON_SIZE,
     height: ICON_SIZE,
   };

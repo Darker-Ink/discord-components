@@ -8,6 +8,7 @@ import {
   MessageType,
   type APIMessage,
   type APIMessageComponentInteractionData,
+  type APIThreadChannel,
   type APIUser,
   type MessageResolvers,
 } from '@discord-mana/messages';
@@ -22,6 +23,8 @@ interface MessageFixtureData {
   emoji_urls?: Record<string, string>;
   /** Shortcodes of unicode emojis (the client's emoji database), for reaction labels. */
   emoji_names?: Record<string, string>;
+  /** The last message of the message's `thread`, for the thread card. */
+  thread_most_recent_message?: APIMessage;
   props?: { isInteracting?: boolean };
   /** Renders content, replies, embeds and Text Displays with @discord-mana/markdown (the reference with the client's). */
   markdown?: boolean;
@@ -87,6 +90,7 @@ const MessageFixture = ({ fixture }: { fixture: string }) => {
       searchUsers: (query) =>
         (data?.users ?? []).filter((user) => user.id !== data?.message.author.id && user.username.includes(query)),
       getEmojiName: ({ name }) => (name != null ? (data?.emoji_names?.[name] ?? name) : null),
+      getThreadMostRecentMessage: () => data?.thread_most_recent_message,
     }),
     [data],
   );
@@ -236,6 +240,88 @@ const MessageStory = ({
 
 MessageStory.displayName = 'MessageStory';
 
+const THREAD_STATES = {
+  active: 'Active',
+  archived: 'Archived',
+  locked: 'Locked',
+  private: 'Private',
+};
+
+interface ThreadStoryProps {
+  state: keyof typeof THREAD_STATES;
+  name: string;
+  messageCount: number;
+  lastMessage: boolean;
+  lastMessageContent: string;
+}
+
+const ThreadStory = ({ state, name, messageCount, lastMessage, lastMessageContent }: ThreadStoryProps) => {
+  const [opened, setOpened] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
+  const id = `${(BigInt(now - 3_600_000 - 1420070400000) << 22n).toString()}`;
+  const lastMessageId = `${(BigInt(now - 5 * 60_000 - 1420070400000) << 22n).toString()}`;
+  const thread: APIThreadChannel = {
+    id,
+    type: state === 'private' ? 12 : 11,
+    guild_id: '1100000000000000000',
+    parent_id: BASE_MESSAGE.channel_id,
+    owner_id: AUTHOR.id,
+    name,
+    last_message_id: messageCount > 0 ? lastMessageId : null,
+    message_count: messageCount,
+    member_count: 3,
+    total_message_sent: messageCount,
+    thread_metadata: {
+      archived: state === 'archived',
+      auto_archive_duration: 1440,
+      archive_timestamp: new Date(now).toISOString(),
+      locked: state === 'locked',
+      invitable: state === 'private' ? false : undefined,
+      create_timestamp: new Date(now - 3_600_000).toISOString(),
+    },
+  };
+  const message: APIMessage = {
+    ...BASE_MESSAGE,
+    id,
+    content: 'Should we release the new renderer today?',
+    timestamp: new Date(now - 3_600_000).toISOString(),
+    author: AUTHOR,
+    flags: MessageFlags.HasThread,
+    thread,
+  };
+  const mostRecentMessage: APIMessage | null = lastMessage
+    ? {
+        ...BASE_MESSAGE,
+        id: lastMessageId,
+        channel_id: id,
+        content: lastMessageContent,
+        timestamp: new Date(now - 5 * 60_000).toISOString(),
+        author: APP,
+      }
+    : null;
+  return (
+    <div style={{ width: '100%', maxWidth: 640 }}>
+      <ChatList>
+        <MessageListItem message={message}>
+          <Message
+            message={message}
+            threadMostRecentMessage={mostRecentMessage}
+            actions={{
+              onOpenThread: (threadId, event) =>
+                setOpened(`onOpenThread("${threadId}"${event.shiftKey ? ', shift' : ''})`),
+            }}
+          />
+        </MessageListItem>
+      </ChatList>
+      {opened != null ? (
+        <pre style={{ color: 'var(--text-muted)', font: '12px var(--font-code)', margin: 16 }}>{opened}</pre>
+      ) : null}
+    </div>
+  );
+};
+
+ThreadStory.displayName = 'ThreadStory';
+
 const message: StoryGroup = {
   title: 'Message',
   stories: [
@@ -305,6 +391,35 @@ const message: StoryGroup = {
           type: 'boolean',
           defaultValue: false,
           isVisible: ({ bot, loading, ephemeral }) => !(bot && (loading || ephemeral)),
+        },
+      },
+    },
+    {
+      name: 'Thread',
+      id: 'message-thread',
+      component: ThreadStory,
+      docs: 'A message that started a thread, with the thread card under it: the thread’s name and message count, then its last message and how long ago, or a notice when the thread is archived or empty. The card takes the API’s message.thread (or the thread prop) and the last message from threadMostRecentMessage or the getThreadMostRecentMessage resolver; clicking it calls onOpenThread. Locked and private threads look the same as active ones.',
+      controls: {
+        state: {
+          label: 'Thread',
+          type: 'select',
+          defaultValue: 'active',
+          options: Object.entries(THREAD_STATES).map(([value, label]) => ({ label, value })),
+        },
+        name: { label: 'Name', type: 'text', defaultValue: 'Release planning' },
+        messageCount: { label: 'Messages', type: 'slider', minValue: 0, maxValue: 2000, defaultValue: 12 },
+        lastMessage: {
+          label: 'Last message',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ state, messageCount }) => state !== 'archived' && Number(messageCount) > 0,
+        },
+        lastMessageContent: {
+          label: 'Last message text',
+          type: 'text',
+          defaultValue: 'Sounds good, I will cut the release after lunch.',
+          isVisible: ({ state, messageCount, lastMessage }) =>
+            state !== 'archived' && Number(messageCount) > 0 && lastMessage === true,
         },
       },
     },

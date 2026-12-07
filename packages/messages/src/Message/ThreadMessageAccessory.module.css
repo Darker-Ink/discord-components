@@ -1,0 +1,82 @@
+.spine {
+  align-self: auto !important;
+  border-bottom: 2px solid var(--spine-default);
+  border-end-start-radius: 8px;
+  border-inline-start: 2px solid var(--spine-default);
+  border-color: var(--border-subtle);
+  bottom: 29px;
+  inset-inline-start: -2.5rem;
+  position: absolute;
+  top: 0;
+  width: 2.25rem;
+}
+.spine.systemMessageSpine {
+  bottom: 32px;
+  inset-inline-start: -2rem;
+  width: 1.75rem;
+}
+.spine.cozy {
+  display: none;
+}
+.container {
+  align-self: start;
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  cursor: pointer;
+  justify-self: start;
+  margin-top: 8px;
+  max-width: min(100%, 480px);
+  min-width: 0;
+  padding: 8px;
+}
+.systemMessageContainer {
+  margin-top: 0;
+}
+.topLine {
+  display: flex;
+}
+.name {
+  margin-inline-end: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cta {
+  color: var(--text-link);
+  flex-shrink: 0;
+}
+.container:hover .cta {
+  text-decoration: underline;
+}
+.bottomLine {
+  align-items: center;
+  display: flex;
+  margin-top: 2px;
+}
+.bottomLine > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.timestamp {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+  margin-inline-start: 8px;
+}
+.clock {
+  margin-inline-start: 6px;
+}
+:global(.enable-forced-colors) .cta {
+  background-color: ButtonFace;
+  color: ButtonText;
+  text-decoration: underline;
+}
+:global(.enable-forced-colors) .container {
+  border: 1px solid ButtonText;
+}
+:global(.custom-theme-background) .container {
+  background-color: var(--background-mod-subtle);
+}
