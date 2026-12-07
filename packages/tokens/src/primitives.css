@@ -636,13 +636,20 @@
   --opacity-yellow-32-hsl: 39.435 calc(var(--saturation-factor, 1) * 100%) 48.627%;
   --opacity-yellow-36-hsl: 39.435 calc(var(--saturation-factor, 1) * 100%) 48.627%;
   --opacity-yellow-72-hsl: 39.435 calc(var(--saturation-factor, 1) * 100%) 48.627%;
+  --opacity-white-4-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-8: hsl(var(--opacity-white-8-hsl)/0.0784313725490196);
   --opacity-white-8-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-12: hsl(var(--opacity-white-12-hsl)/0.12156862745098039);
   --opacity-white-12-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-16: hsl(var(--opacity-white-16-hsl)/0.1607843137254902);
+  --opacity-white-16-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-20: hsl(var(--opacity-white-20-hsl)/0.2);
   --opacity-white-20-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-24: hsl(var(--opacity-white-24-hsl)/0.23921568627450981);
+  --opacity-white-24-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-28: hsl(var(--opacity-white-28-hsl)/0.2784313725490196);
   --opacity-white-28-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-36-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-40: hsl(var(--opacity-white-40-hsl)/0.4);
   --opacity-white-40-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-48: hsl(var(--opacity-white-48-hsl)/0.47843137254901963);
@@ -651,6 +658,15 @@
   --opacity-white-60-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-68: hsl(var(--opacity-white-68-hsl)/0.6784313725490196);
   --opacity-white-68-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-72: hsl(var(--opacity-white-72-hsl)/0.7215686274509804);
+  --opacity-white-72-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-76-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-84: hsl(var(--opacity-white-84-hsl)/0.8392156862745098);
+  --opacity-white-84-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-88-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-92: hsl(var(--opacity-white-92-hsl)/0.9215686274509803);
+  --opacity-white-92-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-96-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-black-1-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --opacity-black-4: hsl(var(--opacity-black-4-hsl)/0.0392156862745098);
   --opacity-black-4-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
@@ -679,11 +695,13 @@
   --opacity-black-68: hsl(var(--opacity-black-68-hsl)/0.6784313725490196);
   --opacity-black-68-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --opacity-black-72-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
+  --opacity-black-76-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --opacity-black-84: hsl(var(--opacity-black-84-hsl)/0.8392156862745098);
   --opacity-black-84-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --opacity-black-88: hsl(var(--opacity-black-88-hsl)/0.8784313725490196);
   --opacity-black-88-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --opacity-black-92-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
+  --opacity-black-96-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --transparent: hsl(var(--transparent-hsl)/0);
   --transparent-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 0%;
   --red-345-hsl: var(--red-new-30-hsl);
@@ -953,6 +971,17 @@
   --collapse-structural-duration: 150ms;
   --collapse-fade-duration: 150ms;
   --collapse-easing-function: ease-in;
+  --custom-user-profile-banner-height: 0px;
+  --custom-user-profile-footer-height: 0px;
+  --custom-user-profile-theme-padding: 0;
+  --custom-user-profile-popout-width: 300px;
+  --custom-user-profile-popout-body-padding-inline: 16px;
+  --custom-user-profile-base-layer-z-index: 0;
+  --custom-user-profile-bottom-layer-z-index: 1;
+  --custom-user-profile-middle-layer-z-index: 2;
+  --custom-user-profile-top-layer-z-index: 3;
+  --custom-user-profile-scrim-z-index: 6;
+  --custom-user-profile-toast-z-index: 7;
   --legacy-elevation-low: 0 1px 5px var(--opacity-black-20);
   --legacy-elevation-high: 0 2px 10px 0 var(--opacity-black-8);
   --legacy-elevation-border: 0 0 0 1px hsl(var(--primary-300-hsl)/0.3);
@@ -976,17 +1005,53 @@
   --custom-scrollbar-scrollbar-width: 14px;
   --custom-scrollbar-scrollbar-margin: 3px;
   --custom-scrollbar-border-radius: calc(var(--custom-scrollbar-scrollbar-width)/2);
+  --custom-premium-colors-premium-gradient-tier-2-tri-color: linear-gradient(
+    to right,
+    var(--premium-tier-2-purple-for-gradients),
+    var(--premium-tier-2-purple-for-gradients-2),
+    var(--premium-tier-2-pink-for-gradients)
+  );
   --custom-premium-colors-premium-gradient-tier-2-tri-color-vertical: linear-gradient(
     to top,
     var(--premium-tier-2-purple-for-gradients),
     var(--premium-tier-2-purple-for-gradients-2),
     var(--premium-tier-2-pink-for-gradients)
   );
+  --custom-gif-picker-gutter-size: 0 16px 12px 16px;
+  --custom-expression-picker-constants-expression-picker-list-section-heading-height: 32px;
+  --custom-expression-picker-constants-expression-picker-inspector-bar-graphic-primary-dimensions: 28px;
+  --custom-expression-picker-constants-expression-picker-inspector-bar-graphic-secondary-dimensions: 32px;
+  --custom-expression-picker-constants-expression-picker-inspector-bar-height: 48px;
+  --custom-emoji-picker-border-radius: 8px;
+  --custom-emoji-picker-constants-min-emoji-picker-width: 498px;
+  --custom-emoji-picker-constants-emoji-size-medium: 40px;
+  --custom-emoji-picker-constants-emoji-size-large: 48px;
+  --custom-emoji-picker-constants-emoji-container-padding-horizontal: 4px;
+  --custom-emoji-picker-constants-emoji-container-padding-vertical: 4px;
+  --custom-emoji-picker-constants-emoji-picker-height: 440px;
+  --custom-emoji-picker-constants-emoji-section-margin-bottom: 12px;
+  --custom-emoji-picker-constants-emoji-list-search-results-padding-top: 8px;
+  --custom-emoji-picker-constants-unicode-category-icon-margin-vertical: 2px;
+  --custom-emoji-picker-constants-unicode-category-icon-size: 24px;
+  --custom-emoji-picker-constants-unicode-category-icon-padding: 4px;
+  --custom-emoji-picker-constants-unicode-category-shortcut-height: 48px;
+  --custom-emoji-picker-constants-guild-category-icon-size: 32px;
+  --custom-emoji-picker-constants-guild-category-icon-margin-verical: 8px;
+  --custom-emoji-picker-constants-category-separator-size: 1px;
+  --custom-emoji-picker-constants-category-separator-margin-vertical: 12px;
+  --custom-emoji-picker-constants-diversity-emoji-size: 24px;
+  --custom-emoji-picker-constants-diversity-emoji-container-padding-vertical: 7px;
+  --custom-emoji-picker-constants-diversity-emoji-container-padding-horizontal: 7px;
+  --custom-emoji-picker-constants-emoji-premium-upsell-height: 54px;
+  --custom-emoji-picker-constants-emoji-premium-upsell-margin-top: 16px;
+  --custom-emoji-picker-constants-newly-added-emoji-badge-height: 16px;
   --custom-channel-textarea-text-area-height: 56px;
   --custom-channel-textarea-text-area-max-height: 50vh;
   --custom-avatar-avatar-decoration-border-position: calc((1 - var(--decoration-to-avatar-ratio)) / 2 * 100%);
   --custom-button-button-lg-width: 130px;
   --custom-button-button-lg-height: 44px;
+  --custom-button-button-md-height: 38px;
+  --custom-button-button-sm-height: 32px;
   --custom-button-button-tn-height: 24px;
   --custom-button-button-tn-width: 52px;
   --custom-button-link-underline-width: 1px;
