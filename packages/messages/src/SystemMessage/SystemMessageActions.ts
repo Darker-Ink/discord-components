@@ -38,4 +38,9 @@ export interface SystemMessageActions {
   onOpenRoleSubscriptions?: (guildId: string, listingId: string | null) => void;
   /** The product of a purchase notification (the client opens the server shop's listing). */
   onOpenGuildProduct?: (guildId: string, listingId: string) => void;
+  /**
+   * "See the leaderboard" and "Check it out" of a server space update (leaderboard, Popular Music, whiteboard): the
+   * client opens the server's space.
+   */
+  onOpenGuildSpace?: (guildId: string) => void;
 }

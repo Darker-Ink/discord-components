@@ -198,6 +198,45 @@ export interface APIMessagePurchaseNotification {
   guild_product_purchase?: { listing_id: string; product_name: string };
 }
 
+/** Undocumented: a server space's leaderboard update (`guild_space_data.leaderboard`). */
+export interface APIGuildSpaceLeaderboard {
+  /** 1: the week's competition ended, 2: a new one started, 3: someone took 1st place. */
+  event: number;
+  /** 1: hours played, 2: days played, 3: unique games played. */
+  stat: number;
+  /** The leader (the winner when the competition ended). */
+  user_id: string;
+  /** The previous leader, when someone took 1st place. */
+  secondary_user_id?: string | null;
+  /** The leader's score in the stat (days or games; hours are in `secondary_value`). */
+  value: number;
+  /** The leader's game time in milliseconds; `value` is used when it's missing or 0. */
+  secondary_value?: number | null;
+}
+
+/** Undocumented: a server space's music update (`guild_space_data.music`). */
+export interface APIGuildSpaceMusic {
+  /** 1: a new top song, 2: a new top artist, 3: a new top listener. */
+  event: number;
+  track_title?: string | null;
+  artist_name?: string | null;
+  user_id?: string | null;
+}
+
+/** Undocumented: who is drawing on a server space's whiteboard (`guild_space_data.whiteboard_busy`). */
+export interface APIGuildSpaceWhiteboardBusy {
+  /** Some of the users on the whiteboard; the first two are named. */
+  sampled_user_ids: string[];
+  connected_user_count: number;
+}
+
+/** Undocumented: what a GUILD_SPACE_MESSAGE (type 69) announces from the server's space. */
+export interface APIGuildSpaceData {
+  whiteboard_busy?: APIGuildSpaceWhiteboardBusy | null;
+  leaderboard?: APIGuildSpaceLeaderboard | null;
+  music?: APIGuildSpaceMusic | null;
+}
+
 export interface APIMessageSnapshot {
   message: Pick<
     APIMessage,
@@ -278,4 +317,6 @@ export interface APIMessage {
   purchase_notification?: APIMessagePurchaseNotification;
   /** Undocumented: who added the app of a bot's USER_JOIN message. */
   actor?: APIUser;
+  /** Undocumented: what a GUILD_SPACE_MESSAGE announces. */
+  guild_space_data?: APIGuildSpaceData | null;
 }

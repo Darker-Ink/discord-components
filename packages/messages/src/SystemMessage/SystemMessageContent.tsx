@@ -1,6 +1,16 @@
-import { useMemo, type MouseEvent, type ReactNode } from 'react';
+import { Fragment, useMemo, type MouseEvent, type ReactNode } from 'react';
 import clsx from 'clsx';
-import { Anchor, Avatar, AvatarSizes, Badge, Button, Clickable, Text, useManaContext } from '@discord-mana/components';
+import {
+  Anchor,
+  Avatar,
+  AvatarSizes,
+  Badge,
+  Button,
+  Clickable,
+  Text,
+  tokens,
+  useManaContext,
+} from '@discord-mana/components';
 import {
   BoostGemIcon,
   CheckmarkSmallIcon,
@@ -10,6 +20,8 @@ import {
   HammerIcon,
   HandRequestSpeakIcon,
   MicrophoneArrowRightIcon,
+  MusicIcon,
+  PaintbrushThinIcon,
   PencilIcon,
   PinIcon,
   PollsIcon,
@@ -19,6 +31,7 @@ import {
   ThreadIcon,
   TicketIcon,
   TrashIcon,
+  TrophyIcon,
   UserCheckIcon,
   UserMinusIcon,
   VoiceNormalIcon,
@@ -61,6 +74,7 @@ import autoModAvatar from './assets/automod-avatar.png';
 import joinIcon from './assets/join.svg';
 import leaveIcon from './assets/leave.svg';
 import headerStyles from '../Message/Message.module.css';
+import illustrationStyles from '../media/Image/Illustration.module.css';
 import boostStyles from './GuildBoost.module.css';
 import ctaStyles from './CTAMessage.module.css';
 import autoModAvatarStyles from './AutoModAvatar.module.css';
@@ -1220,6 +1234,189 @@ const IncidentMessage = (props: RendererProps) => {
 
 IncidentMessage.displayName = 'IncidentMessage';
 
+const LeaderboardEvents = { COMPETITION_ENDED: 1, COMPETITION_STARTED: 2, LEADER_CHANGED: 3 } as const;
+const LeaderboardStats = { HOURS_PLAYED: 1, DAYS_PLAYED: 2, UNIQUE_GAMES_PLAYED: 3 } as const;
+const MusicEvents = { TOP_SONG_CHANGED: 1, TOP_ARTIST_CHANGED: 2, TOP_LISTENER_CHANGED: 3 } as const;
+
+// The crown after the winner of a finished competition.
+const CROWN_URL =
+  'https://cdn.discordapp.com/assets/content/e3ff12ce9ff6af64661e245a86c558e608cffbcb918af93a1114fe79804d7861.png';
+const CROWN_SRC_SET = `${CROWN_URL} 1x, https://cdn.discordapp.com/assets/content/8f5f221111fa3615d69d879043b508468a28555a8f79f1d8c2c72c02d341f6cd.png 2x, https://cdn.discordapp.com/assets/content/7932e36c4b8669c5e63659892d67e50374cd334d7d34026d428db30055172f4a.png 3x`;
+
+const LEADERBOARD_MESSAGES = {
+  [LeaderboardEvents.COMPETITION_ENDED]: {
+    [LeaderboardStats.HOURS_PLAYED]: 'LEADERBOARD_ENDED_HOURS',
+    [LeaderboardStats.DAYS_PLAYED]: 'LEADERBOARD_ENDED_DAYS',
+    [LeaderboardStats.UNIQUE_GAMES_PLAYED]: 'LEADERBOARD_ENDED_GAMES',
+  },
+  [LeaderboardEvents.COMPETITION_STARTED]: {
+    [LeaderboardStats.HOURS_PLAYED]: 'LEADERBOARD_STARTED_HOURS',
+    [LeaderboardStats.DAYS_PLAYED]: 'LEADERBOARD_STARTED_DAYS',
+    [LeaderboardStats.UNIQUE_GAMES_PLAYED]: 'LEADERBOARD_STARTED_GAMES',
+  },
+  [LeaderboardEvents.LEADER_CHANGED]: {
+    [LeaderboardStats.HOURS_PLAYED]: 'LEADERBOARD_LEADER_CHANGED_HOURS',
+    [LeaderboardStats.DAYS_PLAYED]: 'LEADERBOARD_LEADER_CHANGED_DAYS',
+    [LeaderboardStats.UNIQUE_GAMES_PLAYED]: 'LEADERBOARD_LEADER_CHANGED_GAMES',
+  },
+} as const;
+
+const isKnown = <T extends Record<string, number>>(value: number | null | undefined, values: T): value is T[keyof T] =>
+  value != null && Object.values(values).includes(value);
+
+/** "{user} won this week’s competition…", "A new leaderboard begins!…" or "{user} took 1st Place from…". */
+const GuildSpaceLeaderboard = (props: RendererProps) => {
+  const { message, guildId, resolver, actions, i18n, compact } = props;
+  const leaderboard = message.guild_space_data?.leaderboard;
+  if (
+    leaderboard == null ||
+    leaderboard.user_id == null ||
+    leaderboard.value == null ||
+    !isKnown(leaderboard.event, LeaderboardEvents) ||
+    !isKnown(leaderboard.stat, LeaderboardStats) ||
+    guildId == null
+  )
+    return null;
+  const subjectUser = resolver.user(leaderboard.user_id) as APIUser | null;
+  const previousLeader =
+    leaderboard.secondary_user_id != null ? (resolver.user(leaderboard.secondary_user_id) as APIUser | null) : null;
+  const subjectAuthor = getMessageAuthor(subjectUser, resolver);
+  const previousAuthor = getMessageAuthor(previousLeader, resolver);
+  const secondaryValue =
+    leaderboard.secondary_value != null && leaderboard.secondary_value > 0
+      ? leaderboard.secondary_value
+      : leaderboard.value;
+  const minutes = Math.floor(Math.max(secondaryValue, 0) / 60000);
+  const hours = Math.floor(minutes / 60);
+  const gameTime =
+    hours === 0 ? i18n.LEADERBOARD_GAME_TIME_MINUTES(minutes % 60) : i18n.LEADERBOARD_GAME_TIME(hours, minutes % 60);
+  const subjectHook = usernameHook(subjectUser, subjectAuthor, actions);
+  const ended = leaderboard.event === LeaderboardEvents.COMPETITION_ENDED;
+  const text = i18n[LEADERBOARD_MESSAGES[leaderboard.event][leaderboard.stat]]({
+    username: subjectUser != null ? subjectAuthor.nick : i18n.UNKNOWN_USER,
+    usernameHook: ended
+      ? (children: ReactNode, key: string) => (
+          <Fragment key={key}>
+            {subjectHook(children, key)}
+            <span className={headerStyles.roleIcon}>
+              <img
+                style={{ width: 16, height: 16 }}
+                src={CROWN_URL}
+                srcSet={CROWN_SRC_SET}
+                className={illustrationStyles.contain}
+                alt=""
+                aria-hidden
+                role="img"
+              />
+            </span>
+          </Fragment>
+        )
+      : subjectHook,
+    previousUsername:
+      leaderboard.event === LeaderboardEvents.LEADER_CHANGED
+        ? previousLeader != null
+          ? previousAuthor.nick
+          : i18n.UNKNOWN_USER
+        : '',
+    previousUsernameHook: usernameHook(previousLeader, previousAuthor, actions),
+    value: leaderboard.value,
+    gameTime,
+  });
+  return (
+    <SystemMessage
+      iconNode={<TrophyIcon size="sm" color={tokens.colors.ICON_MUTED} />}
+      timestamp={message.timestamp}
+      compact={compact}
+    >
+      {text}
+      <SystemMessage.Action onClick={() => actions.onOpenGuildSpace?.(guildId)}>
+        {i18n.SEE_THE_LEADERBOARD}
+      </SystemMessage.Action>
+    </SystemMessage>
+  );
+};
+
+GuildSpaceLeaderboard.displayName = 'GuildSpaceLeaderboard';
+
+/** "{song} is the new top song!" and the other Popular Music updates. */
+const GuildSpaceMusic = (props: RendererProps) => {
+  const { message, guildId, resolver, actions, i18n, compact } = props;
+  const music = message.guild_space_data?.music;
+  if (music == null || !isKnown(music.event, MusicEvents) || guildId == null) return null;
+  const trackTitle = music.track_title != null && music.track_title.length > 0 ? music.track_title : null;
+  const artistName = music.artist_name != null && music.artist_name.length > 0 ? music.artist_name : null;
+  const user = music.user_id != null ? (resolver.user(music.user_id) as APIUser | null) : null;
+  const author = getMessageAuthor(user, resolver);
+  const username = user != null ? author.nick : null;
+  let text: ReactNode;
+  if (music.event === MusicEvents.TOP_SONG_CHANGED)
+    text = trackTitle != null ? i18n.MUSIC_TOP_SONG({ trackTitle }) : i18n.MUSIC_NEW_TOP_SONG;
+  else if (music.event === MusicEvents.TOP_ARTIST_CHANGED)
+    text = artistName != null ? i18n.MUSIC_TOP_ARTIST({ artistName }) : i18n.MUSIC_NEW_TOP_ARTIST;
+  else
+    text =
+      username != null && username.length > 0
+        ? i18n.MUSIC_TOP_LISTENER({ username, usernameHook: usernameHook(user, author, actions) })
+        : i18n.MUSIC_NEW_TOP_LISTENER;
+  return (
+    <SystemMessage iconNode={<MusicIcon size="xs" />} timestamp={message.timestamp} compact={compact}>
+      {text}
+      <SystemMessage.Action onClick={() => actions.onOpenGuildSpace?.(guildId)}>
+        {i18n.CHECK_IT_OUT}
+      </SystemMessage.Action>
+    </SystemMessage>
+  );
+};
+
+GuildSpaceMusic.displayName = 'GuildSpaceMusic';
+
+/** "{user}, {user} and 3 others are using the whiteboard." */
+const GuildSpaceWhiteboard = (props: RendererProps) => {
+  const { message, guildId, resolver, actions, i18n, compact } = props;
+  const whiteboard = message.guild_space_data?.whiteboard_busy;
+  if (whiteboard == null) return null;
+  const users = whiteboard.sampled_user_ids
+    .map((id) => resolver.user(id) as APIUser | null)
+    .filter((user): user is APIUser => user != null)
+    .slice(0, 2);
+  const [first, second] = users;
+  const firstAuthor = getMessageAuthor(first, resolver);
+  const secondAuthor = getMessageAuthor(second, resolver);
+  const additionalCount = whiteboard.connected_user_count - users.length;
+  return (
+    <SystemMessage iconNode={<PaintbrushThinIcon size="xs" />} timestamp={message.timestamp} compact={compact}>
+      {users.length === 0 || additionalCount <= 0
+        ? i18n.WHITEBOARD_ACTIVE
+        : i18n.WHITEBOARD_USERS({
+            displayCount: users.length,
+            username: firstAuthor.nick,
+            usernameHook: usernameHook(first, firstAuthor, actions),
+            username2: secondAuthor.nick,
+            username2Hook: usernameHook(second, secondAuthor, actions),
+            additionalCount,
+          })}
+      {guildId != null ? (
+        <SystemMessage.Action onClick={() => actions.onOpenGuildSpace?.(guildId)}>
+          {i18n.CHECK_IT_OUT}
+        </SystemMessage.Action>
+      ) : null}
+    </SystemMessage>
+  );
+};
+
+GuildSpaceWhiteboard.displayName = 'GuildSpaceWhiteboard';
+
+/** A server space update: who is on the whiteboard, the gaming leaderboard, or Popular Music. */
+const GuildSpaceMessage = (props: RendererProps) => {
+  const data = props.message.guild_space_data;
+  if (data?.whiteboard_busy != null) return <GuildSpaceWhiteboard {...props} />;
+  if (data?.leaderboard != null) return <GuildSpaceLeaderboard {...props} />;
+  if (data?.music != null) return <GuildSpaceMusic {...props} />;
+  return null;
+};
+
+GuildSpaceMessage.displayName = 'GuildSpaceMessage';
+
 const RENDERERS: Partial<Record<number, (props: RendererProps) => ReactNode>> = {
   [MessageType.RecipientAdd]: RecipientAdd,
   [MessageType.RecipientRemove]: RecipientRemove,
@@ -1266,6 +1463,7 @@ const RENDERERS: Partial<Record<number, (props: RendererProps) => ReactNode>> = 
   [MessageType.GuildIncidentAlertModeDisabled]: IncidentMessage,
   [MessageType.GuildIncidentReportRaid]: IncidentMessage,
   [MessageType.GuildIncidentReportFalseAlarm]: IncidentMessage,
+  [UndocumentedMessageType.GuildSpaceMessage]: GuildSpaceMessage,
 };
 
 /** Whether `<Message>` draws this type as a system message (others render nothing, like the client). */

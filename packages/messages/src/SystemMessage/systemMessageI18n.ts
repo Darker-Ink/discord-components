@@ -439,7 +439,116 @@ export const DEFAULT_SYSTEM_MESSAGE_I18N = {
     parts(usernameHook(username, '0'), ` reported a raid in ${guildName}.`),
   INCIDENT_REPORT_FALSE_ALARM: ({ username, usernameHook }: User) =>
     parts(usernameHook(username, '0'), ' resolved an Activity Alert.'),
+
+  /** The leaderboard's name for a user it can't find. */
+  UNKNOWN_USER: 'unknown-user',
+  LEADERBOARD_GAME_TIME_MINUTES: (minutes: number) => `${minutes}m`,
+  LEADERBOARD_GAME_TIME: (hours: number, minutes: number) => `${hours}h ${minutes}m`,
+  LEADERBOARD_ENDED_HOURS: ({ username, usernameHook, gameTime }: User & GameTime) =>
+    parts(usernameHook(username, '0'), ` won this week’s competition with ${gameTime} of game time.`),
+  LEADERBOARD_ENDED_DAYS: ({ username, usernameHook, value, gameTime }: User & GameTime) =>
+    parts(
+      usernameHook(username, '0'),
+      ` won this week’s competition with ${plural(value, ' game day', ' game days')} and ${gameTime} of game time.`,
+    ),
+  LEADERBOARD_ENDED_GAMES: ({ username, usernameHook, value, gameTime }: User & GameTime) =>
+    parts(
+      usernameHook(username, '0'),
+      ` won this week’s competition with ${plural(value, ' unique game', ' unique games')} and ${gameTime} of game time.`,
+    ),
+  LEADERBOARD_STARTED_HOURS: ({ username, usernameHook }: User & GameTime) =>
+    parts(
+      'A new leaderboard begins! Who will be this week’s winner with the most game time? So far ',
+      usernameHook(username, '1'),
+      ' is in the lead.',
+    ),
+  LEADERBOARD_STARTED_DAYS: ({ username, usernameHook }: User & GameTime) =>
+    parts(
+      'A new leaderboard begins! Who will be this week’s winner with the most game days? So far ',
+      usernameHook(username, '1'),
+      ' is in the lead.',
+    ),
+  LEADERBOARD_STARTED_GAMES: ({ username, usernameHook }: User & GameTime) =>
+    parts(
+      'A new leaderboard begins! Who will be this week’s winner with the most unique games played? So far ',
+      usernameHook(username, '1'),
+      ' is in the lead.',
+    ),
+  LEADERBOARD_LEADER_CHANGED_HOURS: ({
+    username,
+    usernameHook,
+    previousUsername,
+    previousUsernameHook,
+    gameTime,
+  }: User & PreviousLeader & GameTime) =>
+    parts(
+      usernameHook(username, '0'),
+      ' took 1st Place from ',
+      previousUsernameHook(previousUsername, '2'),
+      ` on the leaderboard with ${gameTime} of game time.`,
+    ),
+  LEADERBOARD_LEADER_CHANGED_DAYS: ({
+    username,
+    usernameHook,
+    previousUsername,
+    previousUsernameHook,
+    value,
+    gameTime,
+  }: User & PreviousLeader & GameTime) =>
+    parts(
+      usernameHook(username, '0'),
+      ' took 1st Place from ',
+      previousUsernameHook(previousUsername, '2'),
+      ` on the leaderboard with ${plural(value, ' game day', ' game days')} and ${gameTime} of game time.`,
+    ),
+  LEADERBOARD_LEADER_CHANGED_GAMES: ({
+    username,
+    usernameHook,
+    previousUsername,
+    previousUsernameHook,
+    value,
+    gameTime,
+  }: User & PreviousLeader & GameTime) =>
+    parts(
+      usernameHook(username, '0'),
+      ' took 1st Place from ',
+      previousUsernameHook(previousUsername, '2'),
+      ` on the leaderboard with ${plural(value, ' unique game', ' unique games')} and ${gameTime} of game time.`,
+    ),
+  SEE_THE_LEADERBOARD: 'See the leaderboard',
+  MUSIC_TOP_SONG: ({ trackTitle }: { trackTitle: string }) => `${trackTitle} is the new top song!`,
+  MUSIC_NEW_TOP_SONG: 'There’s a new top song in Popular Music.',
+  MUSIC_TOP_ARTIST: ({ artistName }: { artistName: string }) => `${artistName} is the new top artist!`,
+  MUSIC_NEW_TOP_ARTIST: 'There’s a new top artist in Popular Music.',
+  MUSIC_TOP_LISTENER: ({ username, usernameHook }: User) =>
+    parts(usernameHook(username, '0'), ' is the new top listener!'),
+  MUSIC_NEW_TOP_LISTENER: 'There’s a new top listener in Popular Music.',
+  WHITEBOARD_ACTIVE: 'The whiteboard is active.',
+  WHITEBOARD_USERS: ({
+    displayCount,
+    username,
+    usernameHook,
+    username2,
+    username2Hook,
+    additionalCount,
+  }: User & { displayCount: number; username2: string; username2Hook: Hook; additionalCount: number }) =>
+    parts(
+      usernameHook(username, '0'),
+      ...(displayCount === 1 ? [] : [', ', username2Hook(username2, '2'), ',']),
+      ` and ${plural(additionalCount, ' other person', ' others')} are using the whiteboard.`,
+    ),
+  CHECK_IT_OUT: 'Check it out',
 };
+
+interface GameTime {
+  value: number;
+  gameTime: string;
+}
+
+interface PreviousLeader {
+  previousUsername: string;
+  previousUsernameHook: Hook;
+}
 
 interface OtherUser {
   otherUsername: string;

@@ -5,6 +5,7 @@ import {
   MessageType,
   UndocumentedMessageType,
   type APIEmbed,
+  type APIGuildSpaceData,
   type APIMessage,
   type APIResolvedChannel,
   type APIResolvedGuild,
@@ -176,6 +177,7 @@ const useStoryActions = () => {
       onOpenRoleSubscriptions: record('onOpenRoleSubscriptions'),
       onOpenGuildProduct: record('onOpenGuildProduct'),
       onJoinStream: record('onJoinStream'),
+      onOpenGuildSpace: record('onOpenGuildSpace'),
     };
   }, []);
   return { actions, log };
@@ -536,6 +538,52 @@ const AppStory = ({ kind }: { kind: string }) =>
 
 AppStory.displayName = 'AppStory';
 
+/** Server space updates (GUILD_SPACE_MESSAGE): the gaming leaderboard, Popular Music and the whiteboard. */
+const GAME_TIME = 12 * 3_600_000 + 34 * 60_000;
+const spaceMessage = (kind: string, event = 1, stat = 1): APIMessage => {
+  const author: APIUser = { ...WUMPUS, id: '1000000000000000000', username: 'discord', global_name: 'Discord' };
+  const data: APIGuildSpaceData =
+    kind === 'leaderboard'
+      ? {
+          leaderboard: {
+            event,
+            stat,
+            user_id: WUMPUS.id,
+            secondary_user_id: event === 3 ? CLYDE.id : null,
+            value: stat === 1 ? 0 : 5,
+            secondary_value: GAME_TIME,
+          },
+        }
+      : kind === 'music'
+        ? { music: { event, track_title: 'Wumpus Groove', artist_name: 'The Clydes', user_id: NELLY.id } }
+        : {
+            whiteboard_busy: {
+              sampled_user_ids: [WUMPUS.id, CLYDE.id, NELLY.id].slice(0, stat),
+              connected_user_count: 5,
+            },
+          };
+  return systemMessage(UndocumentedMessageType.GuildSpaceMessage, {
+    author: { ...author, system: true },
+    guild_space_data: data,
+  });
+};
+
+const ServerSpaceStory = ({
+  kind,
+  event,
+  stat,
+  users,
+}: {
+  kind: string;
+  event: string;
+  stat: string;
+  users: number;
+}) => (
+  <SystemMessageList messages={[spaceMessage(kind, Number(event), kind === 'whiteboard' ? users : Number(stat))]} />
+);
+
+ServerSpaceStory.displayName = 'ServerSpaceStory';
+
 const PINNED_REFERENCE = { type: 0, message_id: '1299999999999999999', channel_id: CHANNEL.id, guild_id: GUILD_ID };
 const FOLLOWED_REFERENCE = { channel_id: '1200000000000000010', guild_id: '1100000000000000010' };
 
@@ -598,6 +646,13 @@ const channelMessages = (): APIMessage[] => [
   systemMessage(UndocumentedMessageType.GuildJoinRequestWithdrawnNotification),
   voiceMessage('hangout', 0),
   voiceMessage('hangoutEnded', 3),
+  spaceMessage('whiteboard', 1, 2),
+  spaceMessage('leaderboard', 1, 1),
+  spaceMessage('leaderboard', 2, 2),
+  spaceMessage('leaderboard', 3, 3),
+  spaceMessage('music', 1),
+  spaceMessage('music', 2),
+  spaceMessage('music', 3),
 ];
 
 /** A report's thread: members and the moderators' actions. */
@@ -665,6 +720,9 @@ const AllMessageTypesStory = () => {
 AllMessageTypesStory.displayName = 'AllMessageTypesStory';
 
 const options = (values: Record<string, string>) => Object.entries(values).map(([value, label]) => ({ label, value }));
+
+const LEADERBOARD_EVENTS = options({ 1: 'Competition ended', 2: 'Competition started', 3: 'New leader' });
+const MUSIC_EVENTS = options({ 1: 'New top song', 2: 'New top artist', 3: 'New top listener' });
 
 const systemMessages: StoryGroup = {
   title: 'System messages',
@@ -977,6 +1035,43 @@ const systemMessages: StoryGroup = {
             raid: 'Raid reported',
             falseAlarm: 'False alarm',
           }),
+        },
+      },
+    },
+    {
+      name: 'Server space',
+      id: 'system-message-server-space',
+      component: ServerSpaceStory,
+      docs: 'Updates from a server’s space: the weekly gaming leaderboard (a competition started, a new leader, a winner with a crown), Popular Music’s new top song, artist or listener, and who is on the whiteboard. Their links call onOpenGuildSpace.',
+      controls: {
+        kind: {
+          label: 'Kind',
+          type: 'select',
+          defaultValue: 'leaderboard',
+          options: options({ leaderboard: 'Leaderboard', music: 'Popular Music', whiteboard: 'Whiteboard' }),
+        },
+        event: {
+          label: 'Event',
+          type: 'select',
+          defaultValue: '1',
+          options: LEADERBOARD_EVENTS,
+          getOptions: ({ kind }) => (kind === 'music' ? MUSIC_EVENTS : LEADERBOARD_EVENTS),
+          isVisible: ({ kind }) => kind !== 'whiteboard',
+        },
+        stat: {
+          label: 'Ranked by',
+          type: 'select',
+          defaultValue: '1',
+          options: options({ 1: 'Hours played', 2: 'Days played', 3: 'Unique games played' }),
+          isVisible: ({ kind }) => kind === 'leaderboard',
+        },
+        users: {
+          label: 'Named users',
+          type: 'slider',
+          minValue: 0,
+          maxValue: 2,
+          defaultValue: 2,
+          isVisible: ({ kind }) => kind === 'whiteboard',
         },
       },
     },
