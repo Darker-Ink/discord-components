@@ -42,9 +42,13 @@ export const DEFAULT_MESSAGE_I18N = {
   REPLY_DELETED: 'Original message was deleted',
   THREAD: 'Thread',
   OPEN_THREAD_BUTTON: 'Open Thread Button',
-  /** The thread card's link; `count` is the client's capped count ("12", "50+", "100k+"), formatted as a number. */
+  /**
+   * The thread card's link; `count` is the capped count ("12", "50+", "100k+"). The client formats it as a number,
+   * which shows "NaN Messages" for the capped ones; they're shown as written here.
+   */
   THREAD_MESSAGE_COUNT: (count: string) => {
     const value = Number(count);
+    if (Number.isNaN(value)) return `${count} Messages ›`;
     return value === 0 ? 'See Thread ›' : `${value.toLocaleString('en-US')} ${value === 1 ? 'Message' : 'Messages'} ›`;
   },
   THREAD_NO_MESSAGES: 'There are no messages in this thread yet.',
