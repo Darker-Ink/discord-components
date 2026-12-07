@@ -1,5 +1,6 @@
 // Checks the built packages before they are packed: every relative import in dist (JS, declarations and CSS)
-// and every relative `new URL(…, import.meta.url)` points at a file that exists, every package import is a
+// and every relative `new URL(…, import.meta.url)` points at a file that exists, so does every CSS
+// `url('<workspace package>/<file>')` through that package's published exports, every package import is a
 // declared dependency or peer dependency, a JS import of a file inside a package without an exports map names
 // the file (Node and webpack resolve ES modules fully specified), and no file mentions the path of the checkout
 // it was built in.
@@ -23,6 +24,36 @@ const packageName = (spec) =>
     .split('/')
     .slice(0, spec.startsWith('@') ? 2 : 1)
     .join('/');
+
+// The file a subpath of a workspace package resolves to once published (`./assets/*` → `./dist/assets/*`).
+const workspaceManifests = new Map(
+  fs
+    .readdirSync(packagesDir)
+    .map((dir) => path.join(packagesDir, dir))
+    .filter((dir) => fs.existsSync(path.join(dir, 'package.json')))
+    .map((dir) => {
+      const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+      return [manifest.name, { dir, manifest }];
+    }),
+);
+const resolvePublishedFile = (spec) => {
+  const workspace = workspaceManifests.get(packageName(spec));
+  if (workspace == null) return null;
+  const subpath = `.${spec.slice(packageName(spec).length)}`;
+  for (const [key, value] of Object.entries(workspace.manifest.publishConfig?.exports ?? {})) {
+    const target = typeof value === 'string' ? value : value.default;
+    if (typeof target !== 'string') continue;
+    if (key === subpath) return path.join(workspace.dir, target);
+    const [prefix, suffix = ''] = key.split('*');
+    if (key.includes('*') && subpath.startsWith(prefix) && subpath.endsWith(suffix)) {
+      return path.join(
+        workspace.dir,
+        target.replace('*', subpath.slice(prefix.length, subpath.length - suffix.length)),
+      );
+    }
+  }
+  return undefined;
+};
 
 // A pattern target (`./dist/themes/*.css`) must match at least one file.
 const exportTargetExists = (pkgDir, target) => {
@@ -73,7 +104,15 @@ for (const dir of fs.readdirSync(packagesDir)) {
     const specs = [...source.matchAll(IMPORT_RE)].map((m) => m[2]);
     if (file.endsWith('.js')) specs.push(...[...source.matchAll(META_URL_RE)].map((m) => m[2]));
     if (file.endsWith('.css')) {
-      specs.push(...[...source.matchAll(CSS_URL_RE)].map((m) => m[2]).filter((url) => url.startsWith('.')));
+      const urls = [...source.matchAll(CSS_URL_RE)].map((m) => m[2]);
+      specs.push(...urls.filter((url) => url.startsWith('.')));
+      // `url('<workspace package>/<file>')`, which the app's bundler resolves in the installed package.
+      for (const url of urls.filter((u) => u.startsWith('@') && u.includes('/'))) {
+        if (!declared.has(packageName(url))) problems.push(`${where}: ${url} is not a dependency`);
+        const target = resolvePublishedFile(url);
+        if (target === undefined) problems.push(`${where}: ${url} isn't exported by ${packageName(url)}`);
+        else if (target != null && !fs.existsSync(target)) problems.push(`${where}: ${url} does not exist`);
+      }
     }
     for (const spec of specs) {
       if (spec.startsWith('.')) {

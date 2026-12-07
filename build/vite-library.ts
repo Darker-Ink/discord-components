@@ -33,9 +33,22 @@ export interface LibraryOptions {
    * code highlighting loads grammar files from optional peer dependencies.
    */
   keepDependencyUrls?: boolean;
+  /**
+   * `new URL('./<file>', import.meta.url)` of a file in the package stays as written instead of being inlined as a
+   * data URL, and the file is copied to the same path in `dist`, so the app's bundler emits it. Used by
+   * `@discord-mana/icons` for Discord's artwork.
+   */
+  keepAssetUrls?: boolean;
 }
 
 const readJson = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
+
+/** `@scope/name/file` → `@scope/name`, `name/file` → `name`. */
+const packageName = (spec: string) =>
+  spec
+    .split('/')
+    .slice(0, spec.startsWith('@') ? 2 : 1)
+    .join('/');
 
 const isBareImport = (id: string) =>
   !id.startsWith('.') && !id.startsWith('/') && !id.startsWith('\0') && !path.isAbsolute(id);
@@ -126,6 +139,79 @@ const keepDependencyUrls = (): Plugin => {
     renderChunk(code) {
       const next = code.replace(/new URL\(\s*\/\* @vite-ignore \*\/\s*(['"])/g, 'new URL($1');
       return next === code ? null : { code: next, map: null };
+    },
+  };
+};
+
+/**
+ * Keeps `new URL('./<file>', import.meta.url)` of the package's own files as written (Vite's library mode would
+ * inline them as data URLs) and emits each file to its path relative to `src`, where it stays next to the module,
+ * since modules keep their paths in `dist`.
+ */
+const keepAssetUrls = (pkgDir: string): Plugin => {
+  const srcDir = path.join(pkgDir, 'src');
+  const MARK = '/* @vite-ignore */ ';
+  const emitted = new Set<string>();
+  return {
+    name: 'discord-mana:keep-asset-urls',
+    enforce: 'pre',
+    buildStart() {
+      emitted.clear();
+    },
+    transform(code, id) {
+      if (!code.includes('import.meta.url')) return null;
+      const next = code.replace(
+        /new URL\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*,\s*import\.meta\.url\s*,?\s*\)/g,
+        (_match, quote: string, spec: string) => {
+          const file = path.resolve(path.dirname(id.split('?')[0]), spec);
+          const fileName = path.relative(srcDir, file).split(path.sep).join('/');
+          if (fileName.startsWith('..')) this.error(`${spec} in ${id} is outside src`);
+          if (!emitted.has(fileName)) {
+            emitted.add(fileName);
+            this.emitFile({ type: 'asset', fileName, source: fs.readFileSync(file) });
+          }
+          return `new URL(${MARK}${quote}${spec}${quote}, import.meta.url)`;
+        },
+      );
+      return next === code ? null : { code: next, map: null };
+    },
+    renderChunk(code) {
+      const next = code.replace(/new URL\(\s*\/\* @vite-ignore \*\/\s*(['"])/g, 'new URL($1');
+      return next === code ? null : { code: next, map: null };
+    },
+  };
+};
+
+/**
+ * Keeps `url('<dependency>/<file>')` in CSS as written, for files of a dependency (e.g. Discord's artwork in
+ * `@discord-mana/icons`), instead of inlining them as data URLs, so the app's bundler resolves the file in the
+ * installed dependency. Vite leaves URLs starting with `#` alone, so they are marked with one until the
+ * stylesheet is written.
+ */
+const keepDependencyCssUrls = (pkgDir: string): Plugin => {
+  const { dependencies = {}, peerDependencies = {} } = readJson(path.join(pkgDir, 'package.json'));
+  const dependencyNames = new Set([...Object.keys(dependencies), ...Object.keys(peerDependencies)]);
+  const MARK = '#__discord-mana-dependency__/';
+  return {
+    name: 'discord-mana:keep-dependency-css-urls',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\.css($|\?)/.test(id) || !code.includes('url(')) return null;
+      const next = code.replace(/url\(\s*(['"]?)([^'")\s]+)\1\s*\)/g, (match, quote: string, spec: string) =>
+        isBareImport(spec) && spec.includes('/') && dependencyNames.has(packageName(spec))
+          ? `url(${quote}${MARK}${spec}${quote})`
+          : match,
+      );
+      return next === code ? null : { code: next, map: null };
+    },
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        for (const file of Object.values(bundle)) {
+          if (file.type !== 'asset' || !file.fileName.endsWith('.css') || typeof file.source !== 'string') continue;
+          file.source = file.source.replaceAll(MARK, '');
+        }
+      },
     },
   };
 };
@@ -261,7 +347,14 @@ const declarationImports = (srcDir: string, outDir: string) => {
 
 export const defineLibraryConfig = (
   pkgDir: string,
-  { keepCss = false, copy = [], stylesheet, entries = {}, keepDependencyUrls: keepUrls = false }: LibraryOptions = {},
+  {
+    keepCss = false,
+    copy = [],
+    stylesheet,
+    entries = {},
+    keepDependencyUrls: keepUrls = false,
+    keepAssetUrls: keepAssets = false,
+  }: LibraryOptions = {},
 ) => {
   const srcDir = path.join(pkgDir, 'src');
   const outDir = path.join(pkgDir, 'dist');
@@ -311,6 +404,8 @@ export const defineLibraryConfig = (
     },
     plugins: [
       ...(keepUrls ? [keepDependencyUrls()] : []),
+      ...(keepAssets ? [keepAssetUrls(pkgDir)] : []),
+      keepDependencyCssUrls(pkgDir),
       dependencyAssetUrls(pkgDir),
       ...(copy.length > 0 ? [copyFiles(pkgDir, copy)] : []),
       keepCss ? keepCssFiles(pkgDir) : stylesheet != null ? emitStylesheet(stylesheet) : importStylesheet(),
