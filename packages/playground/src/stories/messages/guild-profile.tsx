@@ -218,7 +218,6 @@ const useLoggedActions = () => {
       onViewApplication: record('onViewApplication', wait),
       onAdoptTag: record('onAdoptTag', wait),
       onRetryGuildProfile: record('onRetryGuildProfile'),
-      onCreateGuildTag: record('onCreateGuildTag'),
       onOpenGame: record('onOpenGame'),
       onOpenGuildBoosting: record('onOpenGuildBoosting'),
     };
@@ -453,8 +452,8 @@ UserPopoutTagStory.displayName = 'GuildProfileUserPopoutTagStory';
 const GuildProfileFixture = ({ fixture }: { fixture: string }) => {
   const data = fixtures[fixture];
   const logged = useLoggedActions();
-  // The reference has no game profiles, and its tag upsell is an experiment that's off.
-  const { onOpenGame: _onOpenGame, onCreateGuildTag: _onCreateGuildTag, ...actions } = logged.actions;
+  // The reference has no game profiles.
+  const { onOpenGame: _onOpenGame, ...actions } = logged.actions;
   const resolvers = useMemo((): MessageResolvers | null => {
     if (data == null) return null;
     return {

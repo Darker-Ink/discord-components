@@ -22,8 +22,6 @@ export const DEFAULT_GUILD_PROFILE_I18N = {
   UNABLE_TO_LOAD: 'Unable to load server profile',
   PRIVATE_SERVER: 'Private Server',
   PRIVATE_SERVER_BODY: 'The server has limited who can see this profile.',
-  CREATE_TAG_UPSELL: 'Want your own Server Tag?',
-  CREATE_TAG: 'Create one',
   NO_LEVEL: 'No Level',
   PREMIUM_TIER_1: 'Level 1',
   PREMIUM_TIER_2: 'Level 2',

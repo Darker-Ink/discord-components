@@ -86,7 +86,6 @@ export {
   type GuildProfileProps,
 } from './GuildProfile';
 export {
-  GuildProfileCreateTagUpsell,
   GuildProfileError,
   GuildProfilePopout,
   GuildProfilePopoutContainer,

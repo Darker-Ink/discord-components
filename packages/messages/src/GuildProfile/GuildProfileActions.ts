@@ -18,8 +18,6 @@ export interface GuildProfileActions {
   onAdoptTag?: (guildId: string) => void | Promise<unknown>;
   /** Retries a profile that failed to load. */
   onRetryGuildProfile?: (guildId: string) => void;
-  /** "Want your own Server Tag? Create one" under profiles with a tag. */
-  onCreateGuildTag?: () => void;
   /** A game's icon in the profile's games; without it the icons aren't buttons. */
   onOpenGame?: (game: APIGuildProfileGame) => void;
   /** The boost badge next to the name (members only). */

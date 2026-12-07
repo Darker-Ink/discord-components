@@ -18,7 +18,6 @@ import {
   PopoutDialog,
   Spinner,
   Text,
-  TextButton,
   type PopoutProps,
   type PopoutRenderProps,
   type ReferencePosition,
@@ -32,7 +31,6 @@ import { useGuildProfileActions } from './GuildProfileActions';
 import { useGuildProfileI18n } from './guildProfileI18n';
 import { isGuildProfileError, type APIGuildProfileError, type GuildProfileViewerState } from './resolvers';
 import type { APIGuildProfile } from './types';
-import upsellStyles from './GuildProfileCreateTagUpsell.module.css';
 import styles from './GuildProfile.module.css';
 import popoutStyles from './GuildProfilePopout.module.css';
 
@@ -63,32 +61,6 @@ export const useGuildProfilePopoutOpen = () =>
   );
 
 type ReturnTarget = HTMLElement | { element: HTMLElement; focus: () => void } | null;
-
-/** "Want your own Server Tag? Create one", when `onCreateGuildTag` is given. */
-export const GuildProfileCreateTagUpsell = ({ onClose }: { onClose?: () => void }) => {
-  const i18n = useGuildProfileI18n();
-  const { onCreateGuildTag } = useGuildProfileActions();
-  const id = useId();
-  if (onCreateGuildTag == null) return null;
-  return (
-    <div className={upsellStyles.upsell}>
-      <Text id={id} variant="body-sm/normal" color="text-muted">
-        {i18n.CREATE_TAG_UPSELL}
-      </Text>
-      <TextButton
-        text={i18n.CREATE_TAG}
-        textVariant="body-sm/medium"
-        aria-describedby={id}
-        onClick={() => {
-          onClose?.();
-          onCreateGuildTag();
-        }}
-      />
-    </div>
-  );
-};
-
-GuildProfileCreateTagUpsell.displayName = 'GuildProfileCreateTagUpsell';
 
 /** A profile that failed to load: the server's name (if known) and a retry link. */
 export const GuildProfileError = ({ name, onRetry }: { name?: string | null; onRetry?: () => void }) => {
@@ -223,7 +195,7 @@ export const GuildProfilePopout = ({
     </div>
   ) : profile == null && error?.code === MISSING_ACCESS ? (
     <div className={popoutStyles.container}>
-      <GuildProfilePrivate guildId={guildId} name={name} footer={<GuildProfileCreateTagUpsell onClose={onClose} />} />
+      <GuildProfilePrivate guildId={guildId} name={name} />
     </div>
   ) : profile == null ? (
     <div className={popoutStyles.container}>
@@ -231,12 +203,7 @@ export const GuildProfilePopout = ({
     </div>
   ) : (
     <div className={popoutStyles.container}>
-      <GuildProfile
-        profile={profile}
-        viewerState={viewerState}
-        onClose={onClose}
-        footer={profile.tag != null ? <GuildProfileCreateTagUpsell onClose={onClose} /> : null}
-      />
+      <GuildProfile profile={profile} viewerState={viewerState} onClose={onClose} />
     </div>
   );
   return (
