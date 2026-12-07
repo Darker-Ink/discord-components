@@ -12,7 +12,9 @@ const root = path.resolve(import.meta.dirname, '..');
 const packagesDir = path.join(root, 'packages');
 const problems = [];
 
-const IMPORT_RE = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|@import\s+)(['"])([^'"]+)\1/g;
+// Specifiers never contain whitespace, so text that merely ends in "from " (a string like ' took 1st Place from ')
+// followed by the next string isn't read as an import.
+const IMPORT_RE = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+|@import\s+)(['"])([^'"\s]+)\1/g;
 const CSS_URL_RE = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
 const META_URL_RE = /new URL\(\s*(['"])(\.{1,2}\/[^'"]+)\1,\s*import\.meta\.url\s*\)/g;
 
