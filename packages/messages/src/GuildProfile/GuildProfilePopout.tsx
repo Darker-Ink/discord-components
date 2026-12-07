@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useId, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import clsx from 'clsx';
 import {
   Clickable,
@@ -28,6 +37,30 @@ import styles from './GuildProfile.module.css';
 import popoutStyles from './GuildProfilePopout.module.css';
 
 const MISSING_ACCESS = 50001;
+
+// How many server profile popouts are open, for pages that make room for them (e.g. an auto-height iframe).
+let openCount = 0;
+const openListeners = new Set<() => void>();
+
+const subscribeToOpenCount = (listener: () => void) => {
+  openListeners.add(listener);
+  return () => {
+    openListeners.delete(listener);
+  };
+};
+
+const changeOpenCount = (delta: number) => {
+  openCount += delta;
+  for (const listener of openListeners) listener();
+};
+
+/** Whether a `GuildProfilePopout` is open anywhere on the page. */
+export const useGuildProfilePopoutOpen = () =>
+  useSyncExternalStore(
+    subscribeToOpenCount,
+    () => openCount > 0,
+    () => false,
+  );
 
 type ReturnTarget = HTMLElement | { element: HTMLElement; focus: () => void } | null;
 
@@ -176,6 +209,10 @@ export const GuildProfilePopout = ({
   const apiProfile = result != null && error == null ? (result as APIGuildProfile) : null;
   const profile = useMemo(() => (apiProfile != null ? getGuildProfileRecord(apiProfile) : null), [apiProfile]);
   const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    changeOpenCount(1);
+    return () => changeOpenCount(-1);
+  }, []);
   useEffect(() => {
     setPopoutRef?.(ref.current);
   }, [ref, setPopoutRef]);

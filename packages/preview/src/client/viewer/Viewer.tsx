@@ -26,6 +26,7 @@ import {
   ChannelWelcomeHeader,
   ChannelWelcomeIcon,
   MediaViewerProvider,
+  useGuildProfilePopoutOpen,
   type APIMessage,
 } from '@discord-mana/messages';
 import { readOptions, type ApiErrorBody, type PreviewContent, type ResizeMessage } from '../../shared/api';
@@ -236,9 +237,12 @@ const ViewerFrame = ({
   useResizeMessages(id, element);
   useFixedLayers();
   const showChrome = params.chrome ?? !isFramed;
-  // Open modals and user popouts need room even in a short transcript, so the auto-height iframe grows for them.
+  // Open modals, user popouts and server profiles need room even in a short transcript, so the auto-height iframe
+  // grows for them.
   const modalOpen = useHasAnyModalOpen();
-  const popoutOpen = useHasUserPopoutOpen();
+  const userPopoutOpen = useHasUserPopoutOpen();
+  const guildProfileOpen = useGuildProfilePopoutOpen();
+  const popoutOpen = userPopoutOpen || guildProfileOpen;
   return (
     <div
       ref={setElement}

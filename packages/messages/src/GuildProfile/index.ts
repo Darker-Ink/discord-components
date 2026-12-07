@@ -91,6 +91,7 @@ export {
   GuildProfilePopout,
   GuildProfilePopoutContainer,
   GuildProfilePrivate,
+  useGuildProfilePopoutOpen,
   type GuildProfileDataProps,
   type GuildProfilePopoutContainerProps,
   type GuildProfilePopoutProps,
