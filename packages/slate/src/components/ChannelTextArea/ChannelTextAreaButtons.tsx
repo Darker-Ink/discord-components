@@ -12,7 +12,7 @@ import {
 import clsx from 'clsx';
 import type { AnimationItem, LottiePlayer } from 'lottie-web';
 import { animated, useSpring } from '@react-spring/web';
-import { AccessibilityPreferencesContext, Clickable, Tooltip, useTransition } from '@discord-mana/components';
+import { AccessibilityPreferencesContext, Clickable, Popout, Tooltip, useTransition } from '@discord-mana/components';
 import { PlusLargeIcon, SendMessageIcon } from '@discord-mana/icons';
 import type { ChatInputType } from '../../chatInputTypes';
 import attachStyles from './AttachButton.module.css';
@@ -260,6 +260,7 @@ export const EmojiButton = ({
   className,
   active,
   onClick,
+  onMouseDown,
   'aria-label': ariaLabel = 'Add Emoji',
   'aria-controls': ariaControls,
 }: {
@@ -267,6 +268,7 @@ export const EmojiButton = ({
   className?: string;
   active?: boolean;
   onClick?: (event: React.MouseEvent<HTMLElement>) => void;
+  onMouseDown?: () => void;
   'aria-label'?: string;
   'aria-controls'?: string;
 }) => {
@@ -294,6 +296,7 @@ export const EmojiButton = ({
       onMouseOver={enter}
       onMouseLeave={() => setHovered(false)}
       onClick={onClick}
+      onMouseDown={onMouseDown}
       aria-label={ariaLabel}
       aria-controls={ariaControls}
       tabIndex={0}
@@ -460,6 +463,8 @@ export interface ChannelTextAreaButtonsProps {
   isEmpty?: boolean;
   onSubmit?: () => void;
   onEmojiClick?: () => void;
+  /** Without `onEmojiClick`, the emoji button opens this (an `EmojiPicker`) in a popout above it. */
+  renderEmojiPicker?: (closePopout: () => void) => ReactNode;
   onGifClick?: () => void;
   onStickerClick?: () => void;
   onGiftClick?: () => void;
@@ -508,6 +513,7 @@ export const ChannelTextAreaButtons = memo(
     isEmpty = true,
     onSubmit,
     onEmojiClick,
+    renderEmojiPicker,
     onGifClick,
     onStickerClick,
     onGiftClick,
@@ -518,6 +524,7 @@ export const ChannelTextAreaButtons = memo(
     onAppLauncherClick,
   }: ChannelTextAreaButtonsProps) => {
     const emojiPickerId = usePickerId();
+    const emojiButtonRef = useRef<HTMLElement>(null);
     const buttons: ReactNode[] = [];
     if (type.gifts?.button != null && showGiftButton && !disabled)
       buttons.push(<GiftButton key="gift" onClick={onGiftClick} />);
@@ -544,12 +551,35 @@ export const ChannelTextAreaButtons = memo(
     if (type.emojis?.button != null && !disabled)
       buttons.push(
         <div key="emoji" className={clsx(EXPRESSION_PICKER_BUTTON, styles.buttonContainer)}>
-          <EmojiButton
-            className={styles.emojiButton}
-            onClick={onEmojiClick}
-            active={false}
-            aria-controls={emojiPickerId}
-          />
+          {onEmojiClick == null && renderEmojiPicker != null ? (
+            <Popout
+              position="top"
+              align="right"
+              spacing={16}
+              autoInvert
+              nudgeAlignIntoViewport
+              targetElementRef={emojiButtonRef}
+              renderPopout={({ closePopout }) => renderEmojiPicker(closePopout)}
+            >
+              {(props, { isShown }) => (
+                <EmojiButton
+                  ref={emojiButtonRef}
+                  className={styles.emojiButton}
+                  onClick={props.onClick}
+                  onMouseDown={props.onMouseDown}
+                  active={isShown}
+                  aria-controls={emojiPickerId}
+                />
+              )}
+            </Popout>
+          ) : (
+            <EmojiButton
+              className={styles.emojiButton}
+              onClick={onEmojiClick}
+              active={false}
+              aria-controls={emojiPickerId}
+            />
+          )}
         </div>,
       );
     if (showAppLauncher && type.commands?.enabled)

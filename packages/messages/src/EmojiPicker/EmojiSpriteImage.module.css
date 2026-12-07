@@ -1,0 +1,25 @@
+.emojiSpriteImage {
+  -o-object-fit: contain;
+  object-fit: contain;
+  pointer-events: none;
+}
+.emojiLockIconContainer {
+  background: var(--opacity-black-60);
+  border-radius: 2px;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+  position: absolute;
+}
+.emojiLockIcon {
+  color: var(--icon-strong);
+  inset: 0;
+  margin: auto;
+  position: absolute;
+}
+.lockedEmoji {
+  border-radius: 2px;
+}
+:global(.theme-light) .emojiLockIconContainer {
+  background: hsl(var(--primary-200-hsl) / 0.6);
+}

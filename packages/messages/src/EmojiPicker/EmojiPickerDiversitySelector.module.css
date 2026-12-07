@@ -1,0 +1,52 @@
+.diversitySelector {
+  position: relative;
+}
+.diversitySelectorButton {
+  cursor: pointer;
+  height: var(--custom-emoji-picker-constants-diversity-emoji-size);
+  padding: var(--custom-emoji-picker-constants-diversity-emoji-container-padding-vertical)
+    var(--custom-emoji-picker-constants-diversity-emoji-container-padding-horizontal);
+  width: var(--custom-emoji-picker-constants-diversity-emoji-size);
+}
+.diversitySelectorOptions {
+  background-color: var(--background-surface-higher);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  inset-inline-end: -1px;
+  position: absolute;
+  top: -1px;
+}
+.diversityEmojiItem {
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: contain;
+  cursor: pointer;
+  height: var(--custom-emoji-picker-constants-diversity-emoji-size);
+  padding: var(--custom-emoji-picker-constants-diversity-emoji-container-padding-vertical)
+    var(--custom-emoji-picker-constants-diversity-emoji-container-padding-horizontal);
+  transition: background-color 0.1s ease-in-out;
+  width: var(--custom-emoji-picker-constants-diversity-emoji-size);
+}
+.diversityEmojiItem:hover {
+  background-color: var(--interactive-background-hover);
+}
+.diversityEmojiItemImage {
+  height: var(--custom-emoji-picker-constants-diversity-emoji-size);
+  width: var(--custom-emoji-picker-constants-diversity-emoji-size);
+}
+:global(.enable-forced-colors) .diversitySelectorButton {
+  background-color: HighlightText;
+  border: 1px solid Highlight;
+  border-radius: 4px;
+  padding: 2px;
+}
+:global(.enable-forced-colors) .diversityEmojiItem {
+  background-color: ButtonFace;
+  border: 1px solid ButtonFace;
+  border-radius: 4px;
+}
+:global(.enable-forced-colors) .diversityEmojiItem:hover {
+  border-color: ButtonText;
+}

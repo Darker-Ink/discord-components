@@ -317,7 +317,7 @@ export const createReactRules = (options: ReactRuleOptions = {}): MarkdownRules 
     },
     emoji: wrap({
       react: (node: ASTNode, _output: ReactOutput, state: MarkdownState) =>
-        node.src ? (
+        node.src || state.resolvers?.getEmojiSprite?.({ name: node.surrogate }) != null ? (
           <MarkupUnicodeEmoji
             key={state.key}
             node={node as any}

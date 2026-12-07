@@ -1,0 +1,119 @@
+.listWrapper {
+  inset: 0;
+  position: absolute;
+}
+.list {
+  height: 100%;
+}
+.discoveryHeader {
+  padding-block-end: var(--space-10);
+}
+.list .discoveryHeader {
+  margin-inline-end: calc(var(--space-8) * -1);
+}
+.discoveryHeader + .categorySection .header:after {
+  top: 0;
+}
+.discoveryHeaderAboveSearchResults {
+  padding-block-end: calc(var(--space-10) + var(--custom-emoji-picker-constants-emoji-list-search-results-padding-top));
+}
+.emptyResults {
+  height: 100%;
+}
+.noSearchResultsContainer {
+  inset: 0;
+  position: absolute;
+}
+.noSearchResultsBelowBanner {
+  flex: 1;
+  position: relative;
+}
+.categorySection {
+  padding-bottom: var(--custom-emoji-picker-constants-emoji-section-margin-bottom);
+}
+.categorySectionCollapsed,
+.categorySectionLast,
+.categorySectionNitroDivider {
+  padding-bottom: 0;
+}
+.categorySectionNitroLocked {
+  background: linear-gradient(
+    90deg,
+    var(--expressive-gradient-nitro-pink-start) 0,
+    var(--expressive-gradient-nitro-pink-end) 100%
+  );
+}
+:global(.theme-light) .categorySectionNitroLocked {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--expressive-gradient-nitro-pink-start) 40%, transparent),
+    color-mix(in srgb, var(--expressive-gradient-nitro-pink-end) 40%, transparent)
+  );
+}
+.header {
+  position: sticky;
+  top: 0;
+}
+.packRemove {
+  margin-inline-start: auto;
+}
+.inactiveNitroHeader {
+  background-color: transparent !important;
+}
+.activeNitroHeader {
+  background-color: var(--background-base-lower);
+}
+.premiumUpsell {
+  box-sizing: border-box;
+  height: var(--custom-emoji-picker-constants-emoji-premium-upsell-height);
+  margin-top: var(--custom-emoji-picker-constants-emoji-premium-upsell-margin-top);
+  margin-inline-end: 4px;
+  overflow: hidden;
+}
+.sectionPremiumUpsellTopOfList {
+  margin-top: 8px;
+}
+.premiumUpsellTopOfList {
+  height: 50px;
+  margin-top: 0;
+}
+.nitroBottomDivider {
+  background: var(--border-normal);
+  height: 1px;
+  margin: var(--custom-emoji-picker-constants-emoji-premium-upsell-margin-top) 0;
+  width: 100%;
+}
+.upsellContainer {
+  align-items: center;
+  background:
+    linear-gradient(var(--background-base-lower), var(--background-base-lower)) padding-box,
+    var(--custom-premium-colors-premium-gradient-tier-2-tri-color) border-box;
+  border-radius: 12px;
+  display: flex;
+  filter: drop-shadow(0 0 10px #b845c180);
+  height: 52px;
+  inset-block: auto 8px;
+  inset-inline: 8px 16px;
+  padding: 0 12px;
+  position: absolute;
+}
+.upsellText {
+  margin-block: auto;
+  margin-inline: 4px 16px;
+}
+.upsellLock {
+  color: var(--icon-strong);
+  padding-bottom: 2px;
+}
+.upsellButton {
+  background: var(--custom-premium-colors-premium-gradient-tier-2-tri-color);
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+.wishlistButton {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--control-secondary-background-hover);
+  border: 1px solid var(--control-secondary-border-hover);
+}

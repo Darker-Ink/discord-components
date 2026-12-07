@@ -54,6 +54,7 @@ const EmojiTooltip = ({
   const renderEmoji = (size?: 'jumbo') => (
     <Emoji
       emojiName={node.name}
+      surrogate={custom ? undefined : node.surrogate}
       size={size ?? (node.jumboable ? 'jumbo' : 'default')}
       src={custom ? undefined : node.src}
       emojiId={custom ? node.emojiId : undefined}

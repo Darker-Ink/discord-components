@@ -1,0 +1,215 @@
+@keyframes ripple {
+  0% {
+    opacity: 1;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.emojiListRow {
+  display: grid;
+  grid-auto-flow: column;
+  padding-inline-start: 8px;
+}
+.newlyAddedHighlightContainer .emojiListRow {
+  padding-inline-start: 0;
+}
+.emojiListRow li {
+  overflow: hidden;
+}
+.topEmojiSectionContainer {
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 20px;
+}
+.topEmojiContainer {
+  display: grid;
+  grid-auto-flow: column;
+}
+.topEmojiContainer.noEmojis {
+  display: none;
+}
+.newlyAddedHighlightContainer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.newlyAddedBadge {
+  align-items: center;
+  background-color: #2d7d46;
+  border-radius: 0 0 4px 4px;
+  bottom: calc(var(--custom-emoji-picker-constants-newly-added-emoji-badge-height) * -1);
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  margin-inline-start: auto;
+  position: absolute;
+  text-transform: uppercase;
+  z-index: 1;
+}
+.newlyAddedBadge.alignRight {
+  inset-inline-end: 0;
+}
+.newlyAddedBadgeMedium {
+  width: calc(
+    var(--custom-emoji-picker-constants-emoji-size-medium) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-horizontal) * 2 + 2px
+  );
+}
+.newlyAddedBadgeLarge {
+  width: calc(
+    var(--custom-emoji-picker-constants-emoji-size-large) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-horizontal) * 2 + 2px
+  );
+}
+.newlyAddedBadgeStar {
+  color: #fff;
+  height: 12px;
+  margin-inline-end: 2px;
+  width: 12px;
+}
+.newlyAddedHighlight {
+  border: 1px solid #2d7d46;
+  border-radius: 4px 4px 4px 0;
+  z-index: 1;
+}
+.newlyAddedHighlight.alignRight {
+  border-radius: 4px 4px 0;
+}
+.newlyAddedHighlight.oneItem {
+  border-radius: 4px 4px 0 0;
+}
+.newlyAddedHighlightContainer:hover .newlyAddedHighlight {
+  border: 1px solid rgba(45, 125, 70, 0.5);
+}
+.newlyAddedHighlightContainer:hover .newlyAddedBadge {
+  background-color: rgba(45, 125, 70, 0.5);
+}
+.emojiListRowLargeSize {
+  grid-template-columns: repeat(
+    auto-fill,
+    calc(
+      var(--custom-emoji-picker-constants-emoji-size-large) +
+        var(--custom-emoji-picker-constants-emoji-container-padding-vertical) * 2
+    )
+  );
+  height: calc(
+    var(--custom-emoji-picker-constants-emoji-size-large) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-vertical) * 2
+  );
+}
+.emojiListRowMediumSize {
+  grid-template-columns: repeat(
+    auto-fill,
+    calc(
+      var(--custom-emoji-picker-constants-emoji-size-medium) +
+        var(--custom-emoji-picker-constants-emoji-container-padding-vertical) * 2
+    )
+  );
+  height: calc(
+    var(--custom-emoji-picker-constants-emoji-size-medium) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-vertical) * 2
+  );
+}
+.emojiItem {
+  background: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: block;
+  outline: none;
+  padding: var(--custom-emoji-picker-constants-emoji-container-padding-vertical)
+    var(--custom-emoji-picker-constants-emoji-container-padding-horizontal);
+  position: relative;
+}
+.emojiItem:focus {
+  outline: none;
+}
+.emojiItem.emojiItemSelected,
+.emojiItem.expandCollapseButtonSelected {
+  background-color: var(--interactive-background-selected);
+}
+.emojiItem.expandCollapseButtonSelected {
+  border-radius: var(--radius-round);
+}
+.emojiItem:after {
+  border: 3px solid var(--yellow-300);
+  border-radius: 100%;
+  box-sizing: border-box;
+  content: '';
+  height: 100%;
+  inset-inline-start: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform-origin: center;
+  width: 100%;
+  z-index: 5;
+}
+:global(.full-motion) .emojiItem:after {
+  transition: all 0.15s ease-in-out;
+}
+.emojiItem.showPulse:after {
+  animation: ripple 0.25s ease-out 1;
+}
+.emojiItemLarge {
+  height: calc(
+    var(--custom-emoji-picker-constants-emoji-size-large) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-vertical) * 2
+  );
+  width: calc(
+    var(--custom-emoji-picker-constants-emoji-size-large) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-horizontal) * 2
+  );
+}
+.emojiItemMedium {
+  height: calc(
+    var(--custom-emoji-picker-constants-emoji-size-medium) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-vertical) * 2
+  );
+  width: calc(
+    var(--custom-emoji-picker-constants-emoji-size-medium) +
+      var(--custom-emoji-picker-constants-emoji-container-padding-horizontal) * 2
+  );
+}
+.icon {
+  height: 100%;
+  transform-origin: 50% 50%;
+  width: 100%;
+  fill: var(--interactive-text-default);
+}
+.icon:hover .icon {
+  fill: var(--interactive-text-hover);
+}
+:global(.keyboard-mode) .emojiItem.emojiItemSelected {
+  position: relative;
+}
+:global(.keyboard-mode) .emojiItem.emojiItemSelected:before {
+  bottom: 0;
+  content: '';
+  display: block;
+  inset-inline: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  --__adaptive-radius: 4px;
+  border-radius: var(--__adaptive-radius);
+  --__adaptive-focus-color: var(--interactive-text-hover);
+  border: 2px solid var(--__adaptive-focus-color);
+  z-index: 1;
+}
+:global(.enable-forced-colors) .emojiItem.emojiItemSelected {
+  background-color: HighlightText;
+  outline: 1px solid Highlight;
+  outline-offset: -1px;
+}
+:global(.enable-forced-colors) .emojiItem.emojiItemSelected:before {
+  border-color: Highlight;
+}
+:global(.theme-light) .emojiItem.emojiItemSelected,
+:global(.theme-light) .emojiItem.expandCollapseButtonSelected {
+  background-color: var(--background-base-low);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}

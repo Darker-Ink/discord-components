@@ -1,0 +1,64 @@
+.wrapper {
+  align-items: center;
+  background-color: var(--background-surface-high);
+  box-sizing: border-box;
+  display: flex;
+  height: var(--custom-expression-picker-constants-expression-picker-list-section-heading-height);
+  padding-block: 0;
+  padding-inline: 8px 4px;
+  z-index: 1;
+}
+.wrapper:after {
+  background-color: inherit;
+  content: '';
+  height: 3px;
+  inset-inline-start: 0;
+  position: absolute;
+  top: -2px;
+  width: 100%;
+}
+.header {
+  align-items: center;
+  color: var(--text-default);
+  display: flex;
+  justify-content: flex-start;
+  min-width: 0;
+  transition: color 0.125s;
+}
+.interactive:hover {
+  cursor: pointer;
+}
+.interactive:hover:hover {
+  color: var(--interactive-text-active);
+}
+.headerIcon {
+  display: contents;
+  height: 100%;
+  margin-inline-end: 8px;
+}
+.headerLabel {
+  margin-inline-end: 4px;
+}
+.headerIcon + .headerLabel {
+  margin-inline-start: 4px;
+}
+.headerCollapseIcon {
+  flex-shrink: 0;
+}
+:global(.full-motion) .headerCollapseIcon {
+  transition: transform 0.1s;
+}
+.headerCollapseIconCollapsed {
+  transform: rotate(-90deg);
+}
+:global(.enable-forced-colors) .wrapper {
+  border-bottom: 1px solid CanvasText;
+}
+:global(.enable-forced-colors) .interactive {
+  background-color: ButtonFace;
+  color: ButtonText;
+  forced-color-adjust: none;
+}
+:global(.enable-forced-colors) .interactive:hover {
+  color: ButtonText;
+}

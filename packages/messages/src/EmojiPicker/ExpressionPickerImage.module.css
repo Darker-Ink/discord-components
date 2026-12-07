@@ -1,0 +1,18 @@
+.image,
+.imageLoading {
+  color: transparent;
+  -o-object-fit: contain;
+  object-fit: contain;
+  pointer-events: none;
+}
+.imageLoading {
+  background-repeat: no-repeat;
+  -o-object-position: 100px;
+  object-position: 100px;
+}
+:global(.images-light) .imageLoading {
+  background-image: url('../assets/emoji-picker/image-loading-light.png');
+}
+:global(.images-dark) .imageLoading {
+  background-image: url('../assets/emoji-picker/image-loading-dark.png');
+}

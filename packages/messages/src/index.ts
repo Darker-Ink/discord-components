@@ -18,7 +18,16 @@ export * from './Poll';
 export * from './MessageComponents';
 export * from './UserProfile';
 export * from './GuildProfile';
-export { Emoji, EMOJI_SIZES, type EmojiProps, type EmojiSize } from './Emoji/Emoji';
+export {
+  Emoji,
+  EMOJI_SIZES,
+  EMOJI_SPRITE_SRC,
+  getEmojiSpriteStyle,
+  type EmojiProps,
+  type EmojiSize,
+} from './Emoji/Emoji';
+export * from './Emoji/unicodeEmoji';
+export * from './EmojiPicker';
 export * from './InteractionModal';
 export { default as embedStyles } from './Embed/Embed.module.css';
 export { default as componentButtonStyles } from './MessageComponents/ComponentButton.module.css';

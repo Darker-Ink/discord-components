@@ -1,0 +1,173 @@
+.categoryItem {
+  cursor: pointer;
+  position: relative;
+}
+.categoryPill {
+  inset-block: 0;
+  inset-inline-start: calc(var(--space-8) * -1);
+  pointer-events: none;
+  position: absolute;
+}
+.categoryItemGuildCategory,
+.categoryItemPackCategory {
+  height: var(--custom-emoji-picker-constants-guild-category-icon-size);
+  margin-bottom: var(--custom-emoji-picker-constants-guild-category-icon-margin-verical);
+  position: relative;
+  width: var(--custom-emoji-picker-constants-guild-category-icon-size);
+}
+.categoryItemPackCategory {
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  padding: var(--space-4);
+}
+.categoryItemPackCategorySelected {
+  --custom-emoji-pack-rail-gradient-start-hsl: var(--illo-pink-40-hsl);
+  --custom-emoji-pack-rail-gradient-end-hsl: var(--illo-blue-50-hsl);
+  background-color: var(--background-mod-strong);
+  background-image:
+    radial-gradient(
+      circle 32px at 97% 94%,
+      hsl(var(--custom-emoji-pack-rail-gradient-end-hsl) / 63%) 0,
+      hsl(var(--custom-emoji-pack-rail-gradient-end-hsl) / 28%) 45%,
+      hsl(var(--custom-emoji-pack-rail-gradient-end-hsl) / 0%) 100%
+    ),
+    radial-gradient(
+      circle 32px at 12% 94%,
+      hsl(var(--custom-emoji-pack-rail-gradient-start-hsl) / 63%) 0,
+      hsl(var(--custom-emoji-pack-rail-gradient-start-hsl) / 28%) 45%,
+      hsl(var(--custom-emoji-pack-rail-gradient-start-hsl) / 0%) 100%
+    );
+}
+:global(.theme-light) .categoryItemPackCategorySelected {
+  --custom-emoji-pack-rail-gradient-start-hsl: var(--illo-pink-30-hsl);
+  --custom-emoji-pack-rail-gradient-end-hsl: var(--illo-blue-40-hsl);
+}
+:global(.emoji).packIcon {
+  height: 100%;
+  -o-object-fit: contain;
+  object-fit: contain;
+  width: 100%;
+}
+.categoryItemGuildCategory {
+}
+.categoryItemDefaultCategory {
+  border-radius: 4px;
+  height: var(--custom-emoji-picker-constants-unicode-category-icon-size);
+  margin-bottom: var(--custom-emoji-picker-constants-unicode-category-icon-margin-vertical);
+  padding: var(--custom-emoji-picker-constants-unicode-category-icon-padding);
+  transition: background-color 0.1s ease-in-out;
+  width: var(--custom-emoji-picker-constants-unicode-category-icon-size);
+}
+.categoryItemDefaultCategory:hover {
+  background-color: var(--interactive-background-hover);
+}
+.categoryItemDefaultCategory:hover .categoryIcon {
+  color: var(--interactive-text-hover);
+}
+.categoryItemRecentEmoji {
+  margin-bottom: var(--custom-emoji-picker-constants-guild-category-icon-margin-verical);
+}
+.categoryItemDefaultCategorySelected,
+.categoryItemDefaultCategorySelected:hover {
+  background-color: var(--background-base-low);
+}
+.categoryItemDefaultCategorySelected .categoryIcon,
+.categoryItemDefaultCategorySelected:hover .categoryIcon {
+  color: var(--interactive-text-active);
+}
+.categoryIcon {
+  color: var(--interactive-text-default);
+}
+.guildCategorySeparator {
+  border: none;
+  border-bottom: var(--custom-emoji-picker-constants-category-separator-size) solid var(--border-subtle);
+  margin: var(--custom-emoji-picker-constants-category-separator-margin-vertical) 0;
+}
+:global(.theme-light) .categoryItemDefaultCategorySelected .categoryIcon,
+:global(.theme-light) .categoryItemDefaultCategorySelected:hover .categoryIcon {
+  color: var(--interactive-text-active);
+}
+.unicodeShortcut {
+  align-items: center;
+  background: inherit;
+  border-top: 1px solid var(--border-normal);
+  bottom: 0;
+  box-sizing: border-box;
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  display: flex;
+  height: var(--custom-emoji-picker-constants-unicode-category-shortcut-height);
+  inset-inline-start: 0;
+  justify-content: center;
+  opacity: 1;
+  position: absolute;
+  width: 100%;
+}
+:global(.full-motion) .unicodeShortcut {
+  transition:
+    opacity 0.1s,
+    transform 0.1s;
+}
+.unicodeShortcut:hover {
+  color: var(--interactive-text-hover);
+}
+.unicodeShortcutInvisible {
+  opacity: 0;
+  transform: translateY(var(--custom-emoji-picker-constants-unicode-category-shortcut-height));
+}
+.hideUnicodeShortcut {
+  display: none;
+}
+:global(.enable-forced-colors) .unicodeShortcut {
+  background-color: ButtonFace;
+  border-top: 1px solid CanvasText;
+  color: ButtonText;
+  height: calc(var(--custom-emoji-picker-constants-unicode-category-shortcut-height) - 1px);
+}
+:global(.enable-forced-colors) .categoryItemDefaultCategory,
+:global(.enable-forced-colors) .categoryItemGuildCategory,
+:global(.enable-forced-colors) .categoryItemPackCategory {
+  border: 1px solid Canvas;
+  border-radius: 4px;
+  transition: none;
+}
+:global(.enable-forced-colors) .categoryItemDefaultCategory .categoryIcon,
+:global(.enable-forced-colors) .categoryItemGuildCategory .categoryIcon,
+:global(.enable-forced-colors) .categoryItemPackCategory .categoryIcon {
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .categoryItemDefaultCategory:hover,
+:global(.enable-forced-colors) .categoryItemGuildCategory:hover,
+:global(.enable-forced-colors) .categoryItemPackCategory:hover {
+  background: ButtonFace;
+  border-color: ButtonText;
+}
+:global(.enable-forced-colors) .categoryItemPackCategorySelected {
+  background-color: ButtonFace;
+  background-image: none;
+}
+:global(.enable-forced-colors) .categoryItemDefaultCategorySelected,
+:global(.enable-forced-colors) .categoryItemDefaultCategorySelected:hover {
+  background-color: HighlightText;
+  border-color: Highlight;
+}
+:global(.enable-forced-colors) .categoryItemDefaultCategorySelected .categoryIcon,
+:global(.enable-forced-colors) .categoryItemDefaultCategorySelected:hover .categoryIcon {
+  color: Highlight;
+}
+.guildEmojiSectionItems {
+  position: relative;
+}
+.guildEmojiSectionHighlighted:before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  inset-inline: -8px;
+  bottom: 0;
+}
+:global(.theme-dark) .guildEmojiSectionHighlighted:before {
+  background: linear-gradient(90deg, #503572, #673471 50%, #623e55);
+}
+:global(.theme-light) .guildEmojiSectionHighlighted:before {
+  background: linear-gradient(90deg, #d7c6ec, #e7c5ea 50%, #e3ccd9);
+}

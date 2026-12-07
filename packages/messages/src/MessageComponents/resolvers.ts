@@ -98,6 +98,15 @@ export interface EmojiURLOptions {
   size: number;
 }
 
+/** An emoji's tile on a sprite sheet: the sheet and the tile's column and row in a grid of equal tiles. */
+export interface EmojiSprite {
+  url: string;
+  column: number;
+  row: number;
+  columns: number;
+  rows: number;
+}
+
 export interface MessageResolvers extends UserProfileResolvers, GuildProfileResolvers {
   resolveUser?: (id: string) => APIResolvedUser | null | undefined;
   /** The author's guild member (nickname, roles for the name color). */
@@ -125,6 +134,11 @@ export interface MessageResolvers extends UserProfileResolvers, GuildProfileReso
    * text fallback), since the client ships its emoji artwork as bundled assets.
    */
   getEmojiURL?: (emoji: EmojiURLOptions) => string | null | undefined;
+  /**
+   * Artwork for a unicode emoji (`name` is the emoji itself) as a sprite sheet tile, used when `getEmojiURL` has no
+   * image for it. `@discord-mana/emoji` provides it.
+   */
+  getEmojiSprite?: (emoji: { name: string }) => EmojiSprite | null | undefined;
   /**
    * An emoji's name for labels: the client names unicode emojis by their shortcode ("thumbsup"). Defaults to
    * the custom emoji's name or the unicode emoji itself.

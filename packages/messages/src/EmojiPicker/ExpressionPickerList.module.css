@@ -1,0 +1,18 @@
+.listWrapper {
+  overflow-x: hidden;
+  overflow-y: scroll;
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  bottom: 0;
+}
+.listHeight {
+  visibility: hidden;
+}
+.listItems {
+  contain: layout;
+  position: absolute;
+}
+.scroller {
+  height: 100%;
+}

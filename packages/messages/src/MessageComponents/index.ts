@@ -55,6 +55,7 @@ export {
   type APIResolvedMember,
   type APIResolvedRole,
   type APIResolvedUser,
+  type EmojiSprite,
   type EmojiURLOptions,
   type MessageResolvers,
 } from './resolvers';

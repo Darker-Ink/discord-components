@@ -15,7 +15,13 @@ import type { Descendant } from 'slate';
 import { FocusRing } from '@discord-mana/components';
 import type { MarkdownRules } from '@discord-mana/markdown/internal';
 import { ChatInputLayouts, ChatInputTypes, type ChatInputType, type ChatInputTypeName } from '../../chatInputTypes';
-import { MessageResolversContext } from '@discord-mana/messages';
+import {
+  EmojiIntention,
+  EmojiPicker,
+  MessageResolversContext,
+  useMessageResolvers,
+  type EmojiPickerProps,
+} from '@discord-mana/messages';
 import { EditorResolversContext, type EditorContextValue, type EditorResolvers } from '../../core/context';
 import { toRichValue, toTextValue } from '../../core/serialize';
 import type { CodeHighlightSpan, RichValue } from '../../core/types';
@@ -45,6 +51,18 @@ export interface ChannelTextAreaProps {
   channelId?: string | null;
   /** Users, roles, channels and emoji for pills and autocomplete. */
   resolvers?: EditorResolvers;
+  /**
+   * The emoji picker the emoji button opens (the client's emoji store has its servers, frequently used emoji and
+   * skin tone). Picked emoji go in at the caret.
+   */
+  emojiPickerProps?: Pick<
+    EmojiPickerProps,
+    | 'guilds'
+    | 'frequentlyUsedEmojis'
+    | 'diversitySurrogate'
+    | 'defaultDiversitySurrogate'
+    | 'onDiversitySurrogateChange'
+  >;
   /** Markdown rules used for styling and pills; defaults to the chat's. */
   rules?: MarkdownRules;
   highlightCode?: (code: string, lang: string) => CodeHighlightSpan[][] | null;
@@ -104,6 +122,7 @@ export const ChannelTextArea = ({
   guildId = null,
   channelId = null,
   resolvers,
+  emojiPickerProps,
   rules,
   highlightCode,
   placeholder,
@@ -143,9 +162,17 @@ export const ChannelTextArea = ({
   const scrollerRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => editorRef.current!, []);
 
+  // Like `Message`, the given resolvers add to the ones of the surrounding tree (e.g. emoji artwork for the app).
+  const parentResolvers = useMessageResolvers();
   const context = useMemo<EditorContextValue>(
-    () => ({ guildId, channelId, resolvers: resolvers ?? {}, rules, highlightCode }),
-    [guildId, channelId, resolvers, rules, highlightCode],
+    () => ({
+      guildId,
+      channelId,
+      resolvers: resolvers != null ? { ...parentResolvers, ...resolvers } : parentResolvers,
+      rules,
+      highlightCode,
+    }),
+    [guildId, channelId, parentResolvers, resolvers, rules, highlightCode],
   );
 
   // Text and rich value travel together like the client's draft; a new `value` from the parent becomes lines
@@ -231,6 +258,22 @@ export const ChannelTextArea = ({
         disabled={disabled}
         isEmpty={textValue.trim().length === 0}
         onSubmit={() => editorRef.current?.submit()}
+        renderEmojiPicker={(closePopout) => (
+          <EmojiPicker
+            {...emojiPickerProps}
+            pickerIntention={EmojiIntention.CHAT}
+            guildId={guildId}
+            closePopout={closePopout}
+            onSelectEmoji={({ emoji }) =>
+              editorRef.current?.insertEmoji({
+                emoji:
+                  emoji.id != null
+                    ? { id: emoji.id, name: emoji.name, animated: emoji.animated }
+                    : { name: emoji.names?.[0] ?? emoji.name, surrogates: emoji.name },
+              })
+            }
+          />
+        )}
       />
     );
   const placeholderText = disabled ? (showValueWhenDisabled ? '' : DISABLED_PLACEHOLDER) : placeholder;

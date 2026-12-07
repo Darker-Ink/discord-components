@@ -49,7 +49,7 @@ export const EditorEmoji = ({ emoji }: { emoji: EmojiElement['emoji'] }) => {
     emoji.src != null && emoji.src !== '' ? emoji.src : resolvers.getEmojiURL?.({ name: emoji.surrogate, size: 48 });
   return (
     <Tooltip text={emoji.name} delay={750} position="top">
-      <Emoji src={src ?? undefined} emojiName={src != null ? emoji.name : emoji.surrogate} animated={false} />
+      <Emoji src={src ?? undefined} emojiName={emoji.name} surrogate={emoji.surrogate} animated={false} />
     </Tooltip>
   );
 };

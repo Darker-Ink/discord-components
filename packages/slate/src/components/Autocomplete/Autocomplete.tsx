@@ -33,7 +33,9 @@ import {
   VoiceNormalIcon,
 } from '@discord-mana/icons';
 import {
+  EMOJI_SPRITE_SRC,
   getDefaultAvatarURL,
+  getEmojiSpriteStyle,
   type APIResolvedChannel,
   type APIResolvedRole,
   type APIResolvedUser,
@@ -412,12 +414,21 @@ export const Autocomplete = ({ ref, editorRef, type, textValue, onPopupChange }:
             emoji.kind === 'custom'
               ? resolvers.getEmojiURL?.({ id: emoji.id, name: emoji.name, animated: emoji.animated, size: 48 })
               : resolvers.getEmojiURL?.({ name: emoji.surrogates, size: 48 });
+          const sprite =
+            url == null && emoji.kind === 'unicode' ? resolvers.getEmojiSprite?.({ name: emoji.surrogates }) : null;
           return (
             <Row key={i} {...rowProps(i)} small>
               <RowContent>
                 <RowIcon>
                   {url != null ? (
                     <img alt="" className={rowStyles.emojiImage} src={url} />
+                  ) : sprite != null ? (
+                    <img
+                      alt=""
+                      className={rowStyles.emojiImage}
+                      src={EMOJI_SPRITE_SRC}
+                      style={getEmojiSpriteStyle(sprite)}
+                    />
                   ) : (
                     <span className={rowStyles.emojiRaw}>{emoji.kind === 'unicode' ? emoji.surrogates : null}</span>
                   )}

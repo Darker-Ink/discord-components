@@ -14,7 +14,7 @@ import {
 } from 'react';
 import type { Descendant, Editor, NodeEntry } from 'slate';
 import { RULE_SETS, type MarkdownRules } from '@discord-mana/markdown/internal';
-import { MessageResolversContext } from '@discord-mana/messages';
+import { MessageResolversContext, useMessageResolvers } from '@discord-mana/messages';
 import { ChatInputTypes, type ChatInputType } from '../../chatInputTypes';
 import { EditorResolversContext, type EditorContextValue, type EditorResolvers } from '../../core/context';
 import { createEditor } from '../../core/createEditor';
@@ -155,15 +155,16 @@ export const InlineEditor = ({
   ...aria
 }: InlineEditorProps) => {
   const parent = useContext(EditorResolversContext);
+  const messageResolvers = useMessageResolvers();
   const context = useMemo<EditorContextValue>(
     () => ({
       guildId: guildId !== undefined ? guildId : parent.guildId,
       channelId: channelId !== undefined ? channelId : parent.channelId,
-      resolvers: resolvers ?? parent.resolvers,
+      resolvers: { ...messageResolvers, ...(resolvers ?? parent.resolvers) },
       rules: resolveRules(rules) ?? parent.rules,
       highlightCode: highlightCode ?? parent.highlightCode,
     }),
-    [guildId, channelId, resolvers, rules, highlightCode, parent],
+    [guildId, channelId, messageResolvers, resolvers, rules, highlightCode, parent],
   );
   const multilineRef = useRef(multiline);
   const lastTextRef = useRef(value);
