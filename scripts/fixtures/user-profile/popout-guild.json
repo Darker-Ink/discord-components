@@ -124,7 +124,7 @@
       ]
     },
     "emoji_urls": {
-      "🔥": "http://localhost:5176/assets/a7bd71d6389d0dfe.svg"
+      "🔥": "{{assets}}/emoji/1f525.svg"
     },
     "emoji_names": {
       "🔥": "fire"
