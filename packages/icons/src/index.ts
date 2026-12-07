@@ -2,6 +2,7 @@
 
 export { IconSizes, getIconSize, resolveIconColor, iconA11yProps } from './icon';
 export type { IconColor, IconProps, IconSize } from './icon';
+export * from './custom';
 
 export { AIcon } from './generated/AIcon';
 export { AccessibilityIcon } from './generated/AccessibilityIcon';

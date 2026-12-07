@@ -1,4 +1,5 @@
 // Generates packages/icons/src/generated/<Name>.tsx and packages/icons/src/index.ts from the cached build.
+// The index also re-exports `custom/`: icons the client draws inline in its components, which are kept by hand.
 //
 // Discord ships every icon as its own webpack module exporting one component under its real name
 // (`PotionIcon`, `CirclePlusIcon`, …). They all share one shape:
@@ -304,6 +305,7 @@ for (const icon of icons) {
 
 const index = `${header}export { IconSizes, getIconSize, resolveIconColor, iconA11yProps } from './icon';
 export type { IconColor, IconProps, IconSize } from './icon';
+export * from './custom';
 
 ${icons.map((icon) => `export { ${icon.name} } from './generated/${icon.name}';`).join('\n')}
 `;

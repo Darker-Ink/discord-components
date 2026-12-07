@@ -1,7 +1,7 @@
 {
   "name": "@discord-mana/icons",
   "version": "1.1.0",
-  "description": "Discord's icons as React components, for discord-mana.",
+  "description": "Discord's icons and artwork as React components and files, for discord-mana.",
   "keywords": [
     "discord",
     "mana",
@@ -21,7 +21,10 @@
     "**/*.css"
   ],
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./artwork": "./src/artwork/index.ts",
+    "./lottie": "./src/lottie/index.ts",
+    "./assets/*": "./src/assets/*"
   },
   "files": [
     "dist",
@@ -48,6 +51,15 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       },
+      "./artwork": {
+        "types": "./dist/artwork/index.d.ts",
+        "default": "./dist/artwork/index.js"
+      },
+      "./lottie": {
+        "types": "./dist/lottie/index.d.ts",
+        "default": "./dist/lottie/index.js"
+      },
+      "./assets/*": "./dist/assets/*",
       "./package.json": "./package.json"
     }
   }
