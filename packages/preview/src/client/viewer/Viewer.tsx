@@ -12,7 +12,6 @@ import {
 import clsx from 'clsx';
 import {
   AppRoot,
-  Heading,
   HeaderBar,
   LAYER_CONTAINER_CLASS_NAME,
   Text,
@@ -20,7 +19,15 @@ import {
   useHasAnyModalOpen,
 } from '@discord-mana/components';
 import { LockIcon, TextIcon } from '@discord-mana/icons';
-import { MediaViewerProvider, type APIMessage } from '@discord-mana/messages';
+import {
+  ChannelWelcomeChannelTypes,
+  ChannelWelcomeContainer,
+  ChannelWelcomeDescription,
+  ChannelWelcomeHeader,
+  ChannelWelcomeIcon,
+  MediaViewerProvider,
+  type APIMessage,
+} from '@discord-mana/messages';
 import { readOptions, type ApiErrorBody, type PreviewContent, type ResizeMessage } from '../../shared/api';
 import { BootSkeleton } from './BootSkeleton';
 import { MessageList } from './MessageList';
@@ -28,7 +35,6 @@ import { useHasUserPopoutOpen } from './popouts';
 import { useInteractions } from './useInteractions';
 import { THEME_CLASSES, parseViewParams, type ViewParams } from '../viewParams';
 import styles from './Viewer.module.css';
-import welcomeStyles from './ChannelWelcome.module.css';
 
 type LoadState =
   | { status: 'loading' }
@@ -207,17 +213,11 @@ ViewerHeader.displayName = 'ViewerHeader';
 
 /** The client's start-of-channel header, above the first message. */
 const ChannelWelcome = ({ title }: { title: string }) => (
-  <div className={clsx(welcomeStyles.container, styles.welcome)}>
-    <div className={clsx(welcomeStyles.emptyChannelIcon, welcomeStyles.emptyChannelIconComponent)}>
-      <TextIcon color={tokens.colors.ICON_STRONG} size="custom" width={42} height={42} />
-    </div>
-    <Heading aria-hidden className={welcomeStyles.header} variant="heading-xxl/semibold">
-      Welcome to #{title}!
-    </Heading>
-    <Text variant="body-md/normal" color="none" className={welcomeStyles.description}>
-      This is the start of the #{title} channel.
-    </Text>
-  </div>
+  <ChannelWelcomeContainer channelId="0" className={styles.welcome}>
+    <ChannelWelcomeIcon channelType={ChannelWelcomeChannelTypes.GUILD_TEXT} />
+    <ChannelWelcomeHeader>Welcome to #{title}!</ChannelWelcomeHeader>
+    <ChannelWelcomeDescription>This is the start of the #{title} channel.</ChannelWelcomeDescription>
+  </ChannelWelcomeContainer>
 );
 
 ChannelWelcome.displayName = 'ChannelWelcome';

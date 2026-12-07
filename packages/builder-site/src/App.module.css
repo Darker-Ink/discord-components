@@ -169,9 +169,6 @@
   flex-direction: column;
   min-height: 100%;
 }
-.welcome {
-  margin: 0 16px;
-}
 .divider {
   margin: 24px 16px 8px 16px;
 }

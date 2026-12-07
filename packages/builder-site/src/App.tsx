@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import clsx from 'clsx';
 import {
   AppRoot,
   Button,
@@ -14,7 +13,6 @@ import {
   ScrollerThin,
   Text,
   Tooltip,
-  tokens,
 } from '@discord-mana/components';
 import {
   CheckmarkLargeIcon,
@@ -26,7 +24,6 @@ import {
   PlusSmallIcon,
   SendMessageIcon,
   SettingsIcon,
-  TextIcon,
   XLargeIcon,
 } from '@discord-mana/icons';
 import {
@@ -51,7 +48,15 @@ import {
   type WebhookInfo,
   type WebhookMessagePayload,
 } from '@discord-mana/builders';
-import { MediaViewerProvider, type MessageResolvers } from '@discord-mana/messages';
+import {
+  ChannelWelcomeChannelTypes,
+  ChannelWelcomeContainer,
+  ChannelWelcomeHeader,
+  ChannelWelcomeIcon,
+  MediaViewerProvider,
+  MessageDivider,
+  type MessageResolvers,
+} from '@discord-mana/messages';
 import {
   clearHash,
   createShareUrl,
@@ -68,8 +73,6 @@ import { BLANK, BLANK_CV2, EXAMPLE, EXAMPLE_CV2, POLL } from './starters';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { THEMES, themeOf, useSiteTheme, type SiteTheme } from './theme';
 import { useMediaQuery } from './useMediaQuery';
-import welcomeStyles from './ChannelWelcome.module.css';
-import dividerStyles from './Divider.module.css';
 import styles from './App.module.css';
 
 const RESOLVERS: MessageResolvers = { getAvatarURL: (user) => user.avatar_url ?? null };
@@ -268,17 +271,11 @@ MoreMenu.displayName = 'MoreMenu';
 /** The client's start-of-channel header and today's divider, above the message. */
 const ChannelStart = ({ name }: { name: string }) => (
   <>
-    <div className={clsx(welcomeStyles.container, styles.welcome)}>
-      <div className={clsx(welcomeStyles.emptyChannelIcon, welcomeStyles.emptyChannelIconComponent)}>
-        <TextIcon color={tokens.colors.ICON_STRONG} size="custom" width={42} height={42} />
-      </div>
-      <Text tag="h1" variant="heading-xxl/semibold" className={welcomeStyles.header} color="text-strong">
-        Welcome to #{name}!
-      </Text>
-    </div>
-    <div className={clsx(dividerStyles.divider, dividerStyles.hasContent, styles.divider)} role="separator">
-      <span className={dividerStyles.content}>Today</span>
-    </div>
+    <ChannelWelcomeContainer channelId="0">
+      <ChannelWelcomeIcon channelType={ChannelWelcomeChannelTypes.GUILD_ANNOUNCEMENT} />
+      <ChannelWelcomeHeader>Welcome to #{name}!</ChannelWelcomeHeader>
+    </ChannelWelcomeContainer>
+    <MessageDivider className={styles.divider}>Today</MessageDivider>
   </>
 );
 

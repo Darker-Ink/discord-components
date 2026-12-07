@@ -1,7 +1,7 @@
 import { Component, Fragment, memo, useEffect, useMemo, useState, type ReactNode } from 'react';
-import clsx from 'clsx';
 import {
   Message,
+  MessageDivider,
   MessageListItem,
   MessageType,
   isSystemMessage,
@@ -14,7 +14,6 @@ import {
 import type { ServerData } from '../../shared/api';
 import { renderMentions, renderUserPopout } from './popouts';
 import { createServerResolvers } from './server';
-import dividerStyles from './Divider.module.css';
 import styles from './Viewer.module.css';
 
 // Discord starts a new group when the author changes, after 7 minutes, on a new day, and for replies,
@@ -56,15 +55,7 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
 
 const DateDivider = ({ date }: { date: Date }) => {
   const label = dateFormat.format(date);
-  return (
-    <div
-      role="separator"
-      aria-label={label}
-      className={clsx(dividerStyles.divider, dividerStyles.hasContent, styles.dateDivider)}
-    >
-      <span className={dividerStyles.content}>{label}</span>
-    </div>
-  );
+  return <MessageDivider className={styles.dateDivider}>{label}</MessageDivider>;
 };
 
 DateDivider.displayName = 'DateDivider';

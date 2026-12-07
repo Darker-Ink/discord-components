@@ -37,8 +37,9 @@
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
 }
-.list > .dateDivider:first-child,
-.chunks > .chunk:first-child > .dateDivider:first-child {
+/* Outranks the list's group spacing margins of dividers. */
+.list > .dateDivider.dateDivider:first-child,
+.chunks > .chunk:first-child > .dateDivider.dateDivider:first-child {
   margin-top: 0.5rem;
 }
 .chunk {
