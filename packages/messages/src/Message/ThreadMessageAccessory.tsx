@@ -116,9 +116,7 @@ export const ThreadMessageAccessory = ({
   const actions = useMessageActions();
   const count = thread.message_count ?? 0;
   const timestamp = (
-    <span className={styles.timestamp}>
-      {formatTimeAgo(getThreadLastActivity(thread), now?.getTime(), i18n)}
-    </span>
+    <span className={styles.timestamp}>{formatTimeAgo(getThreadLastActivity(thread), now?.getTime(), i18n)}</span>
   );
   let bottomLine: ReactNode;
   if (thread.thread_metadata?.archived) bottomLine = i18n.THREAD_NO_RECENT_MESSAGES;
