@@ -5,7 +5,7 @@ import type { APIUser } from '../Message/types';
 import styles from './SystemMessageUsername.module.css';
 
 export interface SystemMessageUsernameProps {
-  /** The user the name belongs to; without one the name isn't a profile link (no popout state). */
+  /** The user the name belongs to; without one (a user the client can't find) the name isn't a link. */
   user: APIUser | null | undefined;
   /** The name as the client shows it (nickname, display name or username). */
   children: ReactNode;
@@ -34,12 +34,7 @@ export const SystemMessageUsername = ({
     </span>
   );
   const style = colorString != null ? { color: colorString } : undefined;
-  if (user == null)
-    return (
-      <Anchor onClick={() => {}} style={style}>
-        {name}
-      </Anchor>
-    );
+  if (user == null) return <Anchor style={style}>{name}</Anchor>;
   return (
     <Anchor aria-expanded={false} onClick={(event) => onClick?.(user, event)} style={style}>
       {name}
