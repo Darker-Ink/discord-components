@@ -27,7 +27,13 @@ interface MessageFixtureData {
   emoji_names?: Record<string, string>;
   /** The last message of the message's `thread`, for the thread card. */
   thread_most_recent_message?: APIMessage;
-  props?: { isInteracting?: boolean; selected?: boolean; replying?: boolean };
+  props?: {
+    isInteracting?: boolean;
+    selected?: boolean;
+    replying?: boolean;
+    compact?: boolean;
+    isGroupStart?: boolean;
+  };
   /** The hover bar's buttons (shown on hover); popouts render a plain box of `popout` [width, height]. */
   hover_bar?: {
     quick_reactions?: HoverBarEmoji[];
@@ -134,6 +140,8 @@ const MessageFixture = ({ fixture }: { fixture: string }) => {
               renderEmbedMarkdown={data?.markdown ? renderEmbedMarkdown : undefined}
               selected={data?.props?.selected}
               replying={data?.props?.replying}
+              compact={data?.props?.compact}
+              isGroupStart={data?.props?.isGroupStart}
               hoverBar={
                 data?.hover_bar != null ? (
                   <MessageHoverBarButtons
@@ -202,6 +210,7 @@ interface MessageStoryProps {
   reactions: boolean;
   markdown: boolean;
   avatarDecoration: boolean;
+  compact: boolean;
 }
 
 const MessageStory = ({
@@ -216,6 +225,7 @@ const MessageStory = ({
   reactions,
   markdown,
   avatarDecoration,
+  compact,
 }: MessageStoryProps) => {
   const [interaction, setInteraction] = useState<APIMessageComponentInteractionData | null>(null);
   // A recent id, so the "thinking" message hasn't timed out yet.
@@ -270,6 +280,7 @@ const MessageStory = ({
             message={message}
             renderMarkdown={markdown ? renderMessageMarkdown : undefined}
             renderEmbedMarkdown={markdown ? renderEmbedMarkdown : undefined}
+            compact={compact}
             onInteraction={({ data }) => {
               setInteraction(data);
               return new Promise((resolve) => setTimeout(resolve, 1000));
@@ -388,6 +399,12 @@ const message: StoryGroup = {
           isVisible: ({ bot, loading }) => !(bot && loading),
         },
         bot: { label: 'Sent by an app', type: 'boolean', defaultValue: true },
+        compact: {
+          label: 'Compact',
+          type: 'boolean',
+          defaultValue: false,
+          hint: 'The compact message display: time, name and content on one line, no avatar.',
+        },
         loading: {
           label: 'Loading (thinking)',
           type: 'boolean',

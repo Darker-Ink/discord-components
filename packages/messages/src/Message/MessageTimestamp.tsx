@@ -29,6 +29,18 @@ const getCompactWidthClass = (formatted: string) =>
       ? styles.latin12CompactTimeStamp
       : styles.asianCompactTimeStamp;
 
+/**
+ * The width class compact lines without their own timestamp (reply bars, "used /command") take, so their content
+ * lines up with the messages' timestamps: the current time's width in the viewer's format.
+ */
+export const useCompactTimestampWidthClass = (compact: boolean) => {
+  const { locale } = useManaContext();
+  return useMemo(
+    () => (compact ? getCompactWidthClass(formatDate(new Date(), 'LT', locale)) : null),
+    [compact, locale],
+  );
+};
+
 export interface MessageTimestampProps {
   /** ISO 8601 timestamp or Date. */
   timestamp: string | Date;

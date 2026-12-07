@@ -8,6 +8,7 @@ import { BotTag } from './BotTag';
 import { MessageContent } from './MessageContent';
 import { getBotTagType, getMessageAuthor, getMessageReplyContextId, hasFlag, MessageUsername } from './MessageHeader';
 import { useMessageI18n } from './messageI18n';
+import { useCompactTimestampWidthClass } from './MessageTimestamp';
 import { MessageFlags, MessageType, type APIMessage, type APIUser } from './types';
 import markupStyles from '../markup/markup.module.css';
 import styles from './Message.module.css';
@@ -93,10 +94,13 @@ export interface RepliedMessageProps {
    */
   referencedMessage: APIMessage | null | undefined;
   onClickReply?: MouseEventHandler<HTMLElement>;
+  /** The compact message display: a reply icon in place of the avatar, lined up with the timestamps. */
+  compact?: boolean;
 }
 
 /** The bar above a reply: spine, the replied message's avatar, author and a one-line preview. */
-export const RepliedMessage = ({ message, referencedMessage, onClickReply }: RepliedMessageProps) => {
+export const RepliedMessage = ({ message, referencedMessage, onClickReply, compact = false }: RepliedMessageProps) => {
+  const widthClass = useCompactTimestampWidthClass(compact);
   const i18n = useMessageI18n();
   const renderMarkdown = useRenderMarkdown();
   const resolver = createResolver(useMessageResolvers(), message.resolved);
@@ -110,7 +114,7 @@ export const RepliedMessage = ({ message, referencedMessage, onClickReply }: Rep
   const isContextCommand = message.type === MessageType.ContextMenuCommand;
 
   let avatar: ReactNode;
-  if (referenced == null)
+  if (referenced == null || compact)
     avatar = isContextCommand ? (
       <div className={styles.replyChatIconContainer}>
         <ChatIcon size="xs" />
@@ -188,7 +192,7 @@ export const RepliedMessage = ({ message, referencedMessage, onClickReply }: Rep
   return (
     <div
       id={getMessageReplyContextId(message)}
-      className={clsx(styles.repliedMessage, isContextCommand ? styles.contextCommandMessage : null)}
+      className={clsx(styles.repliedMessage, widthClass, isContextCommand ? styles.contextCommandMessage : null)}
       aria-label={repliedAuthor != null ? i18n.REPLYING_TO(baseAuthor.nick, repliedAuthor.nick) : undefined}
     >
       <Clickable
@@ -209,24 +213,45 @@ export const RepliedMessage = ({ message, referencedMessage, onClickReply }: Rep
 RepliedMessage.displayName = 'RepliedMessage';
 
 /** The "<user> used <command>" line above a command's response. */
+const CommandSlashIcon = ({ className }: { className?: string }) => (
+  <svg className={className} width={6} height={10} viewBox="0 0 6 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4.61241 0L6 0.845294L1.38759 10L0 9.15471L4.61241 0Z" fill="currentColor" />
+  </svg>
+);
+
+CommandSlashIcon.displayName = 'CommandSlashIcon';
+
 export const ExecutedCommand = ({
   message,
   onClickUser,
   onClickCommand,
+  compact = false,
 }: {
   message: APIMessage;
   onClickUser?: MouseEventHandler<HTMLElement>;
   onClickCommand?: MouseEventHandler<HTMLElement>;
+  /** The compact message display: a slash in place of the avatar, lined up with the timestamps. */
+  compact?: boolean;
 }) => {
   const i18n = useMessageI18n();
+  const widthClass = useCompactTimestampWidthClass(compact);
   const resolver = createResolver(useMessageResolvers(), message.resolved);
   const interaction = message.interaction;
   if (interaction == null || interaction.name === '') return null;
   const user = resolver.user(interaction.user.id) ?? interaction.user;
   const author = getMessageAuthor(user, resolver, interaction.member);
   return (
-    <div className={clsx(styles.repliedMessage, styles.messageSpine, styles.executedCommand)} aria-hidden>
-      <img alt="" src={resolver.avatarURL(user, 16) ?? undefined} className={styles.executedCommandAvatar} />
+    <div
+      className={clsx(styles.repliedMessage, styles.messageSpine, styles.executedCommand, widthClass)}
+      aria-hidden={!compact}
+    >
+      {compact ? (
+        <div className={styles.replyBadge}>
+          <CommandSlashIcon className={styles.commandIcon} />
+        </div>
+      ) : (
+        <img alt="" src={resolver.avatarURL(user, 16) ?? undefined} className={styles.executedCommandAvatar} />
+      )}
       {/* The client opens profile and command popouts from these. */}
       <Clickable
         tag="span"

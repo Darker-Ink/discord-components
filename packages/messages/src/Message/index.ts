@@ -21,4 +21,5 @@ export { ThreadMessageAccessory, type ThreadMessageAccessoryProps } from './Thre
 export { MessageTimestamp, formatLongTimestamp, type MessageTimestampProps } from './MessageTimestamp';
 export { BotTag, BotTagTypes, type BotTagProps, type BotTagType } from './BotTag';
 export { DEFAULT_MESSAGE_I18N, MessageI18nContext, useMessageI18n, type MessageI18n } from './messageI18n';
+export { MessageDisplayCompactContext, useMessageDisplayCompact } from './messageDisplay';
 export { MessageMarkdownRendererContext, type MessageMarkdownContext, type RenderMessageMarkdown } from './markdown';

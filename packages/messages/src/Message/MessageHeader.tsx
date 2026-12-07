@@ -134,6 +134,10 @@ export interface MessageHeaderProps {
   onClickAvatar?: MouseEventHandler<HTMLImageElement>;
   onContextMenu?: MouseEventHandler<HTMLElement>;
   className?: string;
+  /** The compact message display: the time first, then the name and a colon, without the avatar. */
+  compact?: boolean;
+  /** Shows the compact time only on hover (follow-up messages of a group). */
+  showTimestampOnHover?: boolean;
 }
 
 const AVATAR_SIZE = 80;
@@ -150,6 +154,8 @@ export const MessageHeader = memo(
     onClickAvatar,
     onContextMenu,
     className,
+    compact = false,
+    showTimestampOnHover = false,
   }: MessageHeaderProps) => {
     const resolvers = useMessageResolvers();
     const { renderUserPopout } = useMessageActions();
@@ -173,7 +179,13 @@ export const MessageHeader = memo(
         : null;
     const tagType = getBotTagType(message);
     const systemTag =
-      tagType != null ? <BotTag className={clsx(styles.botTagCozy, styles.botTag)} type={tagType} useRemSizes /> : null;
+      tagType != null ? (
+        <BotTag
+          className={clsx(compact ? styles.botTagCompact : styles.botTagCozy, styles.botTag)}
+          type={tagType}
+          useRemSizes
+        />
+      ) : null;
     const badges = useMemo(
       () =>
         hasFlag(message.flags, MessageFlags.SuppressNotifications)
@@ -201,7 +213,7 @@ export const MessageHeader = memo(
               renderUserPopout({ user, guildId, channelId: message.channel_id, closePopout })
           : undefined,
     };
-    return (
+    const avatar = compact ? null : (
       <>
         <UserPopoutContainer {...popoutProps} targetElementRef={avatarRef}>
           {({ onClick: togglePopout, ...triggerProps }) => (
@@ -227,11 +239,25 @@ export const MessageHeader = memo(
           )}
         </UserPopoutContainer>
         {decorationSrc != null && <img className={styles.avatarDecoration} src={decorationSrc} alt=" " aria-hidden />}
+      </>
+    );
+    return (
+      <>
+        {avatar}
         <H
           className={clsx(styles.header, className)}
           aria-describedby={ariaDescribedBy}
           aria-labelledby={hideTimestamp ? usernameId : `${usernameId} ${timestampId}`}
         >
+          {hideTimestamp !== true && compact ? (
+            <MessageTimestamp
+              id={timestampId}
+              compact
+              timestamp={message.timestamp}
+              isVisibleOnlyOnHover={showTimestampOnHover}
+              isInline={false}
+            />
+          ) : null}
           <span
             id={usernameId}
             className={clsx(styles.headerText, { [styles.hasBadges]: systemTag != null || badges.length > 0 })}
@@ -240,6 +266,7 @@ export const MessageHeader = memo(
               {({ onClick: togglePopout, ...triggerProps }) => (
                 <MessageUsername
                   author={author}
+                  compact={compact}
                   systemTag={systemTag}
                   guildTag={
                     <UserGuildTag
@@ -264,8 +291,15 @@ export const MessageHeader = memo(
                 />
               )}
             </UserPopoutContainer>
+            {compact ? (
+              <>
+                <i className={styles.separator}>:</i>{' '}
+              </>
+            ) : null}
           </span>
-          {hideTimestamp !== true && <MessageTimestamp id={timestampId} timestamp={message.timestamp} />}
+          {hideTimestamp !== true && !compact ? (
+            <MessageTimestamp id={timestampId} timestamp={message.timestamp} />
+          ) : null}
           {badges.length > 0 ? <div className={styles.badgesContainer}>{badges}</div> : null}
         </H>
       </>

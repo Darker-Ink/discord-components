@@ -48,7 +48,9 @@ import {
   isSystemMessage,
   MessageHeader,
 } from './MessageHeader';
+import { useMessageDisplayCompact } from './messageDisplay';
 import { useMessageI18n } from './messageI18n';
+import { MessageTimestamp } from './MessageTimestamp';
 import { ExecutedCommand, RepliedMessage } from './RepliedMessage';
 import { ForwardedMessage, isForwardedMessage } from './ForwardedMessage';
 import { hasSystemMessageRenderer, SystemMessageContent } from '../SystemMessage/SystemMessageContent';
@@ -159,6 +161,11 @@ export interface MessageProps {
   selected?: boolean;
   /** Marks the message the chat input is replying to. */
   replying?: boolean;
+  /**
+   * Draws the message like the client's compact message display (time, name and content on one line, no
+   * avatar). Defaults to `MessageDisplayCompactContext`, the list-wide setting.
+   */
+  compact?: boolean;
 }
 
 const isMentioned = (message: APIMessage, currentUserId: string | undefined) =>
@@ -176,7 +183,7 @@ type AccessoriesProps = Pick<
   | 'accessories'
   | 'now'
   | 'threadMostRecentMessage'
-> & { isMessageSnapshot?: boolean; thread?: APIThreadChannel | null };
+> & { isMessageSnapshot?: boolean; thread?: APIThreadChannel | null; compact?: boolean };
 
 const MessageAccessories = (props: AccessoriesProps) => {
   const {
@@ -190,6 +197,7 @@ const MessageAccessories = (props: AccessoriesProps) => {
     now,
     thread,
     threadMostRecentMessage,
+    compact = false,
   } = props;
   const actions = useMessageActions();
   const resolvers = useMessageResolvers();
@@ -237,7 +245,7 @@ const MessageAccessories = (props: AccessoriesProps) => {
           shouldDisableInteractiveComponents={shouldDisableInteractiveComponents}
         />
       ) : null}
-      <MessageEditedTag message={message} location={EDITED_LOCATION.AFTER_ACCESSORIES} />
+      <MessageEditedTag message={message} compact={compact} location={EDITED_LOCATION.AFTER_ACCESSORIES} />
       {(message.reactions?.length ?? 0) > 0 ? <Reactions message={message} onReactionClick={onReactionClick} /> : null}
       {isEphemeral ? <EphemeralMessageFooter onDismiss={actions.onDismissMessage} /> : null}
       {thread != null ? (
@@ -250,6 +258,7 @@ const MessageAccessories = (props: AccessoriesProps) => {
           }
           isSystemMessage={isSystemMessage(message)}
           now={now}
+          compact={compact}
         />
       ) : null}
     </div>
@@ -279,7 +288,9 @@ const MessageBody = ({
   hoverBar,
   selected = false,
   replying = false,
+  compact: compactProp,
 }: Omit<MessageProps, 'renderMarkdown' | 'resolvers' | 'actions'>) => {
+  const compact = useMessageDisplayCompact(compactProp);
   const i18n = useMessageI18n();
   useAriaLabels(i18n.REACTIONS);
   const resolver = createResolver(useMessageResolvers(), message.resolved);
@@ -332,7 +343,7 @@ const MessageBody = ({
         className={clsx(
           className,
           listItemStyles.message,
-          listItemStyles.cozyMessage,
+          { [listItemStyles.cozyMessage]: !compact },
           {
             [listItemStyles.mentioned]: isMentioned(message, currentUserId),
             [listItemStyles.ephemeral]: hasFlag(message.flags, MessageFlags.Ephemeral),
@@ -343,7 +354,8 @@ const MessageBody = ({
           },
           {
             [styles.wrapper]: true,
-            [styles.cozy]: true,
+            [styles.compact]: compact,
+            [styles.cozy]: !compact,
             [styles.zalgo]: true,
             [styles.hasThread]: thread != null,
             [styles.hasReply]: isReply,
@@ -364,27 +376,39 @@ const MessageBody = ({
             message={message}
             referencedMessage={message.referenced_message}
             onClickReply={onClickReply}
+            compact={compact}
           />
         ) : null}
-        <ExecutedCommand message={message} />
+        <ExecutedCommand message={message} compact={compact} />
         <div className={styles.contents}>
-          {!system && (isGroupStart || isReply) ? (
+          {system ? null : isGroupStart || isReply || compact ? (
             <MessageHeader
               message={message}
               author={author}
+              compact={compact}
+              showTimestampOnHover={!isGroupStart && compact && !isReply}
               onClickUsername={onClickUsername}
               onClickAvatar={onClickAvatar}
               ariaDescribedBy={
                 isReply && message.referenced_message != null ? getMessageReplyContextId(message) : undefined
               }
             />
-          ) : null}
+          ) : (
+            <MessageTimestamp
+              compact
+              timestamp={message.timestamp}
+              isInline={false}
+              id={getMessageTimestampId(message)}
+              isVisibleOnlyOnHover
+              cozyAlt
+            />
+          )}
           {system && hasSystemMessageRenderer(message) ? (
-            <MessageContent message={message} content={null}>
-              <SystemMessageContent message={message} currentUserId={currentUserId} />
+            <MessageContent message={message} content={null} compact={compact}>
+              <SystemMessageContent message={message} currentUserId={currentUserId} compact={compact} />
             </MessageContent>
           ) : (
-            <MessageContent message={message} content={content}>
+            <MessageContent message={message} content={content} compact={compact}>
               {children}
             </MessageContent>
           )}
@@ -400,13 +424,14 @@ const MessageBody = ({
           accessories={accessories}
           thread={thread}
           threadMostRecentMessage={threadMostRecentMessage}
+          compact={compact}
         />
         {showHoverBar ? (
           <div className={styles.buttonContainer}>
             <MessageHoverBarContext.Provider value={hoverBarContext}>
               <MessageListHoverBar
-                isHeader={(isGroupStart || isReply) && !system}
-                isReply={isReply && message.message_reference != null}
+                isHeader={!compact && (isGroupStart || isReply) && !system}
+                isReply={!compact && isReply && message.message_reference != null}
               >
                 {hoverBar}
               </MessageListHoverBar>

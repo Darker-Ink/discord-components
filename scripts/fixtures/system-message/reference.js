@@ -159,15 +159,22 @@ async (ref, data) => {
   const accessories = req('699352').A;
   const listItem = req('13673');
   const ChatMessage = () => {
-    const messageProps = { message, channel, compact: false };
+    // `compact: true` draws the compact message display.
+    const compact = data.compact === true;
+    const messageProps = { message, channel, compact };
     return h(
       'li',
       { id: `chat-messages-${channel.id}-${message.id}`, className: listItem.Nt, 'aria-setsize': -1 },
       h(BaseMessage, {
         'aria-setsize': -1,
         'aria-roledescription': 'Message',
-        compact: false,
-        className: [listItem.iU, listItem.HJ, listItem.H4, data.group_start === false ? null : listItem._A]
+        compact,
+        className: [
+          listItem.iU,
+          compact ? null : listItem.HJ,
+          listItem.H4,
+          data.group_start === false ? null : listItem._A,
+        ]
           .filter(Boolean)
           .join(' '),
         zalgo: true,

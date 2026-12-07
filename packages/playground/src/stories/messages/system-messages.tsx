@@ -28,6 +28,8 @@ interface SystemMessageFixtureData {
   can?: boolean;
   /** Image URLs for emojis, by custom emoji id or unicode emoji (both sides use them). */
   emoji_urls?: Record<string, string>;
+  /** Draws the compact message display. */
+  compact?: boolean;
 }
 
 const fixtureFiles = import.meta.glob<{ story: string; data: SystemMessageFixtureData }>(
@@ -89,7 +91,12 @@ const SystemMessageFixture = ({ fixture }: { fixture: string }) => {
   return (
     <ChatList>
       <MessageListItem message={message}>
-        <Message message={message} resolvers={resolvers} currentUserId={data?.current_user_id ?? ME} />
+        <Message
+          message={message}
+          resolvers={resolvers}
+          currentUserId={data?.current_user_id ?? ME}
+          compact={data?.compact}
+        />
       </MessageListItem>
     </ChatList>
   );

@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Clickable, Menu, MenuGroup, MenuItem, MenuSeparator } from '@discord-mana/components';
+import { Menu, MenuGroup, MenuItem, MenuSeparator } from '@discord-mana/components';
 import { CopyIcon, IdIcon, LinkIcon, PinIcon, ReactionIcon, TrashIcon } from '@discord-mana/icons';
 import {
   ChannelWelcome,
   ChannelWelcomeChannelTypes,
-  Emoji,
+  EmojiIntention,
+  EmojiPicker,
   formatDate,
   HoverBarAddReactionButton,
   HoverBarButton,
@@ -16,9 +17,12 @@ import {
   HoverBarReplyButton,
   HoverBarSeparator,
   Message,
+  MessageDisplayCompactContext,
   MessageDivider,
+  MessageType,
   MessageListItem,
   MessageResolversContext,
+  useMessageResolvers,
   ThreadWelcome,
   type APIMessage,
   type APIReaction,
@@ -102,69 +106,18 @@ MessageListFixture.displayName = 'MessageListFixture';
 
 const ASSETS = `${window.location.origin}/messages`;
 
-// The playground ships artwork for a few unicode emojis; others show as text.
-const EMOJI_ART: Record<string, string> = {
-  '💯': `${ASSETS}/emoji/1f4af.svg`,
-  '😆': `${ASSETS}/emoji/1f606.svg`,
-  '💖': `${ASSETS}/emoji/1f496.svg`,
-  '😂': `${ASSETS}/emoji/1f602.svg`,
-  '🔥': `${ASSETS}/emoji/1f525.svg`,
-  '🎉': `${ASSETS}/emoji/1f389.svg`,
-  '✨': `${ASSETS}/emoji/2728.svg`,
-  '❤️': `${ASSETS}/emoji/2764-fe0f.svg`,
-  '😄': `${ASSETS}/emoji/1f604.svg`,
-};
-
-const EMOJI_NAMES: Record<string, string> = {
-  '💯': '100',
-  '😆': 'laughing',
-  '💖': 'sparkling_heart',
-  '😂': 'joy',
-  '🔥': 'fire',
-  '🎉': 'tada',
-  '✨': 'sparkles',
-  '❤️': 'heart',
-  '😄': 'smile',
-};
-
-const RESOLVERS: MessageResolvers = {
+const STORY_RESOLVERS: MessageResolvers = {
   getAvatarURL: (user) => user.avatar_url ?? `${ASSETS}/avatar.png`,
-  getEmojiURL: ({ id, name }) => (id == null && name != null ? (EMOJI_ART[name] ?? null) : null),
-  getEmojiName: ({ name }) => (name != null ? (EMOJI_NAMES[name] ?? name) : null),
 };
 
-const PICKER_EMOJIS = Object.keys(EMOJI_ART);
+/** Adds the stories' avatars to the collection's resolvers (which draw unicode emoji with Twemoji). */
+const StoryResolvers = ({ children }: { children: ReactNode }) => {
+  const parent = useMessageResolvers();
+  const value = useMemo(() => ({ ...parent, ...STORY_RESOLVERS }), [parent]);
+  return <MessageResolversContext.Provider value={value}>{children}</MessageResolversContext.Provider>;
+};
 
-/** A stand-in for the emoji picker: the emojis the playground has artwork for. */
-const EmojiGrid = ({ onSelect }: { onSelect: (surrogates: string) => void }) => (
-  <div
-    role="dialog"
-    aria-label="Emoji Picker"
-    style={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(5, 40px)',
-      gap: 4,
-      padding: 8,
-      borderRadius: 8,
-      background: 'var(--background-surface-higher)',
-      border: '1px solid var(--border-subtle)',
-      boxShadow: 'var(--shadow-high)',
-    }}
-  >
-    {PICKER_EMOJIS.map((surrogates) => (
-      <Clickable
-        key={surrogates}
-        aria-label={`:${EMOJI_NAMES[surrogates]}:`}
-        onClick={() => onSelect(surrogates)}
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 40, borderRadius: 4 }}
-      >
-        <Emoji emojiName={surrogates} size="reaction" style={{ width: 32, height: 32 }} />
-      </Clickable>
-    ))}
-  </div>
-);
-
-EmojiGrid.displayName = 'EmojiGrid';
+StoryResolvers.displayName = 'StoryResolvers';
 
 const toggleReaction = (reactions: APIReaction[], surrogates: string, type: 'add' | 'remove') => {
   const existing = reactions.find((reaction) => reaction.emoji.id == null && reaction.emoji.name === surrogates);
@@ -233,11 +186,10 @@ const HoverBarStory = ({
       {addReaction ? (
         <HoverBarAddReactionButton
           renderEmojiPicker={({ closePopout }) => (
-            <EmojiGrid
-              onSelect={(surrogates) => {
-                react(surrogates);
-                closePopout();
-              }}
+            <EmojiPicker
+              pickerIntention={EmojiIntention.REACTION}
+              onSelectEmoji={({ emoji }) => react(emoji.name)}
+              closePopout={closePopout}
             />
           )}
         />
@@ -290,7 +242,7 @@ const HoverBarStory = ({
     </>
   );
   return (
-    <MessageResolversContext.Provider value={RESOLVERS}>
+    <StoryResolvers>
       <div style={{ width: '100%', maxWidth: 640, paddingTop: 24 }}>
         <ChatList>
           <MessageListItem message={message}>
@@ -301,7 +253,7 @@ const HoverBarStory = ({
           <div style={{ marginTop: 16, color: 'var(--text-muted)', fontSize: 12 }}>Last action: {log}</div>
         ) : null}
       </div>
-    </MessageResolversContext.Provider>
+    </StoryResolvers>
   );
 };
 
@@ -362,15 +314,97 @@ const DividersStory = ({ dates, unread }: DividersStoryProps) => {
     );
   });
   return (
-    <MessageResolversContext.Provider value={RESOLVERS}>
-      <div style={{ width: '100%', maxWidth: 640 }}>
+    <StoryResolvers>
+      {/* The chat's scroller sets the space between groups (Appearance > Space between message groups). */}
+      <div className="group-spacing-16" style={{ width: '100%', maxWidth: 640 }}>
         <ChatList>{items}</ChatList>
       </div>
-    </MessageResolversContext.Provider>
+    </StoryResolvers>
   );
 };
 
 DividersStory.displayName = 'DividersStory';
+
+const BOT = {
+  id: '1000000000000000002',
+  username: 'helper',
+  global_name: null,
+  avatar: null,
+  discriminator: '0',
+  bot: true,
+};
+
+const COMPACT_LIST: (Partial<APIMessage> & Pick<APIMessage, 'author' | 'timestamp'>)[] = [
+  { author: AUTHORS[0], content: 'Morning! Who is around today?', timestamp: '2026-11-26T09:02:00.000Z' },
+  { author: AUTHORS[0], content: 'The release is at noon.', timestamp: '2026-11-26T09:03:00.000Z' },
+  {
+    author: AUTHORS[1],
+    type: MessageType.Reply,
+    content: 'I am, ping me when it starts.',
+    timestamp: '2026-11-26T09:15:00.000Z',
+    message_reference: { message_id: '1300000000000000010', channel_id: BASE_MESSAGE.channel_id },
+    referenced_message: {
+      ...BASE_MESSAGE,
+      id: '1300000000000000010',
+      author: AUTHORS[0],
+      content: 'The release is at noon.',
+    },
+  },
+  { author: AUTHORS[1], type: MessageType.UserJoin, content: '', timestamp: '2026-11-26T09:40:00.000Z' },
+  {
+    author: BOT,
+    content: 'Deploy finished in 4 minutes.',
+    timestamp: '2026-11-26T12:04:00.000Z',
+    edited_timestamp: '2026-11-26T12:05:00.000Z',
+    components: [
+      {
+        type: 1,
+        components: [
+          { type: 2, style: 1, label: 'View logs', custom_id: 'logs' },
+          { type: 2, style: 5, label: 'Changelog', url: 'https://discord.com' },
+        ],
+      },
+    ],
+  },
+];
+
+const CompactListStory = ({ compact }: { compact: boolean }) => {
+  const items: ReactNode[] = [];
+  COMPACT_LIST.forEach((entry, index) => {
+    const previous = COMPACT_LIST[index - 1];
+    const message: APIMessage = {
+      ...BASE_MESSAGE,
+      ...entry,
+      id: `13000000000000000${index + 1}0`,
+      author: { ...entry.author, avatar_url: AVATARS[entry.author.id] },
+    };
+    const isGroupStart =
+      previous == null ||
+      previous.author.id !== entry.author.id ||
+      previous.type === MessageType.UserJoin ||
+      entry.type === MessageType.UserJoin;
+    if (index === 4) items.push(<MessageDivider key="new" isUnread isBeforeGroup />);
+    items.push(
+      <MessageListItem key={message.id} message={message}>
+        <Message message={message} isGroupStart={isGroupStart} now={new Date('2026-11-26T12:30:00.000Z')} />
+      </MessageListItem>,
+    );
+  });
+  return (
+    <StoryResolvers>
+      <MessageDisplayCompactContext.Provider value={compact}>
+        <div className="group-spacing-16" style={{ width: '100%', maxWidth: 640 }}>
+          <ChatList>
+            <MessageDivider>{formatDate(new Date('2026-11-26T09:02:00.000Z'), 'LL', 'en-US')}</MessageDivider>
+            {items}
+          </ChatList>
+        </div>
+      </MessageDisplayCompactContext.Provider>
+    </StoryResolvers>
+  );
+};
+
+CompactListStory.displayName = 'CompactListStory';
 
 const { GUILD_TEXT, GUILD_VOICE, GUILD_ANNOUNCEMENT, GUILD_APP, PUBLIC_THREAD, PRIVATE_THREAD } =
   ChannelWelcomeChannelTypes;
@@ -476,6 +510,15 @@ const messageList: StoryGroup = {
             { label: 'At a day change', value: 'at-day-change' },
           ],
         },
+      },
+    },
+    {
+      name: 'Compact Message List',
+      id: 'compact-message-list',
+      component: CompactListStory,
+      docs: 'MessageDisplayCompactContext switches every message below it to the compact display; Message also takes `compact`.',
+      controls: {
+        compact: { label: 'Compact', type: 'boolean', defaultValue: true },
       },
     },
     {

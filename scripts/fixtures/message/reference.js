@@ -28,6 +28,7 @@ async (ref, data) => {
     '448767',
     '619019',
     '860227',
+    '776579',
     '486020',
     '690521',
     '46054',
@@ -165,6 +166,9 @@ async (ref, data) => {
   const getUnicodeURL = unicodeEmoji.getURL.bind(unicodeEmoji);
   unicodeEmoji.getURL = (name) => (name in emojiUrls ? emojiUrls[name] : getUnicodeURL(name));
   const props = data.props ?? {};
+  // `props.compact` draws the compact message display; `props.isGroupStart: false` a follow-up message.
+  const compact = props.compact ?? false;
+  const isGroupStart = props.isGroupStart ?? true;
   const RepliedMessage = req('448368').A;
   const ExecutedCommand = req('267508').A;
   const { X4: getReplyAuthor } = req('763754');
@@ -195,7 +199,7 @@ async (ref, data) => {
       baseAuthor,
       referencedMessage: referenced,
       content: repliedContent != null && repliedContent !== '' ? repliedContent : null,
-      compact: false,
+      compact,
       isReplyAuthorBlocked: false,
       isReplyAuthorIgnored: false,
       isReplySpineClickable: true,
@@ -327,7 +331,7 @@ async (ref, data) => {
   };
   const ChatMessage = () => {
     const author = getAuthor(message);
-    const messageProps = { message, channel, compact: false };
+    const messageProps = { message, channel, compact };
     const [hasHovered, setHasHovered] = ref.React.useState(false);
     const [popouts, setPopouts] = ref.React.useState({});
     const setPopout = (next) => setPopouts((previous) => ({ ...previous, ...next }));
@@ -340,12 +344,12 @@ async (ref, data) => {
       h(BaseMessage, {
         'aria-setsize': -1,
         'aria-roledescription': 'Message',
-        compact: false,
+        compact,
         className: [
           listItem.iU,
-          listItem.HJ,
+          compact ? null : listItem.HJ,
           message.hasFlag(64) ? listItem.M1 : null,
-          listItem._A,
+          isGroupStart || message.type === 19 ? listItem._A : null,
           props.selected || popoutOpen ? listItem.wH : null,
           props.replying ? listItem.$n : null,
         ]
@@ -356,7 +360,12 @@ async (ref, data) => {
           ? h(
               'div',
               {
-                className: [listItem.Uo, hoverBarStyles.kL, hoverBarStyles.gN, isReply ? hoverBarStyles.nK : null]
+                className: [
+                  listItem.Uo,
+                  hoverBarStyles.kL,
+                  !compact && isGroupStart ? hoverBarStyles.gN : null,
+                  !compact && isReply ? hoverBarStyles.nK : null,
+                ]
                   .filter(Boolean)
                   .join(' '),
                 onClick: (event) => event.stopPropagation(),
@@ -371,15 +380,27 @@ async (ref, data) => {
         childrenRepliedMessage: message.type === 19 && referenced != null ? h(Reply) : undefined,
         childrenExecutedCommand:
           message.interaction != null && message.interaction.displayName !== ''
-            ? h(ExecutedCommand, { message, channel, compact: false })
+            ? h(ExecutedCommand, { message, channel, compact })
             : undefined,
         // The chat's header (730276 nI) also gets the replied message, for the header's aria-describedby.
-        childrenHeader: h(MessageHeader, {
-          ...messageProps,
-          author,
-          guildId: channel.guild_id,
-          repliedMessage: referenced ?? undefined,
-        }),
+        // Follow-ups without a header get the hover time in the gutter (730276 nb).
+        childrenHeader:
+          isGroupStart || compact || apiMessage.message_reference != null
+            ? h(MessageHeader, {
+                ...messageProps,
+                author,
+                guildId: channel.guild_id,
+                repliedMessage: referenced ?? undefined,
+                showTimestampOnHover: !isGroupStart && compact && message.type !== 19,
+              })
+            : h(req('776579').A, {
+                compact: true,
+                timestamp: message.timestamp,
+                isInline: false,
+                id: req('860227').xl(message),
+                isVisibleOnlyOnHover: true,
+                cozyAlt: true,
+              }),
         childrenAccessories: accessories({
           channelMessageProps: messageProps,
           hasSpoilerEmbeds: false,
