@@ -111,7 +111,8 @@ export const useRoleGradient = ({
 };
 
 const EMOJI = String.raw`\p{Emoji}(?:\p{EMod}|[\u{E0020}-\u{E007E}]+\u{E007F}|️?⃣?)`;
-const createEmojiRegex = () => new RegExp(String.raw`\p{RI}{2}|(?![#*\d](?!️?⃣))${EMOJI}(?:‍${EMOJI})*`, 'gu');
+/** Matches each emoji (with modifiers, flags and ZWJ sequences) in a name. */
+export const createEmojiRegex = () => new RegExp(String.raw`\p{RI}{2}|(?![#*\d](?!️?⃣))${EMOJI}(?:‍${EMOJI})*`, 'gu');
 
 /** Wraps emoji in a gradient name in spans that keep their own colors. */
 export const useGradientNameParts = (name: string | null | undefined, className?: string) =>

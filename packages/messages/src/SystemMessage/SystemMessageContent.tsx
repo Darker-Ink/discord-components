@@ -117,6 +117,7 @@ const usernameHook = (
       key={key}
       user={user}
       colorString={author?.colorString}
+      displayNameStyles={author?.displayNameStyles}
       onClick={actions.onClickUser}
       displayInline={displayInline}
     >

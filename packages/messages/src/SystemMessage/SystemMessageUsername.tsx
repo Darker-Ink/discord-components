@@ -1,6 +1,8 @@
 import type { MouseEvent, ReactNode } from 'react';
 import clsx from 'clsx';
 import { Anchor } from '@discord-mana/components';
+import type { DisplayNameStyles } from '../DisplayNameStyles/displayNameStyles';
+import { useDisplayNameStylesFont } from '../DisplayNameStyles/useDisplayNameStyles';
 import type { APIUser } from '../Message/types';
 import styles from './SystemMessageUsername.module.css';
 
@@ -11,6 +13,8 @@ export interface SystemMessageUsernameProps {
   children: ReactNode;
   /** The name's role color. */
   colorString?: string | null;
+  /** The member's or user's display name styles; system messages show their font. */
+  displayNameStyles?: DisplayNameStyles | null;
   onClick?: (user: APIUser, event: MouseEvent<HTMLElement>) => void;
   displayInline?: boolean;
 }
@@ -20,11 +24,13 @@ export const SystemMessageUsername = ({
   user,
   children,
   colorString,
+  displayNameStyles,
   onClick,
   displayInline = false,
 }: SystemMessageUsernameProps) => {
+  const displayNameStylesFont = useDisplayNameStylesFont({ displayNameStyles });
   const name = (
-    <span className={clsx(styles.container, { [styles.displayInline]: displayInline })}>
+    <span className={clsx(displayNameStylesFont, styles.container, { [styles.displayInline]: displayInline })}>
       <span
         className={clsx(styles.nameContainer, { [styles.displayInline]: displayInline })}
         style={{ color: colorString ?? undefined }}

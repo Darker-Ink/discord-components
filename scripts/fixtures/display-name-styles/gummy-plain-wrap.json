@@ -1,0 +1,16 @@
+{
+  "story": "display-name-styles-fixture",
+  "data": {
+    "name": "A gummy name that wraps onto lines",
+    "width": 160,
+    "display_name_styles": {
+      "font_id": 13,
+      "effect_id": 8,
+      "colors": [16740290, 16076712, 16751574, 14248631]
+    },
+    "props": {
+      "shouldWrap": true,
+      "inProfile": true
+    }
+  }
+}

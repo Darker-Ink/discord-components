@@ -139,6 +139,7 @@ async (ref, data) => {
       roles: member.roles ?? [],
       joinedAt: member.joined_at,
       flags: member.flags ?? 0,
+      displayNameStyles: req('501803').mT(member.display_name_styles),
     });
   }
   if (data.profile_effect != null) {

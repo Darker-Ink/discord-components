@@ -1,0 +1,14 @@
+{
+  "story": "display-name-styles-fixture",
+  "data": {
+    "name": "Neon Space",
+    "display_name_styles": {
+      "font_id": 6,
+      "effect_id": 3,
+      "colors": [28737]
+    },
+    "props": {
+      "inProfile": true
+    }
+  }
+}

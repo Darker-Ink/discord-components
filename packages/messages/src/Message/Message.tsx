@@ -47,8 +47,10 @@ import {
   getMessageUsernameId,
   hasFlag,
   isSystemMessage,
+  MessageAnimationContext,
   MessageHeader,
 } from './MessageHeader';
+import { useDisplayNameStylesEnabled } from '../DisplayNameStyles/DisplayNameStylesContext';
 import { useMessageDisplayCompact } from './messageDisplay';
 import { useMessageI18n } from './messageI18n';
 import { MessageTimestamp } from './MessageTimestamp';
@@ -312,10 +314,14 @@ const MessageBody = ({
   const i18n = useMessageI18n();
   useAriaLabels(i18n.REACTIONS);
   const resolver = createResolver(useMessageResolvers(), message.resolved);
+  const guildId = message.guild_id ?? resolver.channel(message.channel_id)?.guild_id;
   const author = useMemo(
-    () => getMessageAuthor(resolver.user(message.author.id) ?? message.author, resolver, message.member),
-    [resolver, message.author, message.member],
+    () => getMessageAuthor(resolver.user(message.author.id) ?? message.author, resolver, message.member, guildId),
+    [resolver, message.author, message.member, guildId],
   );
+  const displayNameStylesEnabled = useDisplayNameStylesEnabled();
+  const [animate, setAnimate] = useState(false);
+  const animationContext = useMemo(() => ({ animate }), [animate]);
   const content = useMessageRenderedContent(message, now);
   const isReply = message.type === MessageType.Reply;
   // System messages (joins, pins, boosts…) have no header; their renderer replaces the content.
@@ -355,7 +361,7 @@ const MessageBody = ({
     hoverBar != null &&
     !hasFlag(message.flags, MessageFlags.Ephemeral) &&
     (hasHovered || hasFocused || openPopouts.size > 0);
-  return (
+  const article = (
     <FocusRing offset={{ left: 4, right: 4 }}>
       <div
         className={clsx(
@@ -371,6 +377,8 @@ const MessageBody = ({
             [listItemStyles.replying]: replying,
           },
           {
+            [styles.withDisplayNameStyles]:
+              displayNameStylesEnabled && author.displayNameStyles != null && author.guildId == null,
             [styles.wrapper]: true,
             [styles.compact]: compact,
             [styles.cozy]: !compact,
@@ -388,6 +396,8 @@ const MessageBody = ({
         onFocus={onFocus}
         onBlur={onBlur}
         onMouseMove={hasHovered ? undefined : () => setHasHovered(true)}
+        onMouseEnter={() => setAnimate(true)}
+        onMouseLeave={() => setAnimate(false)}
       >
         {isReply && message.message_reference != null ? (
           <RepliedMessage
@@ -460,6 +470,7 @@ const MessageBody = ({
       </div>
     </FocusRing>
   );
+  return <MessageAnimationContext value={animationContext}>{article}</MessageAnimationContext>;
 };
 
 MessageBody.displayName = 'MessageBody';

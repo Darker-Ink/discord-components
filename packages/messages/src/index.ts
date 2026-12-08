@@ -20,6 +20,7 @@ export * from './MessageComponents';
 export * from './UserProfile';
 export * from './GuildProfile';
 export * from './MemberList';
+export * from './DisplayNameStyles';
 export * from './Nameplate';
 export * from './Roles';
 export * from './ForumPost';

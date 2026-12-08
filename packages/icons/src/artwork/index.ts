@@ -23,4 +23,5 @@ export {
   type GuildTagBadgePreset,
   type GuildTagBadgeTintSlot,
 } from './guildTagBadges';
+export { DISPLAY_NAME_FONTS } from './displayNameFonts';
 export { IMAGE_ERROR_ILLUSTRATION_URL, LEADERBOARD_CROWN_URLS, RIVE_ANIMATION_URLS } from './cdn';

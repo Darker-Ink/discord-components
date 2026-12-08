@@ -23,6 +23,13 @@ import {
   type StatusType,
 } from '@discord-mana/components';
 import { BoostGemIcon, CrownIcon } from '@discord-mana/icons';
+import { DisplayNameEffectDisplayTypes, type DisplayNameStyles } from '../DisplayNameStyles/displayNameStyles';
+import {
+  useDisplayNameStyles,
+  useDisplayNameStylesFont,
+  type DisplayNameStylesInput,
+} from '../DisplayNameStyles/useDisplayNameStyles';
+import { UserNameWithEffects } from '../DisplayNameStyles/UserNameWithEffects';
 import { BotTag, BotTagTypes } from '../Message/BotTag';
 import { useMessageActions } from '../MessageComponents/MessageActions';
 import {
@@ -165,6 +172,8 @@ const MemberName = memo(
     name,
     hideClanTag,
     user,
+    guildId,
+    displayNameStyles,
     isHovering,
     roleStyle,
   }: {
@@ -174,24 +183,43 @@ const MemberName = memo(
     name: string;
     hideClanTag: boolean;
     user: APIProfileUser;
+    guildId: string | null | undefined;
+    displayNameStyles: DisplayNameStyles | null;
     isHovering: boolean;
     roleStyle: RoleStyle;
-  }) => (
-    <>
-      <NameWithRole
-        roleStyle={roleStyle}
-        roleName={colorRoleName}
-        colorString={colorString}
-        colorStrings={colorStrings}
-        name={name}
-        className={styles.name}
-        animateRoleGradient={isHovering}
-      />
-      {!hideClanTag && (
-        <UserGuildTag primaryGuild={user.primary_guild} disableGuildProfile className={styles.clanTag} />
-      )}
-    </>
-  ),
+  }) => {
+    const displayNameStylesFont = useDisplayNameStylesFont({ displayNameStyles });
+    // Outside servers (DMs, group DMs) the whole style shows; in servers only the font, with the role color.
+    const showEffects = guildId == null && displayNameStyles != null;
+    return (
+      <>
+        {showEffects ? (
+          <UserNameWithEffects
+            userName={name}
+            displayNameStyles={displayNameStyles}
+            effectDisplayType={
+              isHovering ? DisplayNameEffectDisplayTypes.ANIMATED : DisplayNameEffectDisplayTypes.STATIC
+            }
+            loop
+          />
+        ) : (
+          <NameWithRole
+            roleStyle={roleStyle}
+            roleName={colorRoleName}
+            colorString={colorString}
+            colorStrings={colorStrings}
+            name={name}
+            className={styles.name}
+            displayNameStylesFont={displayNameStylesFont}
+            animateRoleGradient={isHovering}
+          />
+        )}
+        {!hideClanTag && (
+          <UserGuildTag primaryGuild={user.primary_guild} disableGuildProfile className={styles.clanTag} />
+        )}
+      </>
+    );
+  },
 );
 
 MemberName.displayName = 'MemberListItemName';
@@ -295,6 +323,11 @@ export interface MemberListItemProps {
   premiumSince?: Date | null;
   /** The nameplate behind the row; defaults to the member's, then the user's `collectibles.nameplate`. */
   nameplate?: APINameplateData | null;
+  /**
+   * The name's font, effect and colors; defaults to the member's, then the user's `display_name_styles`. In servers
+   * only the font shows.
+   */
+  displayNameStyles?: DisplayNameStylesInput;
   isOwner?: boolean;
   ownerTooltipText?: string;
   /** Crosses the name out with this tooltip (members who can't see the channel). */
@@ -387,6 +420,7 @@ const MemberListItemInner = ({
   isVR,
   premiumSince,
   nameplate,
+  displayNameStyles: displayNameStylesProp,
   guildId,
   className,
   hideClanTag = false,
@@ -438,6 +472,7 @@ const MemberListItemInner = ({
       : status;
   const AvatarComponent = shouldAnimateStatus ? AnimatedAvatar : Avatar;
   const name = nick ?? user.global_name ?? user.username;
+  const displayNameStyles = useDisplayNameStyles(user, member, displayNameStylesProp);
   const nameContent = (
     <MemberName
       colorRoleName={colorRoleName}
@@ -446,6 +481,8 @@ const MemberListItemInner = ({
       name={name}
       hideClanTag={hideClanTag}
       user={user}
+      guildId={guildId}
+      displayNameStyles={displayNameStyles}
       isHovering={hovered}
       roleStyle={roleStyle}
     />

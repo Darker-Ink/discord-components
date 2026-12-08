@@ -1,0 +1,14 @@
+{
+  "story": "display-name-styles-fixture",
+  "data": {
+    "name": "Shadow Realm",
+    "display_name_styles": {
+      "font_id": 7,
+      "effect_id": 4,
+      "colors": [16711680]
+    },
+    "props": {
+      "inProfile": true
+    }
+  }
+}

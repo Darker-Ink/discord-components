@@ -1,11 +1,31 @@
-import { memo, useMemo, useRef, useState, type MouseEventHandler, type ReactNode, type Ref } from 'react';
+import {
+  createContext,
+  memo,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import clsx from 'clsx';
 import { Clickable, H, Tooltip, type PopoutTriggerProps } from '@discord-mana/components';
 import { BellZIcon } from '@discord-mana/icons';
+import {
+  DisplayNameEffectDisplayTypes,
+  getDisplayNameStyles,
+  type DisplayNameStyles,
+} from '../DisplayNameStyles/displayNameStyles';
+import { useDisplayNameStylesEnabled } from '../DisplayNameStyles/DisplayNameStylesContext';
+import { useDisplayNameStylesFont } from '../DisplayNameStyles/useDisplayNameStyles';
+import { UserNameWithEffects } from '../DisplayNameStyles/UserNameWithEffects';
 import { useMessageActions } from '../MessageComponents/MessageActions';
 import {
   createResolver,
   useMessageResolvers,
+  type APIResolvedChannel,
+  type APIResolvedMember,
   type APIResolvedUser,
   type Resolver,
 } from '../MessageComponents/resolvers';
@@ -36,25 +56,45 @@ export const isSystemMessage = (message: Pick<APIMessage, 'type'>) => !USER_MESS
 export interface MessageAuthor {
   nick: string;
   colorString: string | null;
+  /** The member's display name styles, else the user's. */
+  displayNameStyles?: DisplayNameStyles | null;
+  /** The server, when the author is one of its members. */
+  guildId?: string;
 }
+
+/** `animate` is set while the message is hovered; names in it then play their display name effect. */
+export const MessageAnimationContext = createContext<{ animate: boolean } | undefined>(undefined);
+
+MessageAnimationContext.displayName = 'MessageAnimationContext';
+
+/** DMs and group DMs, where names show their whole display name style. */
+export const isPrivateChannel = (channel: Pick<APIResolvedChannel, 'type'> | null | undefined) =>
+  channel?.type === 1 || channel?.type === 3;
 
 const toHex = (color: number) => `#${color.toString(16).padStart(6, '0')}`;
 
-/** The author's display name and role color (nickname, global name, then username). */
+/** The author's display name, role color and display name styles (nickname, global name, then username). */
 export const getMessageAuthor = (
   user: APIResolvedUser | null | undefined,
   resolver: Resolver,
-  member?: { nick?: string | null; roles?: string[] } | null,
+  member?: Pick<APIResolvedMember, 'nick' | 'roles' | 'display_name_styles'> | null,
+  guildId?: string | null,
 ): MessageAuthor => {
   const name = user == null ? '???' : (user.global_name ?? user.username);
-  if (user == null) return { nick: name, colorString: null };
+  if (user == null) return { nick: name, colorString: null, displayNameStyles: null };
   const guildMember = member ?? resolver.member(user.id);
-  if (guildMember == null) return { nick: name, colorString: null };
+  const displayNameStyles = getDisplayNameStyles(user, guildMember);
+  if (guildMember == null) return { nick: name, colorString: null, displayNameStyles };
   const colored = (guildMember.roles ?? [])
     .map((id) => resolver.role(id))
     .filter((role) => role != null && role.color !== 0)
     .sort((a, b) => (b!.position ?? 0) - (a!.position ?? 0));
-  return { nick: guildMember.nick ?? name, colorString: colored.length > 0 ? toHex(colored[0]!.color) : null };
+  return {
+    nick: guildMember.nick ?? name,
+    colorString: colored.length > 0 ? toHex(colored[0]!.color) : null,
+    displayNameStyles,
+    ...(guildId != null ? { guildId } : null),
+  };
 };
 
 export const getBotTagType = (message: Pick<APIMessage, 'author'>) => {
@@ -66,17 +106,21 @@ export const getBotTagType = (message: Pick<APIMessage, 'author'>) => {
 /** The username and its decorations (the client's `MessageUsername`, cozy layout). */
 export const MessageUsername = ({
   author,
+  channel,
   compact = false,
   systemTag,
   badges,
   guildTag,
   popoutProps,
+  showPopout = false,
   usernameRef,
   onClick,
   onContextMenu,
   className,
 }: {
   author: MessageAuthor;
+  /** The message's channel; in DMs and group DMs the name shows its whole display name style. */
+  channel?: Pick<APIResolvedChannel, 'type'> | null;
   compact?: boolean;
   systemTag?: ReactNode;
   badges?: ReactNode[];
@@ -84,30 +128,49 @@ export const MessageUsername = ({
   guildTag?: ReactNode;
   /** The trigger props of the user popout the name opens. */
   popoutProps?: Omit<PopoutTriggerProps, 'onClick'>;
+  /** The user popout is open (animates the name's effect). */
+  showPopout?: boolean;
   usernameRef?: Ref<HTMLElement>;
   onClick?: MouseEventHandler<HTMLElement>;
   onContextMenu?: MouseEventHandler<HTMLElement>;
   className?: string;
-}) => (
-  <>
-    {systemTag != null && compact ? <> {systemTag} </> : null}
-    <Clickable
-      tag={popoutProps != null ? 'span' : undefined}
-      innerRef={usernameRef}
-      {...popoutProps}
-      className={clsx(styles.username, { [styles.clickable]: popoutProps != null }, className)}
-      style={author.colorString != null ? { color: author.colorString } : undefined}
-      onClick={onClick}
-      onContextMenu={onContextMenu}
-      data-text={author.nick}
-    >
-      {author.nick}
-    </Clickable>
-    {guildTag}
-    {badges != null && badges.length > 0 ? badges : null}
-    {systemTag == null || compact ? null : systemTag}
-  </>
-);
+}) => {
+  const displayNameStyles = useDisplayNameStylesEnabled() ? author.displayNameStyles : null;
+  const displayNameStylesFont = useDisplayNameStylesFont({ displayNameStyles });
+  const animate = useContext(MessageAnimationContext)?.animate === true || showPopout;
+  const showEffects = isPrivateChannel(channel) && displayNameStyles != null;
+  return (
+    <>
+      {systemTag != null && compact ? <> {systemTag} </> : null}
+      <Clickable
+        tag={popoutProps != null ? 'span' : undefined}
+        innerRef={usernameRef}
+        {...popoutProps}
+        className={clsx(styles.username, displayNameStylesFont, { [styles.clickable]: popoutProps != null }, className)}
+        style={author.colorString != null ? { color: author.colorString } : undefined}
+        onClick={onClick}
+        onContextMenu={onContextMenu}
+        data-text={author.nick}
+      >
+        {showEffects ? (
+          <UserNameWithEffects
+            userName={author.nick}
+            displayNameStyles={displayNameStyles}
+            effectDisplayType={animate ? DisplayNameEffectDisplayTypes.ANIMATED : DisplayNameEffectDisplayTypes.PLAIN}
+            loop
+            shouldUnderlineOnHover={onClick != null}
+            textClassName={styles.usernameText}
+          />
+        ) : (
+          author.nick
+        )}
+      </Clickable>
+      {guildTag}
+      {badges != null && badges.length > 0 ? badges : null}
+      {systemTag == null || compact ? null : systemTag}
+    </>
+  );
+};
 
 MessageUsername.displayName = 'MessageUsername';
 
@@ -200,7 +263,8 @@ export const MessageHeader = memo(
     // The built-in user popout is opt-in: it needs the profile data (or a popout of the app's own).
     const hasPopout = resolvers.getUserProfile != null || renderUserPopout != null;
     // The client knows a message's server from its channel.
-    const guildId = message.guild_id ?? resolver.channel(message.channel_id)?.guild_id ?? null;
+    const channel = resolver.channel(message.channel_id);
+    const guildId = message.guild_id ?? channel?.guild_id ?? null;
     const popoutProps = {
       user,
       guildId,
@@ -263,9 +327,10 @@ export const MessageHeader = memo(
             className={clsx(styles.headerText, { [styles.hasBadges]: systemTag != null || badges.length > 0 })}
           >
             <UserPopoutContainer {...popoutProps} targetElementRef={usernameRef}>
-              {({ onClick: togglePopout, ...triggerProps }) => (
+              {({ onClick: togglePopout, ...triggerProps }, { isShown }) => (
                 <MessageUsername
                   author={author}
+                  channel={channel}
                   compact={compact}
                   systemTag={systemTag}
                   guildTag={
@@ -279,6 +344,7 @@ export const MessageHeader = memo(
                   }
                   usernameRef={usernameRef}
                   popoutProps={hasPopout ? triggerProps : undefined}
+                  showPopout={isShown}
                   onClick={
                     hasPopout
                       ? (event) => {

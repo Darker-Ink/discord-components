@@ -1,0 +1,15 @@
+{
+  "story": "display-name-styles-fixture",
+  "data": {
+    "name": "Wumpus \ud83c\udf89 Display",
+    "display_name_styles": {
+      "font_id": 11,
+      "effect_id": 6,
+      "colors": [14966527, 2522592]
+    },
+    "props": {
+      "inProfile": true,
+      "shouldWrap": true
+    }
+  }
+}

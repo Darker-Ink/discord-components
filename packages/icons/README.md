@@ -26,4 +26,6 @@ import { FILE_ICONS, CONNECTED_ACCOUNT_ICONS } from '@discord-mana/icons/artwork
 
 The images are separate files under `@discord-mana/icons/assets/`, which your bundler copies into your app. The Lottie animations are large, so load them on demand with `import('@discord-mana/icons/lottie')`.
 
+The fonts of display name styles are here too, as the client ships them under `assets/fonts/display-names/`, and `DISPLAY_NAME_FONTS` lists their URLs by font family. `@discord-mana/messages` declares them with `@font-face`, so a browser only downloads a font when a name on the page uses it. Discord renamed them (Sakura is Cherry Bomb One, Jellybean is Chicle, Modern is MuseoModerno, Medieval is Neo Castel, 8Bit is Pixelify Sans, Vampyre is Sinistre, Tempo is Zilla Slab, Monkey Bars is Playpen Sans, Mainframe is Orbitron, Headbang is New Rocker and Journal is Kalam). Those eleven name the SIL Open Font License 1.1 in their metadata. Pricedown is Typodermic Fonts' "Pricedown For Discord" and names no license.
+
 Part of [discord-mana](https://github.com/Darker-Ink/discord-components).

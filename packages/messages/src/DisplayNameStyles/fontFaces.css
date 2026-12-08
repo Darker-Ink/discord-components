@@ -1,0 +1,85 @@
+/* Display name style fonts, declared like the client does; a browser only downloads one when a name uses it. */
+@font-face {
+  font-display: swap;
+  font-family: Sakura;
+  font-style: normal;
+  font-weight: 400;
+  src: url('@discord-mana/icons/assets/fonts/display-names/sakura.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Jellybean;
+  font-style: normal;
+  font-weight: 400;
+  src: url('@discord-mana/icons/assets/fonts/display-names/jellybean.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Medieval;
+  font-style: normal;
+  font-weight: 400;
+  src: url('@discord-mana/icons/assets/fonts/display-names/medieval.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Modern;
+  font-style: normal;
+  font-weight: 500;
+  src: url('@discord-mana/icons/assets/fonts/display-names/modern.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: '8Bit';
+  font-style: normal;
+  font-weight: 400;
+  src: url('@discord-mana/icons/assets/fonts/display-names/8bit.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Vampyre;
+  font-style: normal;
+  font-weight: 400;
+  src: url('@discord-mana/icons/assets/fonts/display-names/vampyre.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Tempo;
+  font-style: normal;
+  font-weight: 600;
+  src: url('@discord-mana/icons/assets/fonts/display-names/tempo.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Monkey Bars;
+  font-style: normal;
+  font-weight: 700;
+  src: url('@discord-mana/icons/assets/fonts/display-names/monkey-bars.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Mainframe;
+  font-style: normal;
+  font-weight: 700;
+  src: url('@discord-mana/icons/assets/fonts/display-names/mainframe.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Headbang;
+  font-style: normal;
+  font-weight: 400;
+  src: url('@discord-mana/icons/assets/fonts/display-names/headbang.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Journal;
+  font-style: normal;
+  font-weight: 700;
+  src: url('@discord-mana/icons/assets/fonts/display-names/journal.woff2') format('woff2');
+}
+@font-face {
+  font-display: swap;
+  font-family: Pricedown;
+  font-style: normal;
+  font-weight: 700;
+  src: url('@discord-mana/icons/assets/fonts/display-names/pricedown.woff2') format('woff2');
+}

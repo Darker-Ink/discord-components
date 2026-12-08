@@ -37,6 +37,11 @@ import { MessageMarkdownRendererContext } from '@discord-mana/messages';
 import { renderMessageMarkdown } from '@discord-mana/markdown';
 import { ChannelTextArea } from '@discord-mana/slate';
 import type { Controls, StoryGroup } from '../../types';
+import {
+  DisplayNameStylesStoryContext,
+  displayNameStylesFromProps,
+  getDisplayNameStylesControls,
+} from './display-name-styles';
 import { ChatList } from './message';
 import { useStoryInputButtons } from './text-area';
 
@@ -804,17 +809,20 @@ const UserPopoutStory = ({
 }: { inGuild: boolean; showNote: boolean; showStatus: boolean; actions: boolean } & VariantControlProps) => {
   const data = useVariantData(variantProps);
   const logged = useLoggedActions();
+  const displayNameStyles = displayNameStylesFromProps(variantProps as Record<string, unknown>);
   return (
     <VariantProviders data={data} actions={actions ? logged.actions : NO_ACTIONS}>
       <WithLog log={logged.log}>
-        <UserPopout
-          user={data.user}
-          currentUser={ME}
-          guildId={inGuild ? GUILD.id : null}
-          showNote={showNote}
-          showStatus={showStatus}
-          renderMessageInput={actions ? renderMessageInput : undefined}
-        />
+        <DisplayNameStylesStoryContext enabled={(variantProps as Record<string, unknown>).displayNameStylesEnabled}>
+          <UserPopout
+            user={displayNameStyles != null ? { ...data.user, display_name_styles: displayNameStyles } : data.user}
+            currentUser={ME}
+            guildId={inGuild ? GUILD.id : null}
+            showNote={showNote}
+            showStatus={showStatus}
+            renderMessageInput={actions ? renderMessageInput : undefined}
+          />
+        </DisplayNameStylesStoryContext>
       </WithLog>
     </VariantProviders>
   );
@@ -838,24 +846,27 @@ const UserModalStory = ({
   const logged = useLoggedActions();
   // Rendered in place: closing hides it until you bring it back.
   const [open, setOpen] = useState(true);
+  const displayNameStyles = displayNameStylesFromProps(variantProps as Record<string, unknown>);
   return (
     <VariantProviders data={data} actions={actions ? logged.actions : NO_ACTIONS}>
       <WithLog log={logged.log}>
-        {open ? (
-          <UserProfileModal
-            key={tab}
-            user={data.user}
-            currentUser={ME}
-            guildId={GUILD.id}
-            initialTabSection={tab}
-            showNote={showNote}
-            showStatus={showStatus}
-            transitionState={ModalTransitionState.ENTERED}
-            onClose={() => setOpen(false)}
-          />
-        ) : (
-          <Button text="Show the profile again" onClick={() => setOpen(true)} />
-        )}
+        <DisplayNameStylesStoryContext enabled={(variantProps as Record<string, unknown>).displayNameStylesEnabled}>
+          {open ? (
+            <UserProfileModal
+              key={tab}
+              user={displayNameStyles != null ? { ...data.user, display_name_styles: displayNameStyles } : data.user}
+              currentUser={ME}
+              guildId={GUILD.id}
+              initialTabSection={tab}
+              showNote={showNote}
+              showStatus={showStatus}
+              transitionState={ModalTransitionState.ENTERED}
+              onClose={() => setOpen(false)}
+            />
+          ) : (
+            <Button text="Show the profile again" onClick={() => setOpen(true)} />
+          )}
+        </DisplayNameStylesStoryContext>
       </WithLog>
     </VariantProviders>
   );
@@ -1133,6 +1144,7 @@ const userProfile: StoryGroup = {
           defaultValue: true,
           isVisible: ({ variant }) => variant !== 'webhook',
         },
+        ...getDisplayNameStylesControls(),
       },
     },
     {
@@ -1172,6 +1184,7 @@ const userProfile: StoryGroup = {
           isVisible: ({ actions }) => actions === true,
         },
         showStatus: { label: 'Online status', type: 'boolean', defaultValue: true },
+        ...getDisplayNameStylesControls(),
       },
     },
     {

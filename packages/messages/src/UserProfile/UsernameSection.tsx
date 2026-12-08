@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import { Clickable, HiddenVisually, Text, Tooltip, textVariantClassNames } from '@discord-mana/components';
+import { DisplayNameEffectDisplayTypes } from '../DisplayNameStyles/displayNameStyles';
+import { useDisplayNameStyles, type DisplayNameStylesInput } from '../DisplayNameStyles/useDisplayNameStyles';
+import { UserNameWithEffects } from '../DisplayNameStyles/UserNameWithEffects';
 import { BotTag, BotTagTypes } from '../Message/BotTag';
 import { UserGuildTag } from './GuildTag';
 import type { APIProfileUser, APIUserPrimaryGuild } from './types';
@@ -67,6 +70,8 @@ export interface UserProfileUsernameSectionProps {
   /** Opens the full profile from the name. */
   onClickName?: () => void;
   displayNameSize?: 'sm' | 'lg';
+  /** The display name's font, effect and colors; defaults to the user's `display_name_styles`. */
+  displayNameStyles?: DisplayNameStylesInput;
   /** After the display name (the note button). */
   displayNameTrailing?: ReactNode;
   pronouns?: string | null;
@@ -83,6 +88,7 @@ export const UserProfileUsernameSection = ({
   className,
   onClickName,
   displayNameSize = 'sm',
+  displayNameStyles: displayNameStylesProp,
   displayNameTrailing,
   pronouns,
   primaryGuild,
@@ -92,11 +98,27 @@ export const UserProfileUsernameSection = ({
   const botTagType = getUserBotTagType(user);
   const botTag =
     botTagType != null ? <BotTag type={botTagType} verified={isVerifiedBot(user)} className={styles.botTag} /> : null;
-  const name = (
-    <Text className={clsx(styles.displayName, styles.noStyles)} variant={DISPLAY_NAME_VARIANTS[displayNameSize]}>
-      {displayName} {botTag}
-    </Text>
-  );
+  const displayNameStyles = useDisplayNameStyles(user, null, displayNameStylesProp);
+  const name =
+    displayNameStyles != null ? (
+      <Text variant={DISPLAY_NAME_VARIANTS[displayNameSize]}>
+        <UserNameWithEffects
+          userName={displayName}
+          displayNameStyles={displayNameStyles}
+          effectDisplayType={DisplayNameEffectDisplayTypes.ANIMATED}
+          textClassName={styles.displayName}
+          shouldWrap
+          loop
+          inProfile
+          shouldUnderlineOnHover={onClickName != null}
+          appendedInlineContent={botTag != null ? <> {botTag}</> : null}
+        />
+      </Text>
+    ) : (
+      <Text className={clsx(styles.displayName, styles.noStyles)} variant={DISPLAY_NAME_VARIANTS[displayNameSize]}>
+        {displayName} {botTag}
+      </Text>
+    );
   const hasPronouns = pronouns != null && pronouns.length > 0;
   const userTag = (
     <UserProfileUserTag user={user} className={clsx(styles.userTag, textVariantClassNames['body-sm/normal'])} />

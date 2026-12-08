@@ -303,6 +303,7 @@ const ProfileColumn = ({
           <UserProfileUsernameSection
             user={user}
             displayName={serverProfile ? data.displayName : getUserDisplayName(user)}
+            displayNameStyles={serverProfile ? (data.member?.display_name_styles ?? undefined) : undefined}
             displayNameSize="lg"
             pronouns={displayProfile?.pronouns}
             trailing={

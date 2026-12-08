@@ -29,6 +29,11 @@ import {
   type RoleStyle,
 } from '@discord-mana/messages';
 import type { StoryGroup } from '../../types';
+import {
+  DisplayNameStylesStoryContext,
+  displayNameStylesFromProps,
+  getDisplayNameStylesControls,
+} from './display-name-styles';
 
 const ASSETS = `${window.location.origin}/messages`;
 const withAssets = <T,>(value: T): T => JSON.parse(JSON.stringify(value).replaceAll('{{assets}}', ASSETS));
@@ -217,6 +222,8 @@ interface MemberStoryProps {
   lostPermission: boolean;
   loading: boolean;
   popout: boolean;
+  inServer?: boolean;
+  [displayNameStylesControl: `displayName${string}`]: unknown;
 }
 
 const buildMember = ({
@@ -231,6 +238,7 @@ const buildMember = ({
   boosting,
   decoration,
   nameplate,
+  ...props
 }: MemberStoryProps) => {
   const user: APIProfileUser = {
     id: '100000000000000002',
@@ -247,6 +255,7 @@ const buildMember = ({
     avatar_decoration_data: decoration
       ? { asset: 'a_6aeaf1d4e1dbc1fd4c6f14fb0ab2bbb5', sku_id: '1144058522808614923' }
       : null,
+    display_name_styles: displayNameStylesFromProps(props),
     collectibles:
       nameplate !== 'none'
         ? {
@@ -274,7 +283,8 @@ const buildMember = ({
 };
 
 const MemberListItemStory = (props: MemberStoryProps) => {
-  const { roleStyle, owner, typing, selected, lostPermission, loading, popout, subtext, animatedNameplate } = props;
+  const { roleStyle, owner, typing, selected, lostPermission, loading, popout, subtext, animatedNameplate, inServer } =
+    props;
   const { user, member, presence } = useMemo(() => buildMember(props), [props]);
   const [log, setLog] = useState<string | null>(null);
   const resolvers = useMemo(
@@ -299,29 +309,31 @@ const MemberListItemStory = (props: MemberStoryProps) => {
   );
   return (
     <StoryResolvers resolvers={resolvers}>
-      <MemberListColumn>
-        <MemberListItem
-          user={loading ? null : user}
-          member={member}
-          presence={presence}
-          guildId={GUILD_ID}
-          roleStyle={roleStyle}
-          isOwner={owner}
-          isTyping={typing}
-          selected={selected ? true : undefined}
-          lostPermissionTooltipText={lostPermission ? 'Cannot view this thread' : undefined}
-          voiceChannel={
-            subtext === 'voice' ? { id: '1400000000000000001', type: 2, name: 'Lounge', guild_id: GUILD_ID } : null
-          }
-          applicationStream={subtext === 'screen' ? { channelId: '1400000000000000001' } : null}
-          onClick={popout ? undefined : () => setLog('onClick()')}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            setLog('onContextMenu()');
-          }}
-          onClickPremiumGuildIcon={() => setLog('onClickPremiumGuildIcon()')}
-        />
-      </MemberListColumn>
+      <DisplayNameStylesStoryContext enabled={props.displayNameStylesEnabled}>
+        <MemberListColumn>
+          <MemberListItem
+            user={loading ? null : user}
+            member={inServer !== false ? member : null}
+            presence={presence}
+            guildId={inServer !== false ? GUILD_ID : null}
+            roleStyle={roleStyle}
+            isOwner={owner}
+            isTyping={typing}
+            selected={selected ? true : undefined}
+            lostPermissionTooltipText={lostPermission ? 'Cannot view this thread' : undefined}
+            voiceChannel={
+              subtext === 'voice' ? { id: '1400000000000000001', type: 2, name: 'Lounge', guild_id: GUILD_ID } : null
+            }
+            applicationStream={subtext === 'screen' ? { channelId: '1400000000000000001' } : null}
+            onClick={popout ? undefined : () => setLog('onClick()')}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              setLog('onContextMenu()');
+            }}
+            onClickPremiumGuildIcon={() => setLog('onClickPremiumGuildIcon()')}
+          />
+        </MemberListColumn>
+      </DisplayNameStylesStoryContext>
       {log != null && <code style={{ color: 'var(--text-muted)', fontSize: 12 }}>{`Called ${log}`}</code>}
     </StoryResolvers>
   );
@@ -676,6 +688,8 @@ const memberList: StoryGroup = {
         lostPermission: { label: 'Lost access', type: 'boolean', defaultValue: false },
         loading: { label: 'Loading', type: 'boolean', defaultValue: false },
         popout: { label: 'User popout', type: 'boolean', defaultValue: true },
+        inServer: { label: 'In a server', type: 'boolean', defaultValue: true },
+        ...getDisplayNameStylesControls(),
       },
     },
     {

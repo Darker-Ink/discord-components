@@ -1,5 +1,6 @@
 // User profiles as the REST API and gateway send them (GET /users/{id}/profile, presences, guild members),
 // in discord-api-types naming. The client keeps the same data in its user, profile, member and presence stores.
+import type { APIDisplayNameStyles } from '../DisplayNameStyles/displayNameStyles';
 import type { APIResolvedGuild, APIResolvedRole, APIResolvedUser } from '../MessageComponents/resolvers';
 
 /** `avatar_decoration_data` of a user or guild member. */
@@ -152,6 +153,8 @@ export interface APIProfileGuildMember {
   communication_disabled_until?: string | null;
   avatar_decoration_data?: APIAvatarDecorationData | null;
   collectibles?: APIUserCollectibles | null;
+  /** The server's display name styles, which win over the user's. */
+  display_name_styles?: APIDisplayNameStyles | null;
 }
 
 /** `application` of a bot's profile. */

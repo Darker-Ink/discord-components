@@ -1,0 +1,15 @@
+{
+  "story": "display-name-styles-fixture",
+  "data": {
+    "name": "Wumpus Display 42",
+    "display_name_styles": {
+      "font_id": 7,
+      "effect_id": 1,
+      "colors": [1874155]
+    },
+    "props": {
+      "inProfile": true,
+      "shouldWrap": true
+    }
+  }
+}

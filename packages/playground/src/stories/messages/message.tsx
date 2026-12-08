@@ -18,11 +18,18 @@ import {
 } from '@discord-mana/messages';
 import { renderEmbedMarkdown, renderMessageMarkdown } from '@discord-mana/markdown';
 import type { StoryGroup } from '../../types';
+import {
+  DisplayNameStylesStoryContext,
+  displayNameStylesFromProps,
+  getDisplayNameStylesControls,
+} from './display-name-styles';
 
 interface MessageFixtureData {
   message: Partial<APIMessage> & Pick<APIMessage, 'author'>;
   /** Users the client would have in its user store (resolved for selects' default values). */
   users?: APIUser[];
+  /** The message's channel (a server's text channel by default; `type: 1` for a DM). */
+  channel?: APIResolvedChannel;
   /** Other channels and servers the client knows, e.g. a forwarded message's origin. */
   channels?: APIResolvedChannel[];
   guilds?: APIResolvedGuild[];
@@ -124,7 +131,8 @@ const MessageFixture = ({ fixture }: { fixture: string }) => {
         return key != null ? (data?.emoji_urls?.[key] ?? null) : null;
       },
       resolveUser: (id) => data?.users?.find((user) => user.id === id),
-      resolveChannel: (id) => data?.channels?.find((channel) => channel.id === id),
+      resolveChannel: (id) =>
+        (data?.channel?.id === id ? data.channel : undefined) ?? data?.channels?.find((channel) => channel.id === id),
       resolveGuild: (id) => data?.guilds?.find((guild) => guild.id === id),
       searchUsers: (query) =>
         (data?.users ?? []).filter((user) => user.id !== data?.message.author.id && user.username.includes(query)),
@@ -218,7 +226,11 @@ interface MessageStoryProps {
   markdown: boolean;
   avatarDecoration: boolean;
   compact: boolean;
+  inDM: boolean;
+  [displayNameStylesControl: `displayName${string}`]: unknown;
 }
+
+const DM_CHANNEL: APIResolvedChannel = { id: BASE_MESSAGE.channel_id, type: 1 };
 
 const MessageStory = ({
   content,
@@ -233,6 +245,8 @@ const MessageStory = ({
   markdown,
   avatarDecoration,
   compact,
+  inDM,
+  ...props
 }: MessageStoryProps) => {
   const [interaction, setInteraction] = useState<APIMessageComponentInteractionData | null>(null);
   // A recent id, so the "thinking" message hasn't timed out yet.
@@ -248,7 +262,9 @@ const MessageStory = ({
     content: thinking ? '' : content,
     timestamp: new Date(now).toISOString(),
     edited_timestamp: edited && !thinking ? new Date(now).toISOString() : null,
-    author: bot ? APP : avatarDecoration ? DECORATED_AUTHOR : AUTHOR,
+    author: bot
+      ? APP
+      : { ...(avatarDecoration ? DECORATED_AUTHOR : AUTHOR), display_name_styles: displayNameStylesFromProps(props) },
     flags:
       (isEphemeral ? MessageFlags.Ephemeral : 0) |
       (thinking ? MessageFlags.Loading : 0) |
@@ -281,20 +297,23 @@ const MessageStory = ({
   };
   return (
     <div style={{ width: '100%', maxWidth: 640 }}>
-      <ChatList>
-        <MessageListItem message={message}>
-          <Message
-            message={message}
-            renderMarkdown={markdown ? renderMessageMarkdown : undefined}
-            renderEmbedMarkdown={markdown ? renderEmbedMarkdown : undefined}
-            compact={compact || undefined}
-            onInteraction={({ data }) => {
-              setInteraction(data);
-              return new Promise((resolve) => setTimeout(resolve, 1000));
-            }}
-          />
-        </MessageListItem>
-      </ChatList>
+      <DisplayNameStylesStoryContext enabled={props.displayNameStylesEnabled}>
+        <ChatList>
+          <MessageListItem message={message}>
+            <Message
+              message={message}
+              resolvers={inDM ? { resolveChannel: (id) => (id === DM_CHANNEL.id ? DM_CHANNEL : undefined) } : undefined}
+              renderMarkdown={markdown ? renderMessageMarkdown : undefined}
+              renderEmbedMarkdown={markdown ? renderEmbedMarkdown : undefined}
+              compact={compact || undefined}
+              onInteraction={({ data }) => {
+                setInteraction(data);
+                return new Promise((resolve) => setTimeout(resolve, 1000));
+              }}
+            />
+          </MessageListItem>
+        </ChatList>
+      </DisplayNameStylesStoryContext>
       <InteractionLog data={interaction} />
     </div>
   );
@@ -555,6 +574,21 @@ const message: StoryGroup = {
           defaultValue: false,
           isVisible: ({ bot, loading, ephemeral }) => !(bot && (loading || ephemeral)),
         },
+        inDM: {
+          label: 'In a DM',
+          type: 'boolean',
+          defaultValue: false,
+          hint: 'Display name styles show their effect in DMs; in servers only the font.',
+        },
+        ...Object.fromEntries(
+          Object.entries(getDisplayNameStylesControls()).map(([key, control]) => [
+            key,
+            {
+              ...control,
+              isVisible: (props: Record<string, unknown>) => props.bot !== true && (control.isVisible?.(props) ?? true),
+            },
+          ]),
+        ),
       },
     },
     {

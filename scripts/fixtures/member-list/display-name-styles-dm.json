@@ -1,0 +1,34 @@
+{
+  "story": "member-list-fixture",
+  "data": {
+    "component": "MemberListItem",
+    "user": {
+      "id": "1000000000000000012",
+      "username": "styled",
+      "global_name": "Styled Name",
+      "discriminator": "0",
+      "avatar": null,
+      "avatar_url": "{{assets}}/avatar.png",
+      "public_flags": 0,
+      "display_name_styles": {
+        "font_id": 7,
+        "effect_id": 4,
+        "colors": [16711680]
+      }
+    },
+    "presence": {
+      "status": "online",
+      "client_status": {
+        "desktop": "online"
+      },
+      "activities": [
+        {
+          "id": "game",
+          "type": 0,
+          "name": "Block Builder",
+          "application_id": "1200000000000000001"
+        }
+      ]
+    }
+  }
+}

@@ -6,6 +6,8 @@
 //   guild       { id, name, features, roles } created with GUILD_CREATE
 //   user.collectibles.nameplate / member.collectibles.nameplate
 //               the row's nameplate (its images come from the fixture's `routes`)
+//   user.display_name_styles / member.display_name_styles
+//               the name's font, effect and colors (without a guild the row is a DM list's)
 //   role        the role a role piece renders (by id from the guild's roles, or a payload)
 //   props       extra props for the client's component (selected, isOwner, memberCount…)
 //   rows        [fixture-like entries] rendered one under another (several members in one fixture)
@@ -40,6 +42,7 @@ async (ref, data) => {
     '775602',
     '690521',
     '780898',
+    '501803',
     ...(data.rows?.some((row) => /RoleRow$/.test(row.component)) || /RoleRow$/.test(data.component ?? '')
       ? [ROLE_SETTINGS, '353680']
       : []),
@@ -145,6 +148,7 @@ async (ref, data) => {
         joinedAt: entry.member.joined_at ?? '2020-01-01T00:00:00.000Z',
         premiumSince: entry.member.premium_since ?? null,
         flags: 0,
+        displayNameStyles: req('501803').mT(entry.member.display_name_styles),
       });
     if (entry.presence != null)
       dispatch({

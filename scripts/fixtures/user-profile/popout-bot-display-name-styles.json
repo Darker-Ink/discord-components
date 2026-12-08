@@ -1,0 +1,106 @@
+{
+  "story": "user-popout-fixture",
+  "data": {
+    "user": {
+      "id": "300000000000000001",
+      "username": "wumpusbot",
+      "global_name": "Wumpus Bot",
+      "discriminator": "0",
+      "avatar": null,
+      "avatar_url": "{{assets}}/avatar.png",
+      "public_flags": 65536,
+      "primary_guild": null,
+      "bot": true,
+      "display_name_styles": {
+        "font_id": 14,
+        "effect_id": 6,
+        "colors": [14966527, 2522592]
+      }
+    },
+    "profile": {
+      "user_profile": {
+        "bio": "An app that **does things**. Try `/help`!"
+      },
+      "badges": [],
+      "connected_accounts": [],
+      "premium_type": 0,
+      "mutual_guilds": [
+        {
+          "id": "1100000000000000000",
+          "nick": null
+        }
+      ],
+      "mutual_friends_count": 0,
+      "guild_member": {
+        "user": {
+          "id": "300000000000000001"
+        },
+        "nick": "Wumpy",
+        "roles": ["1100000000000000010", "1100000000000000011"],
+        "joined_at": "2021-05-01T00:00:00.000Z",
+        "avatar": null,
+        "banner": null,
+        "bio": null,
+        "flags": 0,
+        "mute": false,
+        "deaf": false
+      },
+      "application": {
+        "id": "300000000000000001",
+        "flags": 0
+      }
+    },
+    "presence": {
+      "status": "online",
+      "client_status": {
+        "desktop": "online"
+      },
+      "activities": []
+    },
+    "guild": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "roles": [
+        {
+          "id": "1100000000000000000",
+          "name": "@everyone",
+          "color": 0,
+          "position": 0,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000010",
+          "name": "Moderator",
+          "color": 3447003,
+          "position": 2,
+          "permissions": "0",
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000011",
+          "name": "Member",
+          "color": 15277667,
+          "position": 1,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        }
+      ]
+    },
+    "emoji_urls": {
+      "\ud83d\udd25": "{{assets}}/emoji/1f525.svg"
+    },
+    "emoji_names": {
+      "\ud83d\udd25": "fire"
+    }
+  }
+}

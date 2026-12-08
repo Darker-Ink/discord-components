@@ -8,6 +8,7 @@ import type { APIAvatarDecorationData, APIUserCollectibles, APIUserPrimaryGuild 
 import type { APIMessage } from '../Message/types';
 import type { RoleResolvers } from '../Roles/types';
 import type { NameplateResolvers } from '../Nameplate/assets';
+import type { APIDisplayNameStyles } from '../DisplayNameStyles/displayNameStyles';
 
 // Users, roles and channels the client reads from its stores. Apps pass resolvers (and the message's
 // `resolved` data is used as a fallback) so selects, mentions and headers can show names, avatars and colors.
@@ -26,6 +27,8 @@ export interface APIResolvedUser {
   primary_guild?: APIUserPrimaryGuild | null;
   avatar_decoration_data?: APIAvatarDecorationData | null;
   collectibles?: APIUserCollectibles | null;
+  /** The font, effect and colors of the user's display name. */
+  display_name_styles?: APIDisplayNameStyles | null;
 }
 
 export interface APIResolvedMember {
@@ -34,6 +37,8 @@ export interface APIResolvedMember {
   roles?: string[];
   /** The server's avatar decoration, which wins over the user's. */
   avatar_decoration_data?: APIAvatarDecorationData | null;
+  /** The server's display name styles, which win over the user's. */
+  display_name_styles?: APIDisplayNameStyles | null;
 }
 
 export interface APIResolvedRole {

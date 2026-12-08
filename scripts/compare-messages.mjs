@@ -18,9 +18,10 @@
 //   "dom": "<selector>"     compare the DOM of this element (document-wide) instead of the story root
 //   "now": "<ISO date>"     freezes the clock there on both sides (message timestamps, interaction timeouts)
 //   "actions": [{ "click": sel } | { "hover": sel } | { "key": "ArrowRight" } | { "wheel": [dx, dy] } | { "wait": ms }
-//               | { "blur": true }]
+//               | { "blur": true } | { "animations": ms }]
 //                           run after the page settled, on both sides (selectors are document-wide); blur makes
-//                           the window lose focus, which stops ambient animations such as the typing dots
+//                           the window lose focus, which stops ambient animations such as the typing dots;
+//                           animations pauses every running animation at that time (a still frame to compare)
 //   "ignore": { "selector": sel, "reason": "…" }
 //                           elements we intentionally draw differently from the client; hidden on both sides
 //                           and left out of the DOM compare (the reason is printed with the result)
@@ -151,6 +152,13 @@ const runActions = async (page, actions = []) => {
     else if (action.key) await page.keyboard.press(action.key);
     else if (action.wheel) await page.mouse.wheel(action.wheel[0], action.wheel[1]);
     else if (action.wait) await page.waitForTimeout(action.wait);
+    else if (action.animations != null)
+      await page.evaluate((time) => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = time;
+        }
+      }, action.animations);
     else if (action.blur)
       await page.evaluate(() => {
         document.hasFocus = () => false;

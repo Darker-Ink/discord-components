@@ -1,0 +1,22 @@
+{
+  "story": "display-name-styles-fixture",
+  "data": {
+    "name": "Wumpus",
+    "display_name_styles": {
+      "font_id": 11,
+      "effect_id": 2,
+      "colors": [14966527, 2522592]
+    },
+    "props": {
+      "shouldUnderlineOnHover": true
+    }
+  },
+  "actions": [
+    {
+      "hover": "[data-username-with-effects]"
+    },
+    {
+      "wait": 200
+    }
+  ]
+}

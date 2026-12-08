@@ -134,6 +134,7 @@ export const RepliedMessage = ({ message, referencedMessage, onClickReply, compa
       <MessageUsername
         compact
         author={mentionsAuthor ? { ...repliedAuthor, nick: `@${repliedAuthor.nick}` } : repliedAuthor}
+        channel={resolver.channel(message.channel_id)}
         systemTag={
           tagType != null ? (
             <BotTag className={clsx(styles.botTagCompact, styles.botTag)} type={tagType} useRemSizes />

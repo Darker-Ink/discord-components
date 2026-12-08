@@ -127,6 +127,7 @@ const NameBlock = ({
     <UserProfileUsernameSection
       user={data.user}
       displayName={data.displayName}
+      displayNameStyles={data.member?.display_name_styles ?? undefined}
       onClickName={onOpenProfile != null ? () => onOpenProfile() : undefined}
       displayNameTrailing={
         withNote &&
