@@ -1,0 +1,10 @@
+.container {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+}
+.image {
+  height: calc(var(--space-80) + var(--space-4) + 1px);
+  margin-bottom: var(--space-16);
+  width: calc(var(--space-80) + var(--space-4) + 1px);
+}

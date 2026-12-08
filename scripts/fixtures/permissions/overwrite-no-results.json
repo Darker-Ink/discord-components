@@ -1,0 +1,10 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_TEXT" },
+    "query": "wumpus",
+    "removeName": "Moderators"
+  }
+}

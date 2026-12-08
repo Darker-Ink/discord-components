@@ -1,0 +1,11 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_CATEGORY", "everyone": true },
+    "allow": "17920",
+    "deny": "1247232",
+    "removeName": "Moderators"
+  }
+}

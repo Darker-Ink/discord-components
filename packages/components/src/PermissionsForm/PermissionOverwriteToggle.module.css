@@ -1,0 +1,113 @@
+.group {
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-flow: column;
+  height: 28px;
+  width: 96px;
+}
+.item {
+  align-items: center;
+  background-color: var(--background-base-low);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  transition:
+    background-color 50ms ease-in,
+    color 50ms ease-in,
+    border-color 50ms ease-in,
+    opacity 50ms ease-in;
+}
+.item:hover {
+  transition:
+    background-color 0.15s ease-out,
+    color 0.15s ease-out,
+    border-color 0.15s ease-out,
+    opacity 0.15s ease-out;
+}
+.item:hover {
+  background-color: var(--interactive-background-hover);
+}
+.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.allow {
+  border-end-end-radius: var(--radius-sm);
+  border-start-end-radius: var(--radius-sm);
+  color: var(--icon-feedback-positive);
+}
+.allow.selected {
+  background-color: var(--control-connected-background-default);
+  color: var(--control-connected-text-default);
+}
+.allow.selected:hover {
+  background-color: var(--control-connected-background-hover);
+  color: var(--control-connected-text-hover);
+}
+.allow.selected:active {
+  background-color: var(--control-connected-background-active);
+  color: var(--control-connected-text-active);
+}
+.deny {
+  border-end-start-radius: var(--radius-sm);
+  border-start-start-radius: var(--radius-sm);
+  color: var(--icon-feedback-critical);
+}
+.deny.selected {
+  background-color: var(--control-critical-primary-background-default);
+  color: var(--control-critical-primary-text-default);
+}
+.deny.selected:hover {
+  background-color: var(--control-critical-primary-background-hover);
+  color: var(--control-critical-primary-text-hover);
+}
+.deny.selected:active {
+  background-color: var(--control-critical-primary-background-active);
+  color: var(--control-critical-primary-text-active);
+}
+.passthrough.selected {
+  background-color: var(--interactive-background-selected);
+  color: var(--interactive-icon-active);
+}
+:global(.enable-forced-colors) .group {
+  border: none;
+}
+:global(.enable-forced-colors) .allow,
+:global(.enable-forced-colors) .deny,
+:global(.enable-forced-colors) .item {
+  background-color: ButtonFace;
+  border: 1px solid ButtonFace;
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .allow:focus,
+:global(.enable-forced-colors) .allow:hover,
+:global(.enable-forced-colors) .deny:focus,
+:global(.enable-forced-colors) .deny:hover,
+:global(.enable-forced-colors) .item:focus,
+:global(.enable-forced-colors) .item:hover {
+  border-color: ButtonText;
+}
+:global(.enable-forced-colors) .allow.selected,
+:global(.enable-forced-colors) .deny.selected,
+:global(.enable-forced-colors) .item.selected {
+  background-color: HighlightText;
+  border-color: Highlight;
+  color: Highlight;
+}
+:global(.enable-forced-colors) .disabled {
+  opacity: 1;
+}
+:global(.enable-forced-colors) .disabled .allow,
+:global(.enable-forced-colors) .disabled .deny,
+:global(.enable-forced-colors) .disabled .item {
+  background-color: Canvas;
+  border-color: Canvas;
+  color: GrayText;
+}
+:global(.enable-forced-colors) .disabled .allow.selected,
+:global(.enable-forced-colors) .disabled .deny.selected,
+:global(.enable-forced-colors) .disabled .item.selected {
+  border-color: GrayText;
+}

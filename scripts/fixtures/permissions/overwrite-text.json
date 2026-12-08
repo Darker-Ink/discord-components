@@ -1,0 +1,12 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_TEXT" },
+    "allow": "17920",
+    "deny": "1247232",
+    "removeName": "Moderators",
+    "disabled": { "MANAGE_ROLES": "You cannot modify this permission because none of your roles have it." }
+  }
+}

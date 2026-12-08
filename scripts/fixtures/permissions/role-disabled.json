@@ -1,0 +1,17 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "role",
+    "permissions": "4398049725507",
+    "clear": true,
+    "clearDisabled": true,
+    "clearTooltip": "You cannot clear permissions because it would remove one or more permissions from you.",
+    "options": { "community": false, "creatorMonetization": true, "verified": true },
+    "disabled": {
+      "ADMINISTRATOR": "You cannot modify this permission because none of your roles have it.",
+      "MANAGE_ROLES": "You cannot modify this permission because removing it would remove it from you.",
+      "BAN_MEMBERS": true
+    }
+  }
+}

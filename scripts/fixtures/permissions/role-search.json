@@ -1,0 +1,5 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": { "type": "role", "permissions": "4398049725507", "clear": true, "query": "sound" }
+}

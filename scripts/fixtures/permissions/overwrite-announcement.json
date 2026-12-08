@@ -1,0 +1,10 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_ANNOUNCEMENT", "verified": true },
+    "deny": "8192",
+    "query": "messages"
+  }
+}

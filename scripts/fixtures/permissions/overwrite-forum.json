@@ -1,0 +1,10 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_FORUM", "automod": true, "createPostsDisabled": true },
+    "deny": "2048",
+    "removeName": "@Helpers"
+  }
+}

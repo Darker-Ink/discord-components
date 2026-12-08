@@ -1,0 +1,16 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": {
+      "channelType": "GUILD_VOICE",
+      "everyone": true,
+      "automod": true,
+      "sendMessagesDisabled": true,
+      "readMessageHistoryDisabled": true
+    },
+    "allow": "17920",
+    "deny": "1247232"
+  }
+}

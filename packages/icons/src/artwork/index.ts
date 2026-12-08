@@ -9,6 +9,7 @@ export {
   EXPRESSION_PICKER_IMAGE_LOADING,
   GIF_TAG,
   GUILD_OFFICIAL_MESSAGE_DITHER,
+  SEARCH_EMPTY_STATE,
 } from './images';
 export { AUTOMOD_AVATAR, SYSTEM_MESSAGE_ICONS, WELCOME_CARD_BACKGROUND } from './systemMessage';
 export { STICKER_FRAMES } from './stickers';

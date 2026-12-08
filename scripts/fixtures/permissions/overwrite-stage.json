@@ -1,0 +1,9 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_STAGE_VOICE", "automod": true },
+    "allow": "1048576"
+  }
+}

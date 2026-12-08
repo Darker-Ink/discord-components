@@ -1,0 +1,5 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": { "type": "overwrite", "options": { "channelType": "GUILD_MEDIA", "automod": true }, "allow": "1024" }
+}

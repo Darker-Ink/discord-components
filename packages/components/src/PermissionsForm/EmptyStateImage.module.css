@@ -1,0 +1,11 @@
+.image {
+  background-position: 50%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+:global(.images-light) .image {
+  background-image: url('@discord-mana/icons/assets/empty-state/no-results-light.svg');
+}
+:global(.images-dark) .image {
+  background-image: url('@discord-mana/icons/assets/empty-state/no-results-dark.svg');
+}

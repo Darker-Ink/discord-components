@@ -1,0 +1,13 @@
+.permissionsForm:not(:last-of-type) {
+  margin-bottom: var(--space-40);
+}
+.removeButtonContainer {
+  margin-top: var(--space-40);
+}
+.permissionSearch {
+  margin-bottom: var(--space-24);
+}
+.permissionSearch {
+  align-items: center;
+  display: flex;
+}

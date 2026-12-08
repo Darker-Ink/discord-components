@@ -102,3 +102,4 @@ export * from './StackedAvatars';
 export * from './TimeInput';
 export { default as scrollbarStyles } from './Scroller/Scrollbar.module.css';
 export * from './Status';
+export * from './PermissionsForm';

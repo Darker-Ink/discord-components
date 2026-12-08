@@ -19,3 +19,9 @@ export const GUILD_OFFICIAL_MESSAGE_DITHER = new URL(
   '../assets/message/guild-official-message-dither.png',
   import.meta.url,
 ).href;
+
+/** The magnifying glass the client shows when a settings search (e.g. of permissions) finds nothing, by theme. */
+export const SEARCH_EMPTY_STATE = {
+  light: new URL('../assets/empty-state/no-results-light.svg', import.meta.url).href,
+  dark: new URL('../assets/empty-state/no-results-dark.svg', import.meta.url).href,
+};

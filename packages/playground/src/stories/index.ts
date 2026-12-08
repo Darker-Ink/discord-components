@@ -75,6 +75,7 @@ const COMPONENTS_GROUP_ORDER = [
   'Feedback',
   'Overlays',
   'Forms',
+  'Permissions',
   'Navigation',
   'Media',
   'Message Parts',

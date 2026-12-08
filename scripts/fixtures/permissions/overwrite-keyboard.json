@@ -1,0 +1,12 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "overwrite",
+    "options": { "channelType": "GUILD_TEXT" },
+    "allow": "17920",
+    "deny": "1247232",
+    "query": "view"
+  },
+  "actions": [{ "key": "Tab" }, { "key": "Tab" }, { "key": "ArrowRight" }, { "wait": 400 }]
+}

@@ -1,0 +1,14 @@
+{
+  "story": "permissions-fixtures",
+  "collection": "components",
+  "data": {
+    "type": "role",
+    "permissions": "4398049725507",
+    "clear": true,
+    "clearTooltip": "You cannot clear permissions because it would remove one or more permissions from you.",
+    "clearDisabled": true,
+    "query": "invite"
+  },
+  "actions": [{ "hover": "[data-story] button[data-mana-component=text-button]" }, { "wait": 800 }],
+  "capture": "viewport"
+}
