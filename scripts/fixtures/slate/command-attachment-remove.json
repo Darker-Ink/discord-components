@@ -1,0 +1,20 @@
+{
+  "sample": true,
+  "commands": true,
+  "data": { "offsetTop": 300 },
+  "steps": [
+    { "click": true },
+    { "type": "/meme" },
+    { "wait": 400 },
+    { "press": "Enter" },
+    { "wait": 400 },
+    { "upload": "messages/landscape.png" },
+    { "wait": 400 },
+    { "clickOn": "[aria-label='Remove Attachment']" },
+    { "wait": 400 },
+    { "upload": "messages/audio.mp3" },
+    { "wait": 400 },
+    { "hover": "[aria-label='Remove Attachment']" },
+    { "wait": 600 }
+  ]
+}

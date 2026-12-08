@@ -1,0 +1,35 @@
+{
+  "sample": true,
+  "commands": true,
+  "data": {
+    "offsetTop": 300,
+    "application_commands": [
+      {
+        "id": "1600000000000000008",
+        "application_id": "1500000000000000001",
+        "version": "1",
+        "type": 1,
+        "name": "scan",
+        "description": "Scan a file",
+        "options": [
+          {
+            "type": 11,
+            "name": "file",
+            "description": "The file to scan",
+            "required": true,
+            "file_types": ["image", ".pdf"]
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    { "click": true },
+    { "type": "/scan" },
+    { "wait": 400 },
+    { "press": "Enter" },
+    { "wait": 400 },
+    { "upload": "messages/audio.mp3" },
+    { "wait": 800 }
+  ]
+}

@@ -7,7 +7,8 @@
 // of _sample.json to its data, `"commands": true` the slash commands of _commands.json):
 //   { "data": { "type": "NORMAL", "value": "", "placeholder": "…", users, roles, channels, emojis, emoji_urls… },
 //     "steps": [ { "click": true } | { "type": "text" } | { "press": "Shift+Enter" } | { "paste": "text" }
-//                | { "wait": ms } | { "hover": "<selector>" } ] }
+//                | { "wait": ms } | { "hover": "<selector>" } | { "clickOn": "<selector>" }
+//                | { "upload": "<file under packages/playground/public>", "selector"?: "<file input>" } ] }
 // Both sides render the same data: the reference side through scripts/fixtures/slate/reference.js, ours through
 // the story (`?fixture=slate/<name>`). Typing goes to the editor (`[data-slate-editor]`), which is clicked first.
 // "{{assets}}" stands for the playground's /messages folder, so both sides load the same images.
@@ -24,6 +25,7 @@ const OURS = process.env.OURS_URL ?? 'http://localhost:5173';
 const REF = process.env.REF_URL ?? 'http://localhost:5174';
 const THEMES = ['light', 'dark', 'darker', 'midnight'];
 const DIR = path.resolve('scripts/fixtures/slate');
+const UPLOADS = path.resolve('packages/playground/public');
 
 const args = process.argv.slice(2);
 let only = null;
@@ -56,6 +58,8 @@ const normalizeHtml = (html) =>
     .replace(/ style="padding: 24px;"/, '')
     .replace(/\b_r_[0-9a-z]+_/g, '_r_')
     .replace(/\buid_\w+/g, 'uid')
+    // Picked files preview from object URLs.
+    .replace(/blob:[^"]+/g, 'blob:')
     // Gradient ids are random UUIDs.
     .replace(/#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '#uuid')
     // Lottie draws its SVG at runtime; the pixels compare it.
@@ -85,6 +89,12 @@ const runSteps = async (page, steps) => {
           .dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
       }, step.paste);
     else if (step.hover != null) await page.hover(step.hover);
+    else if (step.clickOn != null) await page.click(step.clickOn);
+    else if (step.upload != null)
+      await page
+        .locator(step.selector ?? 'ul input[type=file]')
+        .first()
+        .setInputFiles(UPLOADS + '/' + step.upload);
     else if (step.wait != null) await page.waitForTimeout(step.wait);
     await page.waitForTimeout(80);
   }

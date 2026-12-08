@@ -1,0 +1,14 @@
+{
+  "sample": true,
+  "commands": true,
+  "data": { "offsetTop": 300 },
+  "steps": [
+    { "click": true },
+    { "type": "/meme" },
+    { "wait": 400 },
+    { "press": "Enter" },
+    { "wait": 400 },
+    { "upload": "messages/square.png" },
+    { "wait": 600 }
+  ]
+}
