@@ -12,6 +12,7 @@ import clsx from 'clsx';
 import { AccessibilityPreferencesContext, Text, tokens, useToken, type TextVariant } from '@discord-mana/components';
 import { createEmojiRegex, useGradientNameParts } from '../Roles/roleColors';
 import {
+  DISPLAY_NAME_EFFECT_DEFAULT_COLORS,
   DISPLAY_NAME_EFFECT_MIN_CONTRAST_RATIOS,
   DisplayNameEffectDisplayTypes,
   DisplayNameEffects,
@@ -251,7 +252,11 @@ export const UserNameWithEffects = memo(
       () =>
         colorStyles == null
           ? []
-          : colorStyles.colors.map((color) =>
+          : // The client draws an empty list as no color, which hides Gradient, Glow and Prism names entirely.
+            (colorStyles.colors.length > 0
+              ? colorStyles.colors
+              : (DISPLAY_NAME_EFFECT_DEFAULT_COLORS[effectId] ?? [])
+            ).map((color) =>
               ensureContrast({
                 foreground: chroma(color),
                 background: chroma(effectId === DisplayNameEffects.TOON ? TOON_CONTRAST_BACKGROUND : backgroundColor),
