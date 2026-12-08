@@ -1,5 +1,58 @@
 # @discord-mana/markdown
 
+## 1.2.0
+
+### Minor Changes
+
+- 8ff5e8f: Add `EmojiPicker`, Discord's emoji picker: search, the category rail, sticky category headings, the hovered emoji's names, the skin tone selector, frequently used emoji and server emoji sections. The chat input's emoji button opens it (`emojiPickerProps` passes servers and frequently used emoji).
+
+  Unicode emoji can be drawn from sprite sheets through the new `getEmojiSprite` resolver (which `@discord-mana/emoji` provides), in messages, markdown, reactions, the chat input and its autocomplete. `Emoji` gains the client's `surrogate` and `canSelect` props. The unicode emoji table and its helpers now live in `@discord-mana/messages` (markdown re-exports them), with categories and skin tone variants. `ChannelTextArea` and `InlineEditor` add their `resolvers` to the surrounding ones. In `discord-mana`, `EmojiPicker` is now the picker; the builder's emoji field is `BuilderEmojiPicker`.
+
+- d9604d2: Add the forum post cards from Discord's client. `ForumPost` is a post in a forum's list layout and `ForumPostGridCard` is a post in the gallery layout and in media channels. Their pieces are exported on their own: `ForumTag` and `ForumTagOverflow` (the tag pills), `ForumPostTags`, `ForumPostAuthor`, `ForumPostMessagePreview`, `ForumPostMessageCount`, `ForumPostActivity`, `ForumPostDefaultReaction`, `ForumPostTopReaction`, `ForumPostMediaPreview`, `ForumPostMediaMosaic` and `MediaPostThumbnail`. The cards take the post's thread channel, its forum and its first message in the API's shapes as props, falling back to the new `resolveForumChannel`, `getForumPostFirstMessage` and `getForumPostReadState` resolvers. Clicking a card and reacting from it are opt-in handlers.
+
+  `Reaction` (one reaction pill, with `hideCount` and pixel sizing through `useChatFontScaling={false}`), `Reactions` and `FocusBlock` are now exported too. Markdown renderers get two new contexts, `forum-post` and `forum-post-grid`, and `@discord-mana/markdown` has matching `forumPost` and `forumPostGrid` presets.
+
+- 77f6123: Draw the cards Discord shows for links in a message's content. Invite links (`discord.gg/…`, `discord.com/invite/…`) get the invite card: the server's profile with Join (Go to Server or Accept for members), the compact card for Hubs and voice channels, group DM and friend invites, and the loading, invalid, banned and failed states. Server template links (`discord.new/…`, `discord.com/template/…`) get the template card, and the markdown renderer draws build override links (`discord.com/__development/link?s=…`) as their card. The data comes from the new `getInvite`, `getGuildTemplate`, `getBuildOverride` and `getCurrentBuildOverride` resolvers (links without their resolver stay plain links), and buttons show when their action (`onAcceptInvite`, `onUseGuildTemplate`, `onApplyBuildOverride`…) is given. `<Message renderCodedLinks={false}>` leaves the cards out. The cards are also exported on their own (`InviteEmbed`, `GuildTemplateEmbed`, `BuildOverrideEmbed`, `InviteButton`…), with `getCodedLinks` to find the links. Server profiles get the Accept button for invites that grant roles (`GuildProfileCTATypes.ACCEPT_ROLES`). Adds `ServerTemplateIcon` and `BuildOverrideIllustration` to `@discord-mana/icons`.
+
+### Patch Changes
+
+- 180ab1b: Fix turning off the `mention` or `channelMention` rule crashing the render: a rule turned off stops matching but still renders the nodes other rules produce (role mentions, channel links).
+- Updated dependencies [7071109]
+- Updated dependencies [61c670a]
+- Updated dependencies [408d50e]
+- Updated dependencies [84dd46b]
+- Updated dependencies [10718a6]
+- Updated dependencies [de3f850]
+- Updated dependencies [70a6082]
+- Updated dependencies [1eadadb]
+- Updated dependencies [8ff5e8f]
+- Updated dependencies [233fb81]
+- Updated dependencies [d9604d2]
+- Updated dependencies [2d708e8]
+- Updated dependencies [f25fa28]
+- Updated dependencies [349f2e7]
+- Updated dependencies [c4f8697]
+- Updated dependencies [34e227c]
+- Updated dependencies [77f6123]
+- Updated dependencies [779fbb3]
+- Updated dependencies [5854df0]
+- Updated dependencies [7d6e795]
+- Updated dependencies [892136c]
+- Updated dependencies [b29da7a]
+- Updated dependencies [177fa59]
+- Updated dependencies [3ed665d]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [9e2ca90]
+- Updated dependencies [5983e80]
+- Updated dependencies [f3faf03]
+- Updated dependencies [17ae267]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [2952ab1]
+  - @discord-mana/components@1.2.0
+  - @discord-mana/messages@1.2.0
+  - @discord-mana/icons@1.2.0
+  - @discord-mana/tokens@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes

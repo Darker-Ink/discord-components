@@ -1,6 +1,6 @@
 {
   "name": "@discord-mana/emoji",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Twemoji, Noto or Fluent artwork for every unicode emoji in discord-mana, drawn from emoji-sprites.",
   "keywords": [
     "discord",

@@ -1,5 +1,63 @@
 # discord-mana
 
+## 1.2.0
+
+### Minor Changes
+
+- 8ff5e8f: Add `EmojiPicker`, Discord's emoji picker: search, the category rail, sticky category headings, the hovered emoji's names, the skin tone selector, frequently used emoji and server emoji sections. The chat input's emoji button opens it (`emojiPickerProps` passes servers and frequently used emoji).
+
+  Unicode emoji can be drawn from sprite sheets through the new `getEmojiSprite` resolver (which `@discord-mana/emoji` provides), in messages, markdown, reactions, the chat input and its autocomplete. `Emoji` gains the client's `surrogate` and `canSelect` props. The unicode emoji table and its helpers now live in `@discord-mana/messages` (markdown re-exports them), with categories and skin tone variants. `ChannelTextArea` and `InlineEditor` add their `resolvers` to the surrounding ones. In `discord-mana`, `EmojiPicker` is now the picker; the builder's emoji field is `BuilderEmojiPicker`.
+
+- f3faf03: Add slash commands to `ChannelTextArea`, like Discord's chat input. A lone `/` opens the command picker: commands grouped by application under sticky headings, with the applications' icons in a rail beside them, option hints on the selected row, and placeholder rows while `applicationCommandsLoading` is set. Typing after `/` searches the commands. Picking one turns the line into the command with a pill for each required option, shows the command's (or the active option's) description in a bar above the input, and puts the application's icon in place of the attach button. Options suggest their choices, `true`/`false` for booleans, members, roles and channels for those types, and what `getApplicationCommandAutocomplete` returns for `autocomplete` options. Tab moves between options, `name:` adds one, and values are checked as you type and before sending, with the client's messages.
+
+  Commands come in as API objects through the new `applicationCommands` and `applications` props (or the `getApplicationCommands` and `getApplications` resolvers). `onSubmit` now gets the sent command as a second argument: the command, its section, the values typed into its options and the same values as the API's interaction options.
+
+  The emoji autocomplete now searches the built-in emoji table when `searchEmojis` leaves out unicode emoji, ranks results like the client and shows up to 50 of them. The autocomplete's list is as tall as the client's (up to 490px above the chat bar), shows members' status, and its rows can be tabbed to like the client's. `@discord-mana/messages` exports the expression pickers' list, category rail and section heading.
+
+### Patch Changes
+
+- Updated dependencies [7071109]
+- Updated dependencies [61c670a]
+- Updated dependencies [408d50e]
+- Updated dependencies [84dd46b]
+- Updated dependencies [10718a6]
+- Updated dependencies [de3f850]
+- Updated dependencies [70a6082]
+- Updated dependencies [1eadadb]
+- Updated dependencies [bf32be8]
+- Updated dependencies [8ff5e8f]
+- Updated dependencies [233fb81]
+- Updated dependencies [d9604d2]
+- Updated dependencies [2d708e8]
+- Updated dependencies [f25fa28]
+- Updated dependencies [349f2e7]
+- Updated dependencies [c4f8697]
+- Updated dependencies [34e227c]
+- Updated dependencies [77f6123]
+- Updated dependencies [779fbb3]
+- Updated dependencies [180ab1b]
+- Updated dependencies [5854df0]
+- Updated dependencies [7d6e795]
+- Updated dependencies [892136c]
+- Updated dependencies [b29da7a]
+- Updated dependencies [177fa59]
+- Updated dependencies [3ed665d]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [9e2ca90]
+- Updated dependencies [5983e80]
+- Updated dependencies [f3faf03]
+- Updated dependencies [17ae267]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [2952ab1]
+- Updated dependencies [df819b7]
+  - @discord-mana/components@1.2.0
+  - @discord-mana/messages@1.2.0
+  - @discord-mana/slate@1.2.0
+  - @discord-mana/icons@1.2.0
+  - @discord-mana/tokens@1.2.0
+  - @discord-mana/markdown@1.2.0
+  - @discord-mana/builders@1.2.0
+
 ## 1.1.0
 
 ### Patch Changes

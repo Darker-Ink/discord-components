@@ -1,5 +1,50 @@
 # @discord-mana/builders
 
+## 1.2.0
+
+### Patch Changes
+
+- Updated dependencies [7071109]
+- Updated dependencies [61c670a]
+- Updated dependencies [408d50e]
+- Updated dependencies [84dd46b]
+- Updated dependencies [10718a6]
+- Updated dependencies [de3f850]
+- Updated dependencies [70a6082]
+- Updated dependencies [1eadadb]
+- Updated dependencies [bf32be8]
+- Updated dependencies [8ff5e8f]
+- Updated dependencies [233fb81]
+- Updated dependencies [d9604d2]
+- Updated dependencies [2d708e8]
+- Updated dependencies [f25fa28]
+- Updated dependencies [349f2e7]
+- Updated dependencies [c4f8697]
+- Updated dependencies [34e227c]
+- Updated dependencies [77f6123]
+- Updated dependencies [779fbb3]
+- Updated dependencies [180ab1b]
+- Updated dependencies [5854df0]
+- Updated dependencies [7d6e795]
+- Updated dependencies [892136c]
+- Updated dependencies [b29da7a]
+- Updated dependencies [177fa59]
+- Updated dependencies [3ed665d]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [9e2ca90]
+- Updated dependencies [5983e80]
+- Updated dependencies [f3faf03]
+- Updated dependencies [17ae267]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [2952ab1]
+- Updated dependencies [df819b7]
+  - @discord-mana/components@1.2.0
+  - @discord-mana/messages@1.2.0
+  - @discord-mana/slate@1.2.0
+  - @discord-mana/icons@1.2.0
+  - @discord-mana/tokens@1.2.0
+  - @discord-mana/markdown@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
