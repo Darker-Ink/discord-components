@@ -1,0 +1,13 @@
+.wrapper {
+  align-self: stretch;
+  flex: 0 0 auto;
+}
+.icon,
+.wrapper {
+  position: sticky;
+}
+.icon {
+  padding-block: 15px;
+  padding-inline: 16px 12px;
+  top: 0;
+}

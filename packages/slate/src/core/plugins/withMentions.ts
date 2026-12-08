@@ -6,7 +6,8 @@ import { serializeNode } from '../serialize';
 import { EditorUtils, ElementUtils, PathUtils, TextUtils, type MarkdownResult } from '../slateUtils';
 import { SlateTransforms } from '../transforms';
 import { pointAtSerializedOffset } from '../offsets';
-import type { BlockElement, InlineVoidElement, RichElement } from '../types';
+import type { ApplicationCommandOptionElement, BlockElement, InlineVoidElement, RichElement } from '../types';
+import { ApplicationCommandOptionType } from '../applicationCommands';
 import type { EditorContextValue } from '../context';
 
 // Mentions, emoji and timestamps become inline voids ("pills") as soon as their message syntax is complete
@@ -33,6 +34,7 @@ export const INLINE_VOID_TYPES = new Set([
 const MENTION_TYPES = new Set(['textMention', 'userMention', 'roleMention', 'channelMention']);
 export const INLINE_INPUT_TYPES = new Set(['gameMentionInput', 'timestampMentionInput']);
 const TEXT_BLOCK_TYPES = new Set(['line', 'blockQuote']);
+const OPTION_TYPES = new Set(['applicationCommandOption']);
 
 const unescapeChannelName = (name: string) => name.replace(/\\(["\\])/g, '$1');
 
@@ -95,8 +97,28 @@ export const resolveRawMention = (
   return null;
 };
 
-const canInsert = (editor: Editor, node: RichElement) =>
-  !(editor.chatInputType.markdown?.disableMentions === true && MENTION_TYPES.has(node.type));
+// Inside a command's option, only what the option takes becomes a pill.
+const canInsert = (editor: Editor, node: RichElement, parent: Element) => {
+  if (editor.chatInputType.markdown?.disableMentions === true && MENTION_TYPES.has(node.type)) return false;
+  if (parent.type !== 'applicationCommandOption') return true;
+  const isEveryone = node.type === 'textMention' && node.name === '@everyone';
+  switch (parent.optionType) {
+    case ApplicationCommandOptionType.CHANNEL:
+      return node.type === 'channelMention';
+    case ApplicationCommandOptionType.ROLE:
+      return node.type === 'roleMention' || isEveryone;
+    case ApplicationCommandOptionType.USER:
+      return node.type === 'userMention';
+    case ApplicationCommandOptionType.MENTIONABLE:
+      return node.type === 'roleMention' || node.type === 'userMention' || isEveryone;
+    case ApplicationCommandOptionType.STRING: {
+      const option = editor.context.applicationCommands?.store.getOption(parent.optionName);
+      return option?.choices == null && option?.autocomplete !== true;
+    }
+    default:
+      return false;
+  }
+};
 
 // Maps each text node to its offset in the block's serialized text (voids count as one character), to tell
 // whether a point is inside inline code or a code block.
@@ -199,7 +221,8 @@ const rawMentionsToVoids = (editor: Editor, [block, path]: NodeEntry<Element>, m
       }
       if (isInCode(offsets, { path: textPath, offset: match.index }, markdown)) continue;
       const node = resolveRawMention(match[0], editor.context);
-      if (node != null && canInsert(editor, node)) found.push({ index: match.index, length: match[0].length, node });
+      if (node != null && canInsert(editor, node, block))
+        found.push({ index: match.index, length: match[0].length, node });
       else RAW_MENTION_RE.lastIndex = match.index + 1;
     }
     for (const { index, length, node } of found.reverse()) {
@@ -232,7 +255,7 @@ const isInsideQuotedChannel = (text: string, offset: number) => {
   return true;
 };
 
-const entriesToVoids = (editor: Editor, [, path]: NodeEntry<Element>, markdown: MarkdownResult) => {
+const entriesToVoids = (editor: Editor, [block, path]: NodeEntry<Element>, markdown: MarkdownResult) => {
   let changed = false;
   const entries = [...markdown.entries].reverse();
   const text = markdown.serializedChildren.join('');
@@ -292,7 +315,7 @@ const entriesToVoids = (editor: Editor, [, path]: NodeEntry<Element>, markdown: 
       default:
         continue;
     }
-    if (!canInsert(editor, node)) continue;
+    if (!canInsert(editor, node, block)) continue;
     const anchor = pointAtSerializedOffset(editor, path, markdown.serializedChildren, entry.start);
     const focus = pointAtSerializedOffset(editor, path, markdown.serializedChildren, entry.start + entry.text.length);
     SlateTransforms.textToVoid(editor, node, { anchor, focus });
@@ -301,7 +324,7 @@ const entriesToVoids = (editor: Editor, [, path]: NodeEntry<Element>, markdown: 
   return changed;
 };
 
-const updateBlock = (editor: Editor, entry: NodeEntry<BlockElement>) => {
+const updateBlock = (editor: Editor, entry: NodeEntry<BlockElement | ApplicationCommandOptionElement>) => {
   const inCodeBlock = entry[0].type === 'line' && entry[0].codeBlockState?.isInCodeBlock === true;
   let markdown = ElementUtils.markdown(editor, entry[0]);
   if (voidsToText(editor, entry, inCodeBlock, markdown)) {
@@ -323,6 +346,19 @@ export const updateMentions = (editor: Editor) => {
     if (TEXT_BLOCK_TYPES.has(entry[0].type)) {
       if (stylesDisabled) voidsToText(editor, entry, true, null);
       else updateBlock(editor, entry);
+    } else {
+      // A command's line: its option pills hold the text.
+      const [block, path] = entry;
+      for (let i = block.children.length - 1; i >= 0; i--) {
+        const child = block.children[i];
+        if (TextUtils.isText(child) || !OPTION_TYPES.has(child.type)) continue;
+        const option: NodeEntry<ApplicationCommandOptionElement> = [
+          child as ApplicationCommandOptionElement,
+          PathUtils.child(path, i),
+        ];
+        if (stylesDisabled) voidsToText(editor, option, true, null);
+        else updateBlock(editor, option);
+      }
     }
 };
 

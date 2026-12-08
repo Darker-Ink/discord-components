@@ -1,0 +1,34 @@
+.bar {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  padding-bottom: 2px;
+  padding-inline-start: 16px;
+  padding-top: 2px;
+}
+.commandInfo {
+  align-items: baseline;
+  display: flex;
+  flex: 1 1 auto;
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  gap: 8px;
+  line-height: 16px;
+}
+.description {
+  color: var(--interactive-text-default);
+}
+.description,
+.error {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.error {
+  color: var(--red-400);
+}
+.actions {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+}

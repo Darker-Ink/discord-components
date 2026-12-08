@@ -1,0 +1,24 @@
+.wrapper {
+  background-color: var(--background-base-lowest);
+  margin-bottom: -16px;
+  padding-bottom: 8px;
+  width: 48px;
+}
+.list {
+  background: none;
+  height: 100%;
+}
+.section {
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.section:last-child {
+  margin-bottom: 0;
+}
+.builtInSeparator {
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  border-color: var(--border-subtle);
+  margin: 8px 0;
+}

@@ -38,6 +38,7 @@ export {
   richValueToText,
   type ChannelTextAreaHandle,
   type ChannelTextAreaProps,
+  type SubmitCommand,
   type SubmitResult,
 } from './components/ChannelTextArea/ChannelTextArea';
 export {
@@ -60,3 +61,29 @@ export {
   type InlineEditorProps,
   type InlineEditorRuleSet,
 } from './components/InlineEditor/InlineEditor';
+export {
+  ApplicationCommandInputType,
+  ApplicationCommandOptionType,
+  ApplicationCommandSectionType,
+  ApplicationCommandType,
+  BuiltInSectionId,
+  buildApplicationCommands,
+  buildApplicationCommandSection,
+  getCommandOptionText,
+  queryApplicationCommands,
+  toInteractionOptions,
+  validateCommandOption,
+  type APIApplicationCommand,
+  type APIApplicationCommandApplication,
+  type APIApplicationCommandInteractionDataOption,
+  type APIApplicationCommandOption,
+  type APIApplicationCommandOptionChoice,
+  type ApplicationCommand,
+  type ApplicationCommandOption,
+  type ApplicationCommandOptionChoice,
+  type ApplicationCommandSection,
+  type CommandOptionValidationResult,
+  type CommandOptionValuePart,
+  type CommandOptionValues,
+} from './core/applicationCommands';
+export type { ApplicationCommandAutocompleteRequest } from './core/context';

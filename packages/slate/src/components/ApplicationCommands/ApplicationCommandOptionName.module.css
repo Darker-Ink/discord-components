@@ -1,0 +1,29 @@
+.option {
+  border-radius: 4px;
+  display: block;
+  font-weight: var(--font-weight-normal);
+  padding: 0 4px;
+}
+:global(.theme-light) .option {
+  background-color: var(--primary-300);
+}
+:global(.theme-dark) .option {
+  background-color: var(--primary-800);
+}
+.inline {
+  margin-inline-end: 4px;
+  padding-bottom: 1px;
+}
+.set {
+  opacity: 0.5;
+}
+.error {
+  color: var(--text-feedback-critical);
+}
+.active {
+  background-color: var(--brand-500) !important;
+  color: var(--white);
+}
+.clickable {
+  cursor: pointer;
+}

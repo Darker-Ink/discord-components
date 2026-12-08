@@ -5,6 +5,7 @@ import { EDITOR_START_POINT } from './constants';
 import type { EditorContextValue } from './context';
 import { toRichValue } from './serialize';
 import type { DiscordEditor, EditorEvents } from './types';
+import { withApplicationCommands } from './plugins/withApplicationCommands';
 import { withBlockQuotes } from './plugins/withBlockQuotes';
 import {
   withChangeLoop,
@@ -74,6 +75,7 @@ export const createEditor = ({
   editor = withReactEditor(editor);
   editor = withClipboard(editor);
   editor = withInlines(editor);
+  if (chatInputType.commands?.enabled) editor = withApplicationCommands(editor);
   editor = withMentions(editor);
   if (!chatInputType.markdown?.disableBlockQuotes) editor = withBlockQuotes(editor);
   if (!chatInputType.markdown?.disableCodeBlocks) editor = withCodeBlocks(editor);

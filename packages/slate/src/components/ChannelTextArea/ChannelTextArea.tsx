@@ -4,6 +4,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ClipboardEvent,
   type FocusEvent,
   type KeyboardEvent,
@@ -23,6 +24,23 @@ import {
   type EmojiPickerProps,
 } from '@discord-mana/messages';
 import { EditorResolversContext, type EditorContextValue, type EditorResolvers } from '../../core/context';
+import {
+  buildApplicationCommands,
+  buildApplicationCommandSection,
+  toInteractionOptions,
+  type APIApplicationCommand,
+  type APIApplicationCommandApplication,
+  type APIApplicationCommandInteractionDataOption,
+  type ApplicationCommand,
+  type ApplicationCommandSection,
+  type CommandOptionValues,
+} from '../../core/applicationCommands';
+import { createApplicationCommandStore } from '../../core/applicationCommandStore';
+import {
+  ApplicationCommandDiscovery,
+  type ApplicationCommandDiscoveryHandle,
+} from '../ApplicationCommands/ApplicationCommandDiscovery';
+import { ApplicationCommandBar, ApplicationCommandIcon } from '../ApplicationCommands/ApplicationCommandBar';
 import { toRichValue, toTextValue } from '../../core/serialize';
 import type { CodeHighlightSpan, RichValue } from '../../core/types';
 import { Autocomplete, type AutocompleteHandle } from '../Autocomplete/Autocomplete';
@@ -37,20 +55,44 @@ export type ChannelTextAreaHandle = ChannelEditorHandle;
 /** What `onSubmit` may return: `false` (or `{ shouldClear: false }`) keeps the text in the input. */
 export type SubmitResult = void | boolean | { shouldClear?: boolean; shouldRefocus?: boolean };
 
+/** The slash command being sent, with what was typed into its options. */
+export interface SubmitCommand {
+  /** The command as the client keeps it (a subcommand is its own command; `rootCommand` is the API command). */
+  command: ApplicationCommand;
+  /** The application's section the command was picked from. */
+  section: ApplicationCommandSection | null;
+  /** Each option's value as typed: its text and the mentions and emoji in it. */
+  commandOptionValues: CommandOptionValues;
+  /** The values in the API's interaction shape, nested under the subcommand. */
+  options: APIApplicationCommandInteractionDataOption[];
+}
+
 export interface ChannelTextAreaProps {
   ref?: Ref<ChannelTextAreaHandle>;
   /** The text, in message format (`<@id>`, `<:name:id>`…). Controlled when given. */
   value?: string;
   defaultValue?: string;
   onChange?: (value: string, richValue: Descendant[]) => void;
-  /** Enter (without Shift). The input clears afterwards when its type clears on submit. */
-  onSubmit?: (value: string) => SubmitResult | Promise<SubmitResult>;
+  /**
+   * Enter (without Shift). The input clears afterwards when its type clears on submit. A slash command comes with
+   * its options as `command`.
+   */
+  onSubmit?: (value: string, command: SubmitCommand | null) => SubmitResult | Promise<SubmitResult>;
   /** Which of the client's inputs this is (`NORMAL` is the chat bar, `EDIT` the edit-message input…). */
   type?: ChatInputType | ChatInputTypeName;
   guildId?: string | null;
   channelId?: string | null;
   /** Users, roles, channels and emoji for pills and autocomplete. */
   resolvers?: EditorResolvers;
+  /**
+   * Slash commands for the `/` picker (the chat bar's type has commands). Left out, `resolvers.getApplicationCommands`
+   * provides them; `null` means none.
+   */
+  applicationCommands?: APIApplicationCommand[] | null;
+  /** The applications the commands belong to; left out, `resolvers.getApplications` provides them. */
+  applications?: APIApplicationCommandApplication[] | null;
+  /** Commands are still loading: the picker shows placeholder rows. */
+  applicationCommandsLoading?: boolean;
   /**
    * The emoji picker the emoji button opens (the client's emoji store has its servers, frequently used emoji and
    * skin tone). Picked emoji go in at the caret.
@@ -89,6 +131,12 @@ export interface ChannelTextAreaProps {
   disableThemedBackground?: boolean;
   /** The "+" button; defaults to one when the type allows attachments. Return null to leave it out. */
   renderAttachButton?: (className: string) => ReactNode;
+  /** What replaces the "+" button while a command is picked; defaults to its application's icon. */
+  renderApplicationCommandIcon?: (
+    command: ApplicationCommand,
+    section: ApplicationCommandSection | null,
+    className: string,
+  ) => ReactNode;
   /** The buttons on the right; defaults to the type's gift, GIF, sticker and emoji buttons. */
   renderButtons?: () => ReactNode;
   /** Return true when the paste was handled (e.g. files); the editor ignores it then. */
@@ -122,6 +170,9 @@ export const ChannelTextArea = ({
   guildId = null,
   channelId = null,
   resolvers,
+  applicationCommands: applicationCommandsProp,
+  applications: applicationsProp,
+  applicationCommandsLoading = false,
   emojiPickerProps,
   rules,
   highlightCode,
@@ -145,6 +196,7 @@ export const ChannelTextArea = ({
   characterCountClassName,
   disableThemedBackground = false,
   renderAttachButton,
+  renderApplicationCommandIcon,
   renderButtons,
   onPaste,
   onFocus,
@@ -164,16 +216,50 @@ export const ChannelTextArea = ({
 
   // Like `Message`, the given resolvers add to the ones of the surrounding tree (e.g. emoji artwork for the app).
   const parentResolvers = useMessageResolvers();
+  const mergedResolvers = useMemo<EditorResolvers>(
+    () => (resolvers != null ? { ...parentResolvers, ...resolvers } : parentResolvers),
+    [parentResolvers, resolvers],
+  );
+  // Like the client's command index: every command (subcommands as their own) and a section per application.
+  const commandStore = useState(createApplicationCommandStore)[0];
+  const { getApplicationCommands, getApplications } = mergedResolvers;
+  const apiCommands = useMemo(
+    () => (applicationCommandsProp !== undefined ? applicationCommandsProp : getApplicationCommands?.()),
+    [applicationCommandsProp, getApplicationCommands],
+  );
+  const apiApplications = useMemo(
+    () => (applicationsProp !== undefined ? applicationsProp : getApplications?.()),
+    [applicationsProp, getApplications],
+  );
+  const commandsEnabled = type.commands?.enabled === true;
+  const applicationCommands = useMemo(
+    () =>
+      commandsEnabled
+        ? {
+            store: commandStore,
+            commands: buildApplicationCommands(apiCommands ?? []),
+            sections: (apiApplications ?? []).map(buildApplicationCommandSection),
+            loading: applicationCommandsLoading,
+          }
+        : null,
+    [apiApplications, apiCommands, applicationCommandsLoading, commandStore, commandsEnabled],
+  );
   const context = useMemo<EditorContextValue>(
     () => ({
       guildId,
       channelId,
-      resolvers: resolvers != null ? { ...parentResolvers, ...resolvers } : parentResolvers,
+      resolvers: mergedResolvers,
       rules,
       highlightCode,
+      applicationCommands,
     }),
-    [guildId, channelId, parentResolvers, resolvers, rules, highlightCode],
+    [guildId, channelId, mergedResolvers, rules, highlightCode, applicationCommands],
   );
+  useSyncExternalStore(commandStore.subscribe, commandStore.getVersion);
+  const activeCommand = commandsEnabled ? commandStore.getActiveCommand() : null;
+  const activeCommandSection = commandsEnabled ? commandStore.getActiveCommandSection() : null;
+  const discoveryRef = useRef<ApplicationCommandDiscoveryHandle>(null);
+  const [focused, setFocused] = useState(false);
 
   // Text and rich value travel together like the client's draft; a new `value` from the parent becomes lines
   // (the editor turns its mentions into pills).
@@ -206,12 +292,24 @@ export const ChannelTextArea = ({
   const clear = useCallback(() => handleChange('', toRichValue('')), [handleChange]);
 
   const handleSubmit = useCallback(
-    async (text: string) => {
+    async (text: string, command?: ApplicationCommand | null, values?: CommandOptionValues) => {
       if (submitting || onSubmit == null) return;
       if (text.trim() === '' && !type.submit?.allowEmptyMessage) return;
       setSubmitting(true);
       try {
-        const result = await onSubmit(text);
+        const submitCommand =
+          command != null
+            ? {
+                command,
+                section: commandStore.getActiveCommandSection(),
+                commandOptionValues: values ?? {},
+                options: toInteractionOptions(command, values ?? {}, (name) => {
+                  const text = values?.[name]?.map((part) => ('text' in part ? part.text : '')).join('') ?? '';
+                  return commandStore.getAutocompleteChoices(name, text.trim().toLocaleLowerCase());
+                }),
+              }
+            : null;
+        const result = await onSubmit(text, submitCommand);
         const shouldClear = result !== false && (typeof result !== 'object' || result.shouldClear !== false);
         if (shouldClear && type.submit?.clearOnSubmit) clear();
         if (typeof result === 'object' && result.shouldRefocus) editorRef.current?.focus();
@@ -219,7 +317,7 @@ export const ChannelTextArea = ({
         setSubmitting(false);
       }
     },
-    [clear, onSubmit, submitting, type.submit],
+    [clear, commandStore, onSubmit, submitting, type.submit],
   );
 
   const handleResize = useCallback(
@@ -236,7 +334,17 @@ export const ChannelTextArea = ({
   const showDisabledStyles = disabled || (submitting && type.submit?.useDisabledStylesOnSubmit === true);
   const isEdit = type === ChatInputTypes.EDIT;
   const attachButton =
-    disabled || !type.attachments ? null : renderAttachButton != null ? (
+    activeCommand != null ? (
+      renderApplicationCommandIcon != null ? (
+        renderApplicationCommandIcon(activeCommand, activeCommandSection, styles.attachButton)
+      ) : (
+        <ApplicationCommandIcon
+          className={styles.attachButton}
+          command={activeCommand}
+          section={activeCommandSection}
+        />
+      )
+    ) : disabled || !type.attachments ? null : renderAttachButton != null ? (
       renderAttachButton(styles.attachButton)
     ) : (
       <AttachButton className={styles.attachButton} />
@@ -248,7 +356,23 @@ export const ChannelTextArea = ({
     showRemainingCharsAfterCount,
     canUseIncreasedMessageLength,
   });
-  const showCharacterCount = !disabled && type.showCharacterCount === true;
+  const showCharacterCount = !disabled && type.showCharacterCount === true && activeCommand == null;
+  // The client always has its built-in commands to show; without them an input with no commands shows no picker.
+  const showDiscovery =
+    applicationCommands != null &&
+    (applicationCommands.commands.length > 0 || applicationCommands.loading) &&
+    focused &&
+    textValue === '/';
+  const commandBar =
+    activeCommand != null ? (
+      <ApplicationCommandBar
+        activeCommand={activeCommand}
+        activeOption={commandStore.getActiveOption()}
+        optionStates={commandStore.getOptionStates()}
+        onClose={() => commandStore.setActiveCommand({ command: null })}
+      />
+    ) : null;
+  const hasFloatingBar = !(inline || flush || guildId == null || type !== ChatInputTypes.NORMAL);
   const buttons =
     renderButtons != null ? (
       renderButtons()
@@ -293,14 +417,20 @@ export const ChannelTextArea = ({
             [styles.error]: error != null,
           })}
         >
-          {inline || flush || guildId == null || type !== ChatInputTypes.NORMAL ? null : (
+          {hasFloatingBar ? (
             // The new member action bar's slot (empty for members).
             <div className={styles.floatingBars} />
-          )}
+          ) : null}
+          {commandBar != null && !inline && !flush ? (
+            <div className={styles.stackedBars}>
+              <div>{commandBar}</div>
+            </div>
+          ) : null}
           <div
             ref={scrollerRef}
             className={clsx(innerClassName, styles.scrollableContainer, {
               [styles.themedBackground]: !disableThemedBackground,
+              [styles.hasStackedBar]: commandBar != null && !inline && !flush,
             })}
           >
             <div
@@ -351,19 +481,35 @@ export const ChannelTextArea = ({
                   onSubmit={handleSubmit}
                   onPaste={onPaste}
                   onResize={handleResize}
-                  onFocus={onFocus}
-                  onBlur={onBlur}
+                  onSubmitFailure={() => editorRef.current?.focus()}
+                  onFocus={(event) => {
+                    setFocused(true);
+                    onFocus?.(event);
+                  }}
+                  onBlur={(event) => {
+                    setFocused(false);
+                    onBlur?.(event);
+                  }}
                   onKeyDown={onKeyDown}
-                  onTab={() => autocompleteRef.current?.onTabOrEnter(false) ?? false}
-                  onEnter={() => autocompleteRef.current?.onTabOrEnter(true) ?? false}
+                  onTab={() =>
+                    (showDiscovery && discoveryRef.current?.onTabOrEnter(false)) ||
+                    (autocompleteRef.current?.onTabOrEnter(false) ?? false)
+                  }
+                  onEnter={() =>
+                    (showDiscovery && discoveryRef.current?.onTabOrEnter(true)) ||
+                    (autocompleteRef.current?.onTabOrEnter(true) ?? false)
+                  }
                   onSpace={() => autocompleteRef.current?.onSpace() ?? false}
-                  moveSelection={(delta) => autocompleteRef.current?.onMoveSelection(delta) ?? false}
+                  moveSelection={(delta) =>
+                    (showDiscovery && discoveryRef.current?.onMoveSelection(delta)) ||
+                    (autocompleteRef.current?.onMoveSelection(delta) ?? false)
+                  }
                   maybeShowAutocomplete={() => autocompleteRef.current?.onMaybeShowAutocomplete()}
                   hideAutocomplete={() => autocompleteRef.current?.onHideAutocomplete()}
-                  aria-controls={popup.id ?? undefined}
                   aria-haspopup="listbox"
                   aria-expanded={popup.id !== null || undefined}
                   aria-activedescendant={popup.activeDescendant ?? undefined}
+                  aria-controls={popup.id ?? undefined}
                   aria-invalid={textValue.length > maxCharacterCount}
                   aria-describedby={ariaDescribedBy}
                   aria-labelledby={ariaLabelledBy ?? (accessibilityLabel != null ? undefined : undefined)}
@@ -374,6 +520,7 @@ export const ChannelTextArea = ({
               <div className={styles.hiddenAppLauncherAnchor} />
             </div>
           </div>
+          {showDiscovery ? <ApplicationCommandDiscovery ref={discoveryRef} commands={applicationCommands} /> : null}
           <Autocomplete
             ref={autocompleteRef}
             editorRef={editorRef}
@@ -381,6 +528,8 @@ export const ChannelTextArea = ({
             textValue={textValue}
             targetRef={containerRef}
             editorHeight={editorHeight}
+            editorScrollerRef={scrollerRef}
+            barsHeight={hasFloatingBar ? 40 : 0}
             onPopupChange={setPopup}
           />
           {showCharacterCount ? (

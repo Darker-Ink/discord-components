@@ -4,7 +4,7 @@
 //   node scripts/compare-slate.mjs [<fixture>] [--theme light|dark|darker|midnight|all] [--dom] [--out dir]
 //
 // Fixtures live in scripts/fixtures/slate/<fixture>.json (`"sample": true` adds the users, roles, channels and emoji
-// of _sample.json to its data):
+// of _sample.json to its data, `"commands": true` the slash commands of _commands.json):
 //   { "data": { "type": "NORMAL", "value": "", "placeholder": "…", users, roles, channels, emojis, emoji_urls… },
 //     "steps": [ { "click": true } | { "type": "text" } | { "press": "Shift+Enter" } | { "paste": "text" }
 //                | { "wait": ms } | { "hover": "<selector>" } ] }
@@ -184,6 +184,7 @@ for (const name of names) {
   const read = (file) => JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8').replaceAll('{{assets}}', assets));
   const fixture = read(`${name}.json`);
   if (fixture.sample) fixture.data = { ...read('_sample.json'), ...fixture.data };
+  if (fixture.commands) fixture.data = { ...read('_commands.json'), ...fixture.data };
   console.log(`# slate/${name}`);
   for (const theme of themes) {
     const ref = await captureRef(fixture, theme);

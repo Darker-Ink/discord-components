@@ -324,7 +324,7 @@ const sectionName = (descriptor: EmojiPickerSectionDescriptor, i18n: EmojiPicker
 };
 
 // Updates the active category as the list scrolls (the client's `useActiveCategoryOnScroll`).
-const useActiveCategoryOnScroll = ({
+export const useActiveCategoryOnScroll = ({
   activeCategoryIndex,
   listRef,
   isScrolling,

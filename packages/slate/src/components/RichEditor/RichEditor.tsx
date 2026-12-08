@@ -247,7 +247,7 @@ const renderDefaultLeaf = (editor: DiscordEditor, props: RenderLeafProps) => {
       .join(' ');
     style = leaf.ansiStyle as React.CSSProperties | undefined;
     className = clsx(className, { [decorationStyles.syntaxOverride]: leaf.text === '||' || leaf.text === '\\' });
-  } else spellCheck = undefined;
+  }
   className = clsx(className, { [inlineStyles.emptyText]: text.text === '' });
   return (
     <span {...attributes} className={className} style={style} spellCheck={spellCheck}>

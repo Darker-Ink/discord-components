@@ -1,0 +1,19 @@
+{
+  "sample": true,
+  "commands": true,
+  "data": { "offsetTop": 440 },
+  "steps": [
+    { "click": true },
+    { "type": "/ban" },
+    { "wait": 400 },
+    { "press": "Enter" },
+    { "wait": 400 },
+    { "type": "@wu" },
+    { "wait": 400 },
+    { "press": "Enter" },
+    { "wait": 400 },
+    { "press": "End" },
+    { "type": " " },
+    { "wait": 600 }
+  ]
+}

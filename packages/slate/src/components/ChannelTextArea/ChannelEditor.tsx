@@ -11,10 +11,24 @@ import {
 } from 'react';
 import clsx from 'clsx';
 import type { BaseSelection, Descendant, Editor, NodeEntry } from 'slate';
-import { ReactEditor } from '../../slate-react';
+import { ReactEditor, type RenderElementProps } from '../../slate-react';
 import type { ChatInputType } from '../../chatInputTypes';
 import { WORD_SEPARATOR_RE } from '../../core/constants';
 import type { EditorContextValue } from '../../core/context';
+import type { ApplicationCommand, CommandOptionValues, CommandOptionValuePart } from '../../core/applicationCommands';
+import {
+  getCommandBlock,
+  getCommandOptionNames,
+  getCommandOptionValue,
+  getCommandOptionValues,
+  getSelectedCommandOption,
+} from '../../core/applicationCommandEditor';
+import {
+  clearApplicationCommand,
+  getOptionValidationContext,
+  validateAllCommandOptions,
+} from '../../core/plugins/withApplicationCommands';
+import { validateCommandOption, ApplicationCommandOptionType } from '../../core/applicationCommands';
 import { createEditor } from '../../core/createEditor';
 import { decorateCodeBlock, decorateMarkdown } from '../../core/decorations';
 import { HistoryUtils } from '../../core/history';
@@ -22,10 +36,15 @@ import { matchesModifiers } from '../../core/plugins/withKeyboard';
 import { isSelectionInCodeBlock } from '../../core/plugins/withCodeBlocks';
 import { updateMentions } from '../../core/plugins/withMentions';
 import { toTextValue } from '../../core/serialize';
-import { EditorUtils, PathUtils, RangeUtils, SelectionUtils, TextUtils } from '../../core/slateUtils';
+import { EditorUtils, NodeUtils, PathUtils, RangeUtils, SelectionUtils, TextUtils } from '../../core/slateUtils';
 import { SlateTransforms } from '../../core/transforms';
 import type { DiscordEditor, RichValue } from '../../core/types';
 import { RichEditor } from '../RichEditor/RichEditor';
+import {
+  decorateApplicationCommand,
+  renderApplicationCommandElement,
+  renderApplicationCommandLeaf,
+} from './ApplicationCommandElements';
 import styles from './ChannelEditor.module.css';
 
 const AUTOCOMPLETE_PREFIXES = ['+:', '@', '#', ':', '/'].sort((a, b) => b.length - a.length);
@@ -58,6 +77,11 @@ export interface ChannelEditorHandle {
   blur: () => void;
   getCurrentWord: () => CurrentWord;
   getFirstText: () => string;
+  /** The option pill the caret is in. */
+  getCurrentCommandOption: () => string | null;
+  /** The value of the option pill the caret is in. */
+  getCurrentCommandOptionValue: () => CommandOptionValuePart[];
+  getCommandOptionValues: () => CommandOptionValues;
   /** Inserts text at the caret; `rawText` (message syntax, e.g. `<@id>`) wins when styles are on. */
   insertText: (text: string, rawText?: string | null, addSpace?: boolean) => void;
   /** Replaces the word being typed with an autocomplete result. */
@@ -104,7 +128,10 @@ export interface ChannelEditorProps {
   moveSelection?: (delta: number) => boolean;
   maybeShowAutocomplete?: () => void;
   hideAutocomplete?: () => void;
-  onSubmit?: (value: string) => void;
+  /** The text, and the picked command with its option values when there is one. */
+  onSubmit?: (value: string, command?: ApplicationCommand | null, commandOptionValues?: CommandOptionValues) => void;
+  /** Sending was refused (a command option is missing or invalid). */
+  onSubmitFailure?: () => void;
   'aria-owns'?: string;
   'aria-expanded'?: boolean;
   'aria-haspopup'?: React.AriaAttributes['aria-haspopup'];
@@ -163,6 +190,7 @@ export const ChannelEditor = ({
   maybeShowAutocomplete,
   hideAutocomplete,
   onSubmit,
+  onSubmitFailure,
   ...aria
 }: ChannelEditorProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -195,6 +223,10 @@ export const ChannelEditor = ({
         changed = true;
       }
       if (selection != null && !SelectionUtils.isValid(editor, selection)) selection = undefined;
+      // A command block the store doesn't have (an old draft or a parent's value) goes back to plain text.
+      const block = getCommandBlock(editor);
+      if (block != null && block[0].command.id !== editor.context.applicationCommands?.store.getActiveCommand()?.id)
+        HistoryUtils.withMergedEntry(editor, () => clearApplicationCommand(editor, true, false));
       if ((changed || !SelectionUtils.isValid(editor, previousSelection)) && selection === undefined) {
         const end = EditorUtils.end(editor, []);
         selection = { anchor: end, focus: end };
@@ -235,6 +267,13 @@ export const ChannelEditor = ({
     });
   const editor = editorRef.current;
   editor.context = context;
+  const commandStore = context.applicationCommands?.store ?? null;
+
+  // The editor follows the picked command like the client's editor follows its command store.
+  useEffect(() => {
+    if (commandStore == null) return;
+    return commandStore.subscribe(() => editor.onChange());
+  }, [commandStore, editor]);
 
   useEffect(() => {
     if (editor.previewMarkdown !== previewMarkdown) {
@@ -243,15 +282,79 @@ export const ChannelEditor = ({
     }
   }, [editor, previewMarkdown]);
 
+  // Before sending a command, every option is validated and missing required options are added; the first one
+  // that needs a value gets the caret instead of sending.
   const submit = useCallback(() => {
+    const command = commandStore?.getActiveCommand() ?? null;
+    let values: CommandOptionValues | undefined;
+    if (commandStore != null && command != null && command.options != null) {
+      const validated = validateAllCommandOptions(editor, commandStore, command, false);
+      values = validated.values;
+      const failed = getCommandOptionNames(editor)
+        .filter((name) => !validated.results[name].success)
+        .map((name) => (command.options ?? []).find((option) => option.name === name)!);
+      for (const option of command.options)
+        if (option.required && !(option.name in validated.values)) {
+          SlateTransforms.insertCommandOption(editor, option);
+          failed.push(option);
+        }
+      if (failed.length > 0) {
+        SlateTransforms.selectCommandOption(editor, failed[0].name);
+        onSubmitFailure?.();
+        return;
+      }
+    }
     onSubmit?.(
       toTextValue(EditorUtils.richValue(editor), {
         mode: 'raw',
         ignoreTrailingEmptyNodes: true,
         resolvers: editor.context.resolvers,
       }),
+      command,
+      values,
     );
-  }, [editor, onSubmit]);
+  }, [commandStore, editor, onSubmit, onSubmitFailure]);
+
+  // Choosing a value for an option that takes a pick (not free text) replaces the option's value, validates it
+  // and moves on to the next option.
+  const isPickOption = useCallback(
+    (element: { optionName: string }) => {
+      const option = commandStore?.getActiveCommand()?.options?.find((entry) => entry.name === element.optionName);
+      return (
+        option != null &&
+        (option.type !== ApplicationCommandOptionType.STRING || option.choices != null || option.autocomplete === true)
+      );
+    },
+    [commandStore],
+  );
+  const validateSelectedOption = useCallback(
+    (optionName: string) => {
+      const command = commandStore?.getActiveCommand();
+      const option = command?.options?.find((entry) => entry.name === optionName);
+      if (commandStore == null || option == null) return;
+      const entry = getCommandBlock(editor)?.[0].children.find(
+        (child) => (child as { optionName?: string }).optionName === optionName,
+      );
+      if (entry == null) return;
+      const content = getCommandOptionValue(editor, option, entry as never);
+      commandStore.updateOptions({
+        [optionName]: {
+          lastValidationResult: validateCommandOption({
+            option,
+            content,
+            allowEmptyValues: false,
+            context: getOptionValidationContext(
+              editor,
+              commandStore,
+              optionName,
+              content.map((part) => ('text' in part ? part.text : '')).join(''),
+            ),
+          }),
+        },
+      });
+    },
+    [commandStore, editor],
+  );
 
   const getCurrentWord = useCallback((): CurrentWord => {
     const selection = editor.selection;
@@ -262,9 +365,15 @@ export const ChannelEditor = ({
       isSelectionInCodeBlock(editor)
     )
       return { word: null, isAtStart: false };
-    const [, blockPath] = EditorUtils.node(editor, PathUtils.parent(selection.anchor.path));
+    const [block, blockPath] = EditorUtils.node(editor, PathUtils.parent(selection.anchor.path));
     let [node, path] = EditorUtils.node(editor, selection.anchor.path);
     let offset = selection.anchor.offset;
+    // In the command's name, the word is everything before the caret.
+    if (!PathUtils.hasPrevious(path) && TextUtils.isText(node)) {
+      const before = node.text.substring(0, offset);
+      if (NodeUtils.isType(block, 'applicationCommand') && offset < block.command.displayName.length + 2)
+        return { word: before, isAtStart: true };
+    }
     let before = '';
     let atStart = false;
     for (;;) {
@@ -313,17 +422,52 @@ export const ChannelEditor = ({
       },
       getCurrentWord,
       getFirstText: () => EditorUtils.getFirstText(editor)?.text ?? '',
+      getCurrentCommandOption: () => getSelectedCommandOption(editor)?.[0].optionName ?? null,
+      getCurrentCommandOptionValue() {
+        const selected = getSelectedCommandOption(editor);
+        if (selected == null) return [];
+        const option = commandStore
+          ?.getActiveCommand()
+          ?.options?.find((entry) => entry.name === selected[0].optionName);
+        return option == null ? [] : getCommandOptionValue(editor, option, selected[0]);
+      },
+      getCommandOptionValues() {
+        const command = commandStore?.getActiveCommand();
+        return command == null ? {} : getCommandOptionValues(editor, command);
+      },
       insertText(text, rawText = null, addSpace = false) {
-        HistoryUtils.withSingleEntry(editor, () => insertRawOrPlain(editor, text, rawText, addSpace));
+        HistoryUtils.withSingleEntry(editor, () => {
+          const selected = getSelectedCommandOption(editor);
+          const pick = selected != null && isPickOption(selected[0]);
+          let space = addSpace;
+          if (rawText != null && pick) {
+            SlateTransforms.removeInlineChildren(editor, selected);
+            space = false;
+          }
+          insertRawOrPlain(editor, text, rawText, space);
+          if (rawText != null && pick) {
+            validateSelectedOption(selected[0].optionName);
+            SlateTransforms.selectNextCommandOption(editor);
+          }
+        });
       },
       insertAutocomplete(text, rawText = null, { addSpace = true, replaceFullWord = false } = {}) {
         HistoryUtils.withSingleEntry(editor, () => {
-          const { word, fullWord } = getCurrentWord();
-          if (word != null && word.length > 0)
-            SlateTransforms.delete(editor, { distance: word.length, unit: 'character', reverse: true });
-          if (replaceFullWord && word != null && fullWord != null && fullWord.length - word.length > 0)
-            SlateTransforms.delete(editor, { distance: fullWord.length - word.length, unit: 'character' });
-          insertRawOrPlain(editor, text, rawText, addSpace);
+          const selected = getSelectedCommandOption(editor);
+          const pick = selected != null && isPickOption(selected[0]);
+          let space = addSpace;
+          if (pick) {
+            SlateTransforms.removeInlineChildren(editor, selected);
+            space = false;
+          } else {
+            const { word, fullWord } = getCurrentWord();
+            if (word != null && word.length > 0)
+              SlateTransforms.delete(editor, { distance: word.length, unit: 'character', reverse: true });
+            if (replaceFullWord && word != null && fullWord != null && fullWord.length - word.length > 0)
+              SlateTransforms.delete(editor, { distance: fullWord.length - word.length, unit: 'character' });
+          }
+          insertRawOrPlain(editor, text, rawText, space);
+          if (pick) SlateTransforms.selectNextCommandOption(editor);
         });
       },
       insertEmoji({ emoji, addSpace = false }) {
@@ -338,7 +482,7 @@ export const ChannelEditor = ({
         });
       },
     }),
-    [editor, submit, getCurrentWord],
+    [editor, submit, getCurrentWord, commandStore, isPickOption, validateSelectedOption],
   );
 
   // The editor is absolutely positioned inside its container, so the container follows its height.
@@ -404,6 +548,13 @@ export const ChannelEditor = ({
             event.stopPropagation();
             return;
           }
+          if (commandStore?.getActiveCommand() != null) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (event.shiftKey) SlateTransforms.selectPreviousCommandOption(editor);
+            else SlateTransforms.selectNextCommandOption(editor);
+            return;
+          }
           break;
         case 'Enter':
           if (matchesModifiers(event, {}) && onEnter?.(event)) {
@@ -442,6 +593,7 @@ export const ChannelEditor = ({
     },
     [
       allowNewLines,
+      commandStore,
       disableEnterToSubmit,
       editor,
       hideAutocomplete,
@@ -486,8 +638,16 @@ export const ChannelEditor = ({
   }, [editor, value, updateState]);
 
   const decorate = useCallback(
-    (entry: NodeEntry) => [...decorateMarkdown(editor, entry), ...decorateCodeBlock(editor, entry)],
+    (entry: NodeEntry) => [
+      ...decorateMarkdown(editor, entry),
+      ...decorateCodeBlock(editor, entry),
+      ...decorateApplicationCommand(editor, entry),
+    ],
     [editor],
+  );
+  const renderExtraElement = useCallback(
+    (props: RenderElementProps) => renderApplicationCommandElement(editor, commandStore, props),
+    [commandStore, editor],
   );
 
   return (
@@ -509,6 +669,8 @@ export const ChannelEditor = ({
         onKeyDown={handleKeyDown}
         onKeyUp={onKeyUp}
         decorate={decorate}
+        renderExtraElement={renderExtraElement}
+        renderExtraLeaf={renderApplicationCommandLeaf}
         aria-required={required}
         {...aria}
       />

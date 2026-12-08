@@ -120,6 +120,23 @@ export interface HostInlineVoidElement {
   children: VoidChildren;
 }
 
+/** The first line once a command is picked: `/name` followed by its option pills. */
+export interface ApplicationCommandElement {
+  type: 'applicationCommand';
+  command: { id: string; name: string; displayName: string };
+  children: Descendant[];
+}
+
+/** An option of the picked command: its name as a key and the value typed into it. */
+export interface ApplicationCommandOptionElement {
+  type: 'applicationCommandOption';
+  optionName: string;
+  optionDisplayName: string;
+  optionType: number;
+  error?: boolean;
+  children: Descendant[];
+}
+
 export type InlineVoidElement =
   | EmojiElement
   | CustomEmojiElement
@@ -134,9 +151,9 @@ export type InlineVoidElement =
   | GameMentionElement
   | HostInlineVoidElement;
 
-export type BlockElement = LineElement | BlockQuoteElement;
+export type BlockElement = LineElement | BlockQuoteElement | ApplicationCommandElement;
 
-export type RichElement = BlockElement | InlineVoidElement;
+export type RichElement = BlockElement | InlineVoidElement | ApplicationCommandOptionElement;
 
 export type RichElementType = RichElement['type'];
 

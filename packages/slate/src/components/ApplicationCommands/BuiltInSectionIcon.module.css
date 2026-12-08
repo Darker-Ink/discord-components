@@ -1,0 +1,25 @@
+.icon {
+  color: var(--interactive-text-default);
+}
+.wrapper {
+  border-radius: 8px;
+  transition: background-color 0.1s ease-in-out;
+}
+.selectable:hover {
+  background-color: var(--interactive-background-hover);
+}
+.selectable:hover .icon {
+  color: var(--interactive-text-hover);
+}
+.selected,
+.selected:hover {
+  background-color: var(--background-base-low);
+}
+.selected .icon,
+.selected:hover .icon {
+  color: var(--interactive-text-active);
+}
+:global(.theme-light) .selected .icon,
+:global(.theme-light) .selected:hover .icon {
+  color: var(--primary-500);
+}

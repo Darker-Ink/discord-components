@@ -193,7 +193,7 @@ export const ElementUtils = {
    * Tokenizes a block's text with the chat's markdown rules. `forDecorations` uses the rule set without inline
    * objects (mentions and emoji are already voids); the mention plugin parses with them to find what to convert.
    */
-  markdown(editor: Editor, element: BlockElement, forDecorations?: boolean): MarkdownResult {
+  markdown(editor: Editor, element: BlockElement | Element, forDecorations?: boolean): MarkdownResult {
     const wasInCodeBlock = element.type === 'line' && element.codeBlockState?.wasInCodeBlock === true;
     const serializedChildren = ElementUtils.serializeMarkdownChildren(element);
     return {

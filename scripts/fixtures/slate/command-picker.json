@@ -1,0 +1,6 @@
+{
+  "sample": true,
+  "commands": true,
+  "data": { "offsetTop": 440 },
+  "steps": [{ "click": true }, { "type": "/" }, { "wait": 600 }]
+}

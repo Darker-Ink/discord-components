@@ -6,19 +6,28 @@ import {
   ChatInputTypes,
   type ChannelTextAreaHandle,
   type ChatInputTypeName,
+  type SubmitCommand,
 } from '@discord-mana/slate';
 import type { Controls, StoryGroup } from '../../types';
-import { SAMPLE_EDITOR_DATA, createEditorResolvers, type EditorFixtureData } from './text-area-data';
+import {
+  SAMPLE_COMMAND_DATA,
+  SAMPLE_EDITOR_DATA,
+  createEditorResolvers,
+  type EditorFixtureData,
+} from './text-area-data';
 
 // Fixtures shared with scripts/compare-slate.mjs: the same data renders Discord's chat input there.
 interface SlateFixture {
   sample?: boolean;
+  commands?: boolean;
   data: EditorFixtureData & {
     type?: ChatInputTypeName;
     value?: string;
     placeholder?: string;
     disabled?: boolean;
     maxCharacterCount?: number;
+    /** Room above the input for the command picker. */
+    offsetTop?: number;
   };
 }
 
@@ -36,13 +45,22 @@ const fileName = (file: string) =>
     .replace(/\.json$/, '');
 const sample = Object.entries(fixtureFiles).find(([file]) => fileName(file) === '_sample')?.[1] as unknown as
   EditorFixtureData | undefined;
+const commandData = Object.entries(fixtureFiles).find(([file]) => fileName(file) === '_commands')?.[1] as unknown as
+  EditorFixtureData | undefined;
 
 const fixtures = Object.fromEntries(
   Object.entries(fixtureFiles)
     .filter(([file]) => !fileName(file).startsWith('_'))
     .map(
       ([file, fixture]) =>
-        [`slate/${fileName(file)}`, withAssets({ ...(fixture.sample ? sample : null), ...fixture.data })] as const,
+        [
+          `slate/${fileName(file)}`,
+          withAssets({
+            ...(fixture.sample ? sample : null),
+            ...(fixture.commands ? commandData : null),
+            ...fixture.data,
+          }),
+        ] as const,
     )
     .sort(([a], [b]) => a.localeCompare(b)),
 ) as Record<string, SlateFixture['data']>;
@@ -84,7 +102,7 @@ const TextAreaFixture = ({ fixture }: { fixture: string }) => {
   if (data == null) return null;
   window.__slateValue ??= data.value ?? '';
   return (
-    <div style={{ width: '100%', maxWidth: 640 }}>
+    <div style={{ width: '100%', maxWidth: 640, paddingTop: data.offsetTop }}>
       <ChannelTextArea
         key={fixture}
         type={data.type ?? 'NORMAL'}
@@ -96,6 +114,8 @@ const TextAreaFixture = ({ fixture }: { fixture: string }) => {
         guildId={data.guild_id}
         channelId={data.channel_id}
         resolvers={resolvers}
+        applicationCommands={data.application_commands ?? null}
+        applications={data.applications ?? null}
         placeholder={data.placeholder ?? 'Message #general'}
         accessibilityLabel={data.placeholder ?? 'Message #general'}
         disabled={data.disabled ?? false}
@@ -154,6 +174,13 @@ const controls: Controls = {
     minValue: 1,
   },
   highlighted: { type: 'boolean', label: 'Highlighted', defaultValue: false },
+  commands: { type: 'boolean', label: 'Slash commands', defaultValue: true },
+  commandsLoading: {
+    type: 'boolean',
+    label: 'Commands loading',
+    hint: 'The command picker shows placeholder rows',
+    defaultValue: false,
+  },
 };
 
 interface ChatInputStoryProps {
@@ -164,7 +191,12 @@ interface ChatInputStoryProps {
   previewMarkdown: boolean;
   maxCharacterCount: number;
   highlighted: boolean;
+  commands: boolean;
+  commandsLoading: boolean;
 }
+
+// What a sent command looks like: its name and the options' values as the API's interaction options.
+const describeCommand = ({ command, options }: SubmitCommand) => `/${command.displayName} ${JSON.stringify(options)}`;
 
 const ChatInputStory = ({
   type,
@@ -174,23 +206,30 @@ const ChatInputStory = ({
   previewMarkdown,
   maxCharacterCount,
   highlighted,
+  commands,
+  commandsLoading,
 }: ChatInputStoryProps) => {
-  const resolvers = useMemo(() => createEditorResolvers(SAMPLE_EDITOR_DATA), []);
+  const resolvers = useMemo(() => createEditorResolvers({ ...SAMPLE_EDITOR_DATA, ...SAMPLE_COMMAND_DATA }), []);
   const [text, setText] = useState(value);
   const [sent, setSent] = useState<string[]>([]);
   const buttons = useStoryInputButtons(type, disabled);
   return (
-    <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 280 }}>
+    <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 440 }}>
       <ChannelTextArea
         {...buttons}
         key={value}
         type={type}
         defaultValue={value}
         onChange={setText}
-        onSubmit={(message) => setSent((previous) => [...previous, message])}
+        onSubmit={(message, command) =>
+          setSent((previous) => [...previous, command != null ? describeCommand(command) : JSON.stringify(message)])
+        }
         guildId={SAMPLE_EDITOR_DATA.guild_id}
         channelId={SAMPLE_EDITOR_DATA.channel_id}
         resolvers={resolvers}
+        applicationCommands={commands ? SAMPLE_COMMAND_DATA.application_commands : null}
+        applications={commands ? SAMPLE_COMMAND_DATA.applications : null}
+        applicationCommandsLoading={commandsLoading}
         placeholder={placeholder}
         disabled={disabled}
         previewMarkdown={previewMarkdown}
@@ -202,7 +241,7 @@ const ChatInputStory = ({
       </Text>
       {sent.map((message, index) => (
         <Text key={index} variant="mono-md/normal">
-          sent: {JSON.stringify(message)}
+          sent: {message}
         </Text>
       ))}
     </div>
@@ -257,7 +296,7 @@ const group: StoryGroup = {
       id: 'chat-input',
       component: ChatInputStory,
       controls,
-      docs: 'The chat bar: type markdown, @mentions, #channels and :emoji:. The value is message text (`<@id>`, `<:name:id>`).',
+      docs: 'The chat bar: type markdown, @mentions, #channels, :emoji: and /commands. The value is message text (`<@id>`, `<:name:id>`); a sent command also comes with its options.',
     },
     {
       name: 'Edit Message',

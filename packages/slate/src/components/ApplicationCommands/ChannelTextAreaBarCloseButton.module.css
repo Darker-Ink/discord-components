@@ -1,0 +1,15 @@
+.closeButton {
+  color: var(--interactive-text-default);
+  cursor: pointer;
+  flex: 0 0 auto;
+  line-height: 0;
+  padding-block: 8px;
+  padding-inline: var(--space-12);
+}
+.closeButton:hover {
+  color: var(--interactive-text-hover);
+}
+.closeIcon {
+  height: 16px;
+  width: 16px;
+}

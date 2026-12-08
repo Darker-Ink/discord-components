@@ -6,6 +6,7 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -15,6 +16,8 @@ import { animated, useSpring } from '@react-spring/web';
 import { AccessibilityPreferencesContext, Clickable, Popout, Tooltip, useTransition } from '@discord-mana/components';
 import { PlusLargeIcon, SendMessageIcon } from '@discord-mana/icons';
 import type { ChatInputType } from '../../chatInputTypes';
+import { ApplicationCommandOptionType } from '../../core/applicationCommands';
+import { useEditorContext } from '../../core/context';
 import attachStyles from './AttachButton.module.css';
 import buttonStyles from './ChannelTextAreaButton.module.css';
 import styles from './ChannelTextArea.module.css';
@@ -23,6 +26,9 @@ import giftStyles from './GiftButton.module.css';
 import appLauncherStyles from './AppLauncherButton.module.css';
 import lottieStyles from './LottieIcon.module.css';
 import sendStyles from './sendButton.module.css';
+
+const noSubscribe = () => () => {};
+const noVersion = () => 0;
 
 /** The class the client's expression picker positions against. */
 const EXPRESSION_PICKER_BUTTON = 'expression-picker-chat-input-button';
@@ -532,10 +538,17 @@ export const ChannelTextAreaButtons = memo(
   }: ChannelTextAreaButtonsProps) => {
     const emojiPickerId = usePickerId();
     const emojiButtonRef = useRef<HTMLElement>(null);
+    // While a command is picked only the emoji button stays, and only while an option that takes text is active.
+    const commandStore = useEditorContext().applicationCommands?.store;
+    useSyncExternalStore(commandStore?.subscribe ?? noSubscribe, commandStore?.getVersion ?? noVersion);
+    const activeCommand = type.commands?.enabled ? (commandStore?.getActiveCommand() ?? null) : null;
+    const activeOption = commandStore?.getActiveOption() ?? null;
+    const commandAllowsEmoji =
+      activeCommand == null || (activeOption != null && activeOption.type !== ApplicationCommandOptionType.ATTACHMENT);
     const buttons: ReactNode[] = [];
-    if (type.gifts?.button != null && showGiftButton && !disabled)
+    if (type.gifts?.button != null && showGiftButton && !disabled && activeCommand == null)
       buttons.push(<GiftButton key="gift" onClick={onGiftClick} />);
-    if (type.gifs?.button != null && showAllButtons && !disabled)
+    if (type.gifs?.button != null && showAllButtons && !disabled && activeCommand == null)
       buttons.push(
         <LottieButton
           key="gif"
@@ -545,7 +558,7 @@ export const ChannelTextAreaButtons = memo(
           onClick={onGifClick}
         />,
       );
-    if (type.stickers?.button != null && showAllButtons && !disabled)
+    if (type.stickers?.button != null && showAllButtons && !disabled && activeCommand == null)
       buttons.push(
         <LottieButton
           key="sticker"
@@ -555,7 +568,7 @@ export const ChannelTextAreaButtons = memo(
           onClick={onStickerClick}
         />,
       );
-    if (type.emojis?.button != null && !disabled)
+    if (type.emojis?.button != null && !disabled && commandAllowsEmoji)
       buttons.push(
         <div key="emoji" className={clsx(EXPRESSION_PICKER_BUTTON, styles.buttonContainer)}>
           {onEmojiClick == null && renderEmojiPicker != null ? (
@@ -589,7 +602,7 @@ export const ChannelTextAreaButtons = memo(
           )}
         </div>,
       );
-    if (showAppLauncher && type.commands?.enabled)
+    if (showAppLauncher && type.commands?.enabled && activeCommand == null)
       buttons.push(<AppLauncherButton key="appLauncher" onClick={onAppLauncherClick} />);
     if (type.submit?.button != null && (type.submit.ignorePreference || showSubmitButton))
       buttons.push(<SendButton key="submit" onClick={onSubmit} disabled={disabled || isEmpty} />);

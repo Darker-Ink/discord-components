@@ -1,10 +1,13 @@
-// Renders Discord's chat input (ChannelTextAreaContainer, module 989161 Ay) the way the channel chat does: it
+// Renders Discord's chat input (ChannelTextAreaContainer, module 255397 Ay, 989161 in older builds) the way the channel chat does: it
 // keeps the text and rich value in state (as the draft store would) and passes them back in. Stores the
 // gateway would fill are patched from the fixture: users (287809), roles (317525), channels (734057), the
 // server (71393), custom emoji (121681), permissions (576705, everything allowed), and emoji image URLs.
 async (ref, data) => {
+  // Build 688118 moved the container into 255397; older builds have it in 989161.
+  await window.__ref.loadClosure(['255397']);
+  const containerId = window.__ref.modules['255397'] != null ? '255397' : '989161';
   await ref.boot([
-    '989161',
+    containerId,
     '316576',
     '355622',
     '95701',
@@ -20,6 +23,9 @@ async (ref, data) => {
     '696451',
     '808728',
     '857071',
+    '664929',
+    '742287',
+    '866665',
   ]);
   const h = ref.React.createElement;
   const req = ref.req;
@@ -49,6 +55,8 @@ async (ref, data) => {
   }
   const getUser = UserStore.getUser.bind(UserStore);
   UserStore.getUser = (id) => users.get(id) ?? getUser(id);
+  const getUsers = UserStore.getUsers.bind(UserStore);
+  UserStore.getUsers = () => ({ ...getUsers(), ...Object.fromEntries(users) });
   const RoleStore = req('317525').A;
   const roles = (data.roles ?? []).map((role) => ({
     ...role,
@@ -74,8 +82,11 @@ async (ref, data) => {
   }
   const GuildMemberStore = req('696451').Ay;
   const getMembers = GuildMemberStore.getMembers.bind(GuildMemberStore);
+  // Members who joined (the mention search skips pending members and those without a join date).
   GuildMemberStore.getMembers = (guildId) =>
-    guildId === data.guild_id ? [...users.keys()].map((userId) => ({ userId, guildId })) : getMembers(guildId);
+    guildId === data.guild_id
+      ? [...users.keys()].map((userId) => ({ userId, guildId, joinedAt: '2020-01-01T00:00:00.000Z', isPending: false }))
+      : getMembers(guildId);
   const GuildChannelStore = req('808728').A;
   const getDisambiguations = GuildChannelStore.getTextChannelNameDisambiguations.bind(GuildChannelStore);
   GuildChannelStore.getTextChannelNameDisambiguations = (guildId) =>
@@ -86,6 +97,19 @@ async (ref, data) => {
             .map((c) => [c.id, { id: c.id, name: c.name }]),
         )
       : getDisambiguations(guildId);
+  // The `#` search reads the server's selectable (text) and vocal channels.
+  const getGuildChannels = GuildChannelStore.getChannels.bind(GuildChannelStore);
+  GuildChannelStore.getChannels = (guildId) => {
+    if (guildId !== data.guild_id) return getGuildChannels(guildId);
+    const entries = [...channels.values()].map((c) => ({ channel: c, comparator: c.position ?? 0 }));
+    return {
+      id: guildId,
+      SELECTABLE: entries.filter(({ channel: c }) => c.type !== 2 && c.type !== 4 && c.type !== 13),
+      VOCAL: entries.filter(({ channel: c }) => c.type === 2 || c.type === 13),
+      4: entries.filter(({ channel: c }) => c.type === 4),
+      count: entries.length,
+    };
+  };
   // A member of the server (not previewing it).
   req('857071').A.isLurking = () => false;
   const PermissionStore = req('576705').A;
@@ -130,7 +154,49 @@ async (ref, data) => {
               : target[key],
     });
   };
-  const ChannelTextAreaContainer = req('989161').Ay;
+  // Slash commands: the server's command index as the gateway would send it, without the client's built-in
+  // commands (this input has none), with the applications' icons from the fixture.
+  if (data.application_commands != null) {
+    await window.__ref.loadClosure(['264322', '12115', '73153']);
+    const builtIns = window.__ref.modules['12115'];
+    if (req.c['12115'] == null)
+      window.__ref.modules['12115'] = (module, exports, require) =>
+        builtIns(
+          module,
+          exports,
+          new Proxy(require, {
+            get: (target, key) =>
+              key === 'd'
+                ? (target, definitions) => require.d(target, { ...definitions, Ez: () => () => [] })
+                : require[key],
+          }),
+        );
+    const getCurrentUser = UserStore.getCurrentUser.bind(UserStore);
+    const self = new User({ id: '1000000000000000099', username: 'me', discriminator: '0', avatar: null });
+    UserStore.getCurrentUser = () => getCurrentUser() ?? self;
+    req('12115').Ez = () => [];
+    const getApplicationIconURL = emojiUtils.getApplicationIconURL;
+    emojiUtils.getApplicationIconURL = (options) =>
+      data.application_icon_urls?.[options.id] ?? getApplicationIconURL(options);
+    // The index store only takes a response for an index it asked for, and refetches an index it doesn't have.
+    const IndexStore = req('264322').Ay;
+    IndexStore.indices[data.guild_id] = { serverVersion: '1', fetchState: { fetching: false } };
+    const userState = { serverVersion: '1', result: { sections: {}, version: '1' }, fetchState: { fetching: false } };
+    IndexStore.getUserState = () => userState;
+    req('73153').h.dispatch({
+      type: 'APPLICATION_COMMAND_INDEX_FETCH_SUCCESS',
+      target: { type: 'guild', guildId: data.guild_id },
+      index: {
+        applications: (data.applications ?? []).map((application) => ({
+          ...application,
+          bot: application.bot != null ? new User({ discriminator: '0', ...application.bot }) : undefined,
+        })),
+        application_commands: data.application_commands,
+        version: '1',
+      },
+    });
+  }
+  const ChannelTextAreaContainer = req(containerId).Ay;
   const AttachButton = req('316576').A;
   const types = req('355622').oU;
   const { x7: toRichValue } = req('408018');
@@ -159,6 +225,26 @@ async (ref, data) => {
       maxCharacterCount: data.maxCharacterCount,
       // The channel chat's "+" button (5206 renderAttachButton); the edit input has none, and it is left out
       // without permission to send.
+      // The channel chat's command icon in place of the "+" button (5206 renderApplicationCommandIcon).
+      renderApplicationCommandIcon: (command, section, className) => {
+        const Icon = section != null ? req('664929').Rg(section) : null;
+        const iconStyles = req('742287');
+        return h(
+          'div',
+          { className: [className, iconStyles.i].join(' ') },
+          h(
+            'div',
+            { className: iconStyles.K },
+            Icon != null
+              ? h(
+                  req('866665').m,
+                  { __unsupportedReactNodeAsText: section?.name ?? '', position: 'top' },
+                  h(Icon, { channel, section, width: 24, height: 24 }),
+                )
+              : null,
+          ),
+        );
+      },
       renderAttachButton: (canOnlyUseTextCommands, className) =>
         type !== types.NORMAL || data.disabled
           ? null
@@ -173,5 +259,5 @@ async (ref, data) => {
             }),
     });
   };
-  return h('div', { style: { width: 640 } }, h(Chat));
+  return h('div', { style: { width: '100%', maxWidth: 640, paddingTop: data.offsetTop } }, h(Chat));
 };

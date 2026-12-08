@@ -1,7 +1,10 @@
 import { Transforms } from 'slate';
 import type { Editor, Element, Location, NodeEntry, Point, Range } from 'slate';
 import type { TextUnit } from './types';
-import { EditorUtils, PathUtils, PointUtils, RangeUtils, TextUtils } from './slateUtils';
+import type { ApplicationCommandOption } from './applicationCommands';
+import { getCommandBlock, getSelectedCommandOption } from './applicationCommandEditor';
+import { FIRST_BLOCK_PATH, FIRST_TEXT_PATH } from './constants';
+import { EditorUtils, NodeUtils, PathUtils, PointUtils, RangeUtils, TextUtils } from './slateUtils';
 
 type Overlap = ReturnType<typeof EditorUtils.getSelectionOverlap>;
 type Where = Overlap['anchor'];
@@ -150,6 +153,55 @@ export const SlateTransforms = {
         Transforms.removeNodes(editor, { at: PathUtils.child(path, i), voids: true });
     });
     restoreSelection(editor, overlap, null, start, null);
+  },
+  /** Puts the selection into an option pill (all of its value, or the caret at its end). */
+  selectCommandOption(editor: Editor, optionName: string, selectAll = true) {
+    const block = getCommandBlock(editor);
+    if (block == null) return;
+    for (let i = 0; i < block[0].children.length; i++) {
+      const child = block[0].children[i];
+      if (NodeUtils.isType(child, 'applicationCommandOption') && child.optionName === optionName) {
+        if (selectAll) Transforms.select(editor, [0, i]);
+        else Transforms.select(editor, EditorUtils.end(editor, [0, i]));
+        return;
+      }
+    }
+  },
+  selectPreviousCommandOption(editor: Editor) {
+    if (getCommandBlock(editor) == null) return;
+    const at = editor.selection != null ? editor.selection.focus.path : EditorUtils.end(editor, FIRST_BLOCK_PATH).path;
+    const current = getSelectedCommandOption(editor);
+    const previous = EditorUtils.previous(editor, {
+      at,
+      match: (node) => node !== current?.[0] && NodeUtils.isType(node, 'applicationCommandOption'),
+    });
+    if (previous != null) Transforms.select(editor, previous[1]);
+    else if (PathUtils.isAfter(at, FIRST_TEXT_PATH))
+      Transforms.select(editor, EditorUtils.end(editor, FIRST_TEXT_PATH));
+  },
+  selectNextCommandOption(editor: Editor) {
+    if (getCommandBlock(editor) == null) return;
+    const at =
+      editor.selection != null ? editor.selection.focus.path : EditorUtils.start(editor, FIRST_BLOCK_PATH).path;
+    const current = getSelectedCommandOption(editor);
+    const next = EditorUtils.next(editor, {
+      at,
+      match: (node) => node !== current?.[0] && NodeUtils.isType(node, 'applicationCommandOption'),
+    });
+    if (next != null) Transforms.select(editor, next[1]);
+    else Transforms.select(editor, EditorUtils.end(editor, []));
+  },
+  insertCommandOption(editor: Editor, option: ApplicationCommandOption) {
+    Transforms.select(editor, EditorUtils.end(editor, []));
+    Transforms.insertNodes(editor, [
+      {
+        type: 'applicationCommandOption',
+        optionName: option.name,
+        optionDisplayName: option.displayName,
+        optionType: option.type,
+        children: [{ text: '' }],
+      },
+    ]);
   },
   keyboardMove(
     editor: Editor,

@@ -187,6 +187,12 @@ export const serializeNode = (node: Descendant, options: ChildOptions = {}): str
       return `<@$${node.gameId}>`;
     case 'hostInlineVoid':
       return node.raw;
+    case 'applicationCommand':
+      return serializeChildren(node.children, { ...options, separator: ' ', ignoreEmptyNodes: true });
+    case 'applicationCommandOption': {
+      const text = serializeChildren(node.children, options);
+      return start == null ? `${node.optionDisplayName}:${text}` : text;
+    }
   }
   return '';
 };
