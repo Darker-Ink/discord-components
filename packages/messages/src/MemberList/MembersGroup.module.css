@@ -1,0 +1,137 @@
+@keyframes placeholderPulse {
+  0% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+.container {
+  background: var(--background-gradient-chat, var(--custom-channel-members-bg));
+  border-inline-start: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+:global(.refresh-fast-follow-distinct-borders) .container {
+  border-inline-start-color: var(--app-frame-border);
+}
+.membersWrap {
+  display: flex;
+  height: 100%;
+  max-height: 100%;
+  min-width: var(--custom-member-list-width);
+  position: relative;
+}
+.members {
+  background: var(--background-gradient-chat, var(--custom-channel-members-bg));
+  flex: 0 0 auto;
+  height: auto;
+  padding: 0 0 10px;
+}
+.members,
+.membersListNotices {
+  width: var(--custom-member-list-width);
+}
+.member {
+  background: var(--background-gradient-chat, var(--custom-channel-members-bg));
+}
+.membersGroup {
+  height: auto;
+  padding-block: var(--space-lg) var(--space-xxs);
+  padding-inline: var(--space-md) var(--space-xxs);
+}
+.privateChannelMembersGroup {
+  align-items: center;
+  display: flex;
+  gap: var(--space-xxs);
+}
+@media (hover: hover) {
+  .membersGroupNitroLabel:hover {
+    color: var(--interactive-text-hover);
+  }
+}
+.membersGroupNitroWheel {
+  margin-inline-end: var(--space-xxs);
+  transform: translateY(-2px);
+  vertical-align: middle;
+}
+.membersGroupHeader {
+  display: flex;
+  flex-direction: row;
+}
+.membersGroupName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hiddenMembers {
+  justify-content: center;
+}
+.hiddenText {
+  align-self: center;
+}
+.memberGroupsPlaceholder {
+  animation: placeholderPulse 3s ease-in-out infinite;
+  background-color: var(--background-base-low);
+  border-radius: 8px;
+  height: 12px;
+  width: 40%;
+}
+.addMembersButton {
+  padding-top: 8px;
+  padding-inline-start: 8px;
+}
+.inviteToGroupButton {
+  padding-block-start: 16px;
+  padding-inline: 16px 8px;
+}
+.addMembersIcon {
+  align-items: center;
+  background-color: var(--background-mod-normal);
+  border-radius: 50%;
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+.roleIcon {
+  margin-inline-end: 4px;
+  vertical-align: top;
+}
+.fullWidth {
+  width: 100vw;
+}
+.appIconWrapper {
+  align-items: center;
+  background-color: var(--background-mod-normal);
+  border-radius: 16px;
+  display: flex;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+:global(.enable-forced-colors) .container,
+:global(.enable-forced-colors) .membersWrap {
+  border-inline-start: 2px solid CanvasText;
+}
+:global(.enable-forced-colors) .container .membersWrap {
+  border-inline-start: none;
+}
+@media (max-width: 485px) {
+  .membersWrap {
+    display: flex;
+    height: 100%;
+    position: relative;
+  }
+}
+@media (max-width: 485px) {
+  .members,
+  .membersListNotices,
+  .membersWrap {
+    min-width: 100%;
+  }
+}

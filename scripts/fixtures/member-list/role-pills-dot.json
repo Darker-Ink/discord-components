@@ -1,0 +1,148 @@
+{
+  "story": "member-list-fixture",
+  "data": {
+    "guild": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "features": ["ENHANCED_ROLE_COLORS", "ROLE_ICONS"],
+      "roles": [
+        {
+          "id": "1100000000000000000",
+          "name": "@everyone",
+          "color": 0,
+          "position": 0,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000001",
+          "name": "Moderator",
+          "color": 3447003,
+          "position": 2,
+          "hoist": true,
+          "permissions": "0",
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000002",
+          "name": "Sunset",
+          "color": 16718992,
+          "colors": {
+            "primary_color": 16718992,
+            "secondary_color": 16752969,
+            "tertiary_color": null
+          },
+          "position": 3,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000003",
+          "name": "Holographic",
+          "color": 11127295,
+          "colors": {
+            "primary_color": 11127295,
+            "secondary_color": 16759788,
+            "tertiary_color": 16761760
+          },
+          "position": 4,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000004",
+          "name": "Artist",
+          "color": 3066993,
+          "position": 5,
+          "icon": "data:image/png;base64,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",
+          "permissions": "0",
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000005",
+          "name": "Fire Starter",
+          "color": 15105570,
+          "position": 6,
+          "unicode_emoji": "🔥",
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000006",
+          "name": "Verified Gamer",
+          "color": 10181046,
+          "position": 7,
+          "tags": {
+            "guild_connections": null
+          },
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1300000000000000007",
+          "name": "A role with a rather long name that gets cut off",
+          "color": 0,
+          "position": 1,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        }
+      ]
+    },
+    "emoji_urls": {
+      "🔥": "{{assets}}/emoji/1f525.svg",
+      "🎉": "{{assets}}/emoji/1f389.svg"
+    },
+    "emoji_names": {
+      "🔥": "fire",
+      "🎉": "tada"
+    },
+    "role_style": "dot",
+    "wrapper": {
+      "width": 268,
+      "display": "flex",
+      "flexWrap": "wrap",
+      "gap": 4
+    },
+    "rows": [
+      {
+        "component": "RolePill",
+        "role": "1300000000000000001"
+      },
+      {
+        "component": "RolePill",
+        "role": "1300000000000000002"
+      },
+      {
+        "component": "RolePill",
+        "role": "1300000000000000003"
+      },
+      {
+        "component": "RolePill",
+        "role": "1300000000000000004"
+      }
+    ]
+  }
+}

@@ -151,6 +151,10 @@ export const DEFAULT_USER_PROFILE_I18N = {
   ACTIVITY_STATUS_WATCHING: (name: string) => `Watching ${name}`,
   ACTIVITY_STATUS_COMPETING: (name: string) => `Competing in ${name}`,
   ACTIVITY_STATUS_STREAMING: (name: string) => `Streaming ${name}`,
+  ACTIVITY_STATUS_SHARING_SCREEN: 'Sharing their screen',
+  ACTIVITY_STATUS_IN_VOICE: 'In voice',
+  ACTIVITY_STATUS_IN_STAGE: 'In a stage',
+  ACTIVITY_STATUS_IN_CALL: 'In a call',
   DATE_FORMAT: (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
 };
 

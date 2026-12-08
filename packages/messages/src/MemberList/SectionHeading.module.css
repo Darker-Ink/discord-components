@@ -1,0 +1,15 @@
+.container {
+  box-sizing: border-box;
+  color: var(--channels-default);
+  flex: 1 1 auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text {
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+  line-height: 16px;
+  text-transform: none;
+}

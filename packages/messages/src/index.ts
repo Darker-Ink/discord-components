@@ -19,6 +19,8 @@ export * from './Poll';
 export * from './MessageComponents';
 export * from './UserProfile';
 export * from './GuildProfile';
+export * from './MemberList';
+export * from './Roles';
 export * from './CodedLinks';
 export * from './InviteEmbed';
 export * from './GuildTemplateEmbed';

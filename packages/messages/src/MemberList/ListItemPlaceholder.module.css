@@ -1,0 +1,50 @@
+@keyframes placeholderPulse {
+  0% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+.multiplePlaceholder,
+.placeholder {
+  box-sizing: border-box;
+  cursor: pointer;
+  overflow: hidden;
+}
+.multiplePlaceholderAnimated,
+.placeholderAnimated {
+  animation: placeholderPulse 3s ease-in-out infinite;
+}
+.placeholder {
+  align-items: center;
+  display: flex;
+  height: 44px;
+}
+.mulitplePlaceholderUsername,
+.placeholderUsername {
+  border-radius: 8px;
+  height: 14px;
+}
+.mulitplePlaceholderUsername {
+  margin-top: 12px;
+}
+.avatarSmall {
+  height: 32px;
+  width: 32px;
+}
+.avatarLarge {
+  height: 40px;
+  width: 40px;
+}
+.placeholderAvatar {
+  border-radius: 50%;
+}
+.mulitplePlaceholderUsername,
+.placeholderAvatar,
+.placeholderUsername {
+  background-color: var(--background-base-low);
+}

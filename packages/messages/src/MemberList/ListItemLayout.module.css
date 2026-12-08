@@ -1,0 +1,106 @@
+.container {
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: var(--channels-default);
+  display: block;
+  padding: 1px 0;
+  transition: none;
+}
+.container .muted {
+  color: var(--text-muted);
+}
+.childContainer {
+  border-radius: inherit;
+  padding-block: 0;
+  padding-inline: var(--space-xs) 8px;
+}
+.childContainer.nameplated {
+  padding-inline-end: 32px;
+  position: relative;
+}
+.muted .avatar {
+  opacity: 0.3;
+}
+.clickable.container:hover {
+  color: var(--interactive-text-hover);
+}
+.clickable.container:hover .muted {
+  color: var(--interactive-text-hover);
+}
+.clickable.container:hover .avatar {
+  opacity: 1;
+}
+.clickable.container:active,
+.highlighted.container,
+.selected.container {
+  color: var(--interactive-text-active);
+}
+.layout {
+  align-items: center;
+  border-radius: inherit;
+  display: flex;
+  flex: 0 1 auto;
+  height: 42px;
+  max-width: 100%;
+  min-width: 0;
+  position: relative;
+  width: -moz-fit-content;
+  width: fit-content;
+  z-index: 1;
+}
+.wrappedLayout {
+  height: auto;
+  padding: 5px 8px;
+}
+.clickable:hover .childContainer {
+  background-color: var(--interactive-background-hover);
+  cursor: pointer;
+}
+.clickable:active .childContainer {
+  background-color: var(--interactive-background-active);
+}
+.selected .childContainer {
+  background-color: var(--interactive-background-selected);
+}
+.avatar {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  height: 32px;
+  justify-content: center;
+  margin-inline-end: 12px;
+  width: 32px;
+}
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.wrappedName {
+  overflow: none;
+  white-space: normal;
+}
+.nameAndDecorators {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+}
+.subText {
+  margin-top: -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subText:empty {
+  display: none;
+}
+.children {
+  flex: 0 0 auto;
+  margin-inline-start: 8px;
+}

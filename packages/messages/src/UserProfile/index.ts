@@ -135,7 +135,12 @@ export {
   useOpenUserProfileModal,
   type OpenUserProfileModalOptions,
 } from './openUserProfileModal';
-export { ActivityStatus, type ActivityStatusProps } from './ActivityStatus';
+export {
+  ActivityStatus,
+  type ActivityStatusProps,
+  type ActivityStatusTextSize,
+  type ApplicationStream,
+} from './ActivityStatus';
 export {
   UserProfileEmptyState,
   UserProfileMutualFriendsTab,

@@ -1,7 +1,6 @@
-import { useContext, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import {
-  AccessibilityPreferencesContext,
   Clickable,
   GuildIconSizes,
   H,
@@ -13,7 +12,6 @@ import {
   Text,
   TextButton,
   Tooltip,
-  tokens,
   type GuildIconGuild,
   type StackedAvatarsUser,
   type TextColor,
@@ -23,7 +21,7 @@ import { ChevronSmallLeftIcon, PaperIcon, PaperPlusIcon } from '@discord-mana/ic
 import { useRenderMarkdown } from '../Message/markdown';
 import type { APIResolvedRole } from '../MessageComponents/resolvers';
 import markupStyles from '../markup/markup.module.css';
-import { intToHex } from './colors';
+import { RolePill } from '../Roles/RolePill';
 import { useProfileAssets } from './resolvers';
 import type { APIProfileGuild, APIProfileUser } from './types';
 import { useUserProfileI18n } from './userProfileI18n';
@@ -31,8 +29,7 @@ import bioStyles from './BioSection.module.css';
 import mutualsStyles from './MutualsSection.module.css';
 import noteStyles from './NoteButton.module.css';
 import sectionStyles from './ProfileSection.module.css';
-import roleGradientStyles from './RoleGradient.module.css';
-import roleStyles from './RoleList.module.css';
+import roleStyles from '../Roles/RoleList.module.css';
 
 export interface UserProfileSectionProps {
   heading: string;
@@ -228,68 +225,9 @@ export const UserProfileBioSection = ({
 
 UserProfileBioSection.displayName = 'UserProfileBioSection';
 
-const PRIMARY_300 = tokens.unsafe_rawColors.PRIMARY_300.resolve({ saturation: 1 }).hex();
-
 // Roles past what fits on the first lines are counted on a "+N" button.
 const ROLE_ROW_WIDTH = 268;
 const ROLE_GAP = 4;
-
-const RoleCircle = ({ role, enhancedColors }: { role: APIResolvedRole; enhancedColors: boolean }) => {
-  const { reducedMotion } = useContext(AccessibilityPreferencesContext);
-  const color = role.color !== 0 ? intToHex(role.color) : PRIMARY_300;
-  const colors = enhancedColors ? role.colors : null;
-  const gradient = colors != null && colors.secondary_color != null;
-  if (!gradient)
-    return (
-      <span
-        className={clsx(roleStyles.roleCircle, roleStyles.desaturateUserColors)}
-        style={{ backgroundColor: color }}
-      />
-    );
-  const primary = intToHex(colors.primary_color);
-  return (
-    <span
-      className={clsx(
-        roleStyles.roleCircle,
-        roleStyles.desaturateUserColors,
-        colors.tertiary_color != null ? roleGradientStyles.threeColorGradient : roleGradientStyles.twoColorGradient,
-        !reducedMotion.enabled && roleGradientStyles.gradientDotAnimation,
-      )}
-      style={
-        {
-          '--custom-gradient-color-1': primary,
-          '--custom-gradient-color-2': intToHex(colors.secondary_color!),
-          '--custom-gradient-color-3': colors.tertiary_color != null ? intToHex(colors.tertiary_color) : primary,
-        } as React.CSSProperties
-      }
-    />
-  );
-};
-
-RoleCircle.displayName = 'RoleCircle';
-
-const RolePill = ({
-  role,
-  enhancedColors,
-  itemRef,
-  style,
-}: {
-  role: APIResolvedRole;
-  enhancedColors: boolean;
-  itemRef?: (element: HTMLDivElement | null) => void;
-  style?: React.CSSProperties;
-}) => (
-  <div ref={itemRef} className={roleStyles.role} style={style}>
-    <RoleCircle role={role} enhancedColors={enhancedColors} />
-    <Tooltip text={role.name} overflowOnly ariaHidden>
-      <Text variant="body-xs/normal" color="text-default" className={roleStyles.roleName}>
-        {role.name}
-      </Text>
-    </Tooltip>
-  </div>
-);
-
-RolePill.displayName = 'RolePill';
 
 const measure = (element: HTMLElement | null) => {
   if (element == null) return 0;
@@ -313,7 +251,6 @@ export const UserProfileRoleList = ({ guild, roles, className }: UserProfileRole
   const [expanded, setExpanded] = useState(false);
   const overflowRef = useRef<HTMLElement>(null);
   const passes = useRef(0);
-  const enhancedColors = guild.features?.includes('ENHANCED_ROLE_COLORS') === true;
   useLayoutEffect(() => {
     passes.current = 0;
   }, [roles]);
@@ -356,7 +293,7 @@ export const UserProfileRoleList = ({ guild, roles, className }: UserProfileRole
           <li key={role.id}>
             <RolePill
               role={role}
-              enhancedColors={enhancedColors}
+              guild={guild}
               itemRef={(element) => {
                 if (element != null) items.current[role.id] = element;
                 else delete items.current[role.id];

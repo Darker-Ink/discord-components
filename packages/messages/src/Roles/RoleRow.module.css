@@ -1,0 +1,164 @@
+.emptyRoles {
+  color: var(--text-muted);
+}
+.emptyRolesText {
+  margin-inline-start: 8px;
+}
+.emptyRoles,
+.roleRow {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  height: 61px;
+  margin-inline: -32px -8px;
+  padding-inline-end: 8px;
+  padding-top: 1px;
+}
+.roleRow {
+  border-radius: var(--radius-xs);
+  position: relative;
+}
+.roleRow:before {
+  background-color: var(--border-subtle);
+  content: '';
+  height: 1px;
+  inset-inline: 32px 8px;
+  position: absolute;
+  top: 0;
+}
+.roleRow:last-child:after {
+  background-color: var(--border-subtle);
+  content: '';
+  height: 1px;
+  inset-inline: 32px 8px;
+  bottom: -1px;
+  position: absolute;
+}
+.roleRow:hover + .roleRow:before,
+.roleRow:hover:after,
+.roleRow:hover:before {
+  background-color: transparent;
+}
+.roleRowDragging {
+  background-color: var(--interactive-background-hover);
+}
+.dragIcon {
+  color: var(--interactive-text-default);
+  cursor: grab;
+  padding: 8px;
+  visibility: hidden;
+}
+.dragIcon:hover {
+  color: var(--interactive-text-hover);
+}
+.dragIcon:active {
+  cursor: grabbing;
+}
+.roleNameContainer {
+  align-items: center;
+  display: flex;
+  overflow: hidden;
+}
+.shield {
+  flex-shrink: 0;
+  margin-inline-end: 10px;
+}
+.roleIcon {
+  margin-inline-end: 8px;
+}
+.lock,
+.subscriptionRoleIcon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-inline-start: 8px;
+}
+.lock {
+  margin-inline-start: var(--space-4);
+}
+.roleName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memberCountContainer {
+  align-items: center;
+  color: var(--interactive-text-default);
+  display: flex;
+  height: 100%;
+  justify-content: flex-end;
+}
+.memberCountContainer:hover {
+  color: var(--interactive-text-hover);
+}
+.person {
+  flex-shrink: 0;
+  margin-inline-start: 4px;
+}
+.buttonsContainer {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.roleRow:hover:not(.roleRowDisableHover) {
+  background-color: var(--interactive-background-hover);
+}
+.roleRow:hover:not(.roleRowDisableHover) .dragIcon:not(.dragIconHidden) {
+  visibility: visible;
+}
+.containerDragAfter:after,
+.containerDragBefore:before {
+  background-color: var(--green-360);
+  border-radius: 2px;
+  box-shadow: 0 0 3px var(--opacity-black-40);
+  content: '';
+  height: 4px;
+  inset-inline: 32px 8px;
+  position: absolute;
+  z-index: 1;
+}
+.containerDragBefore:before {
+  top: -2px;
+}
+.containerDragAfter:after {
+  bottom: -2px;
+}
+.tooltip {
+  text-align: center;
+}
+.roleFlowerStar {
+  flex-shrink: 0;
+  margin-inline-end: 10px;
+}
+:global(.enable-forced-colors) .containerDragAfter:after,
+:global(.enable-forced-colors) .containerDragBefore:before {
+  background-color: Highlight;
+  outline: 1px solid Canvas;
+}
+:global(.enable-forced-colors) .roleRow {
+  border-top: 1px solid CanvasText;
+}
+:global(.enable-forced-colors) .dragIcon {
+  background-color: ButtonFace;
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .dragIcon:active {
+  background-color: HighlightText;
+  color: Highlight;
+}
+:global(.enable-forced-colors) .circleButton,
+:global(.enable-forced-colors) .memberCountContainer {
+  background-color: ButtonFace !important;
+  border: 1px solid ButtonFace;
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .circleButton:focus,
+:global(.enable-forced-colors) .circleButton:hover,
+:global(.enable-forced-colors) .memberCountContainer:focus,
+:global(.enable-forced-colors) .memberCountContainer:hover {
+  border-color: ButtonText;
+  color: ButtonText;
+}
+:global(.desaturate-user-colors) .desaturateUserColors {
+  filter: saturate(var(--saturation-factor, 1)) contrast(var(--contrast, 1)) brightness(var(--brightness, 1));
+}

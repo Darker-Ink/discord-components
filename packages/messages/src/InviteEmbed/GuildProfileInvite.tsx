@@ -40,7 +40,7 @@ import { useLinkEmbedI18n } from '../CodedLinks/linkEmbedI18n';
 import { InviteFlags, type APIInvite, type APIInviteRole } from '../CodedLinks/types';
 import { getInviteBaseCode } from '../CodedLinks/codedLinks';
 import { InviteResolving } from './InviteStates';
-import roleStyles from '../UserProfile/RoleList.module.css';
+import roleStyles from '../Roles/RoleDot.module.css';
 // The client loads the roles list's rules before the pill's, so the pill's size and colors win.
 import rolesStyles from './InviteRolesList.module.css';
 import pillStyles from './RolePill.module.css';

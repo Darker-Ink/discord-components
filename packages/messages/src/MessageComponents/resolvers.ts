@@ -5,6 +5,7 @@ import type { GuildProfileResolvers } from '../GuildProfile/resolvers';
 import type { LinkEmbedResolvers } from '../CodedLinks/types';
 import type { APIAvatarDecorationData, APIUserCollectibles, APIUserPrimaryGuild } from '../UserProfile/types';
 import type { APIMessage } from '../Message/types';
+import type { RoleResolvers } from '../Roles/types';
 
 // Users, roles and channels the client reads from its stores. Apps pass resolvers (and the message's
 // `resolved` data is used as a fallback) so selects, mentions and headers can show names, avatars and colors.
@@ -108,7 +109,8 @@ export interface EmojiSprite {
   rows: number;
 }
 
-export interface MessageResolvers extends UserProfileResolvers, GuildProfileResolvers, LinkEmbedResolvers {
+export interface MessageResolvers
+  extends UserProfileResolvers, GuildProfileResolvers, LinkEmbedResolvers, RoleResolvers {
   resolveUser?: (id: string) => APIResolvedUser | null | undefined;
   /** The author's guild member (nickname, roles for the name color). */
   resolveMember?: (userId: string) => APIResolvedMember | null | undefined;
