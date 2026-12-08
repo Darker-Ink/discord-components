@@ -29,6 +29,7 @@ import {
   type MessageResolvers,
 } from '../MessageComponents/resolvers';
 import { MessageMarkdownRendererContext, type RenderMessageMarkdown } from './markdown';
+import { CodedLinksEnabledContext, getMessageCodedLinks, MessageCodedLinks } from '../CodedLinks/MessageCodedLinks';
 import {
   EDITED_LOCATION,
   EphemeralMessageFooter,
@@ -95,7 +96,8 @@ export const getMessageLabelledBy = (message: APIMessage) => {
     message.thread != null ||
     (message.components?.length ?? 0) > 0 ||
     message.poll != null ||
-    message.type === MessageType.ThreadCreated;
+    message.type === MessageType.ThreadCreated ||
+    getMessageCodedLinks(message).length > 0;
   const onlyGif = embeds.length > 0 && message.content === embeds[0].url && embeds[0].type === 'gifv';
   const hasContent = message.type !== MessageType.Default || (!onlyGif && message.content !== '');
   const system = isSystemMessage(message);
@@ -166,6 +168,12 @@ export interface MessageProps {
    * avatar). Defaults to `MessageDisplayCompactContext`, the list-wide setting.
    */
   compact?: boolean;
+  /**
+   * Draws the cards the client shows for invite, server template and build override links in the content (on by
+   * default). Their data comes from the `getInvite`, `getGuildTemplate` and `getBuildOverride` resolvers; links
+   * whose resolver is missing stay plain links.
+   */
+  renderCodedLinks?: boolean;
 }
 
 const isMentioned = (message: APIMessage, currentUserId: string | undefined) =>
@@ -183,6 +191,7 @@ type AccessoriesProps = Pick<
   | 'accessories'
   | 'now'
   | 'threadMostRecentMessage'
+  | 'currentUserId'
 > & { isMessageSnapshot?: boolean; thread?: APIThreadChannel | null; compact?: boolean };
 
 const MessageAccessories = (props: AccessoriesProps) => {
@@ -198,7 +207,9 @@ const MessageAccessories = (props: AccessoriesProps) => {
     thread,
     threadMostRecentMessage,
     compact = false,
+    currentUserId,
   } = props;
+  const renderCodedLinks = useContext(CodedLinksEnabledContext);
   const actions = useMessageActions();
   const resolvers = useMessageResolvers();
   const isComponentsV2 = hasFlag(message.flags, MessageFlags.IsComponentsV2);
@@ -222,6 +233,13 @@ const MessageAccessories = (props: AccessoriesProps) => {
               isMessageSnapshot
             />
           )}
+        />
+      ) : null}
+      {renderCodedLinks ? (
+        <MessageCodedLinks
+          message={message}
+          channelType={resolvers.resolveChannel?.(message.channel_id)?.type}
+          currentUserId={currentUserId}
         />
       ) : null}
       {attachments.length > 0 && message.poll == null && !isComponentsV2 ? (
@@ -425,6 +443,7 @@ const MessageBody = ({
           thread={thread}
           threadMostRecentMessage={threadMostRecentMessage}
           compact={compact}
+          currentUserId={currentUserId}
         />
         {showHoverBar ? (
           <div className={styles.buttonContainer}>
@@ -450,7 +469,7 @@ MessageBody.displayName = 'MessageBody';
  * accessories (attachments, embeds, components, edited tag, ephemeral notice). Wrap it in `MessageListItem`
  * inside a list to get the chat's `li`.
  */
-export const Message = ({ renderMarkdown, resolvers, actions, ...props }: MessageProps) => {
+export const Message = ({ renderMarkdown, resolvers, actions, renderCodedLinks, ...props }: MessageProps) => {
   const parentResolvers = useMessageResolvers();
   const parentActions = useMessageActions();
   const mergedResolvers = useMemo(
@@ -461,13 +480,15 @@ export const Message = ({ renderMarkdown, resolvers, actions, ...props }: Messag
     () => (actions != null ? { ...DEFAULT_MESSAGE_ACTIONS, ...parentActions, ...actions } : parentActions),
     [parentActions, actions],
   );
-  const body = (
+  let body = (
     <MessageResolversContext.Provider value={mergedResolvers}>
       <MessageActionsContext.Provider value={mergedActions}>
         <MessageBody {...props} />
       </MessageActionsContext.Provider>
     </MessageResolversContext.Provider>
   );
+  if (renderCodedLinks != null)
+    body = <CodedLinksEnabledContext.Provider value={renderCodedLinks}>{body}</CodedLinksEnabledContext.Provider>;
   return renderMarkdown != null ? (
     <MessageMarkdownRendererContext.Provider value={renderMarkdown}>{body}</MessageMarkdownRendererContext.Provider>
   ) : (

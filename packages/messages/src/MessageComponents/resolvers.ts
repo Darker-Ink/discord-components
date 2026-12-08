@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { StatusType } from '@discord-mana/components';
 import type { UserProfileResolvers } from '../UserProfile/resolvers';
 import type { GuildProfileResolvers } from '../GuildProfile/resolvers';
+import type { LinkEmbedResolvers } from '../CodedLinks/types';
 import type { APIAvatarDecorationData, APIUserCollectibles, APIUserPrimaryGuild } from '../UserProfile/types';
 import type { APIMessage } from '../Message/types';
 
@@ -107,7 +108,7 @@ export interface EmojiSprite {
   rows: number;
 }
 
-export interface MessageResolvers extends UserProfileResolvers, GuildProfileResolvers {
+export interface MessageResolvers extends UserProfileResolvers, GuildProfileResolvers, LinkEmbedResolvers {
   resolveUser?: (id: string) => APIResolvedUser | null | undefined;
   /** The author's guild member (nickname, roles for the name color). */
   resolveMember?: (userId: string) => APIResolvedMember | null | undefined;

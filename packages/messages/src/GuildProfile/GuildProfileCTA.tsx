@@ -15,9 +15,17 @@ export const GuildProfileCTATypes = {
   APPLY_TO_JOIN: 3,
   LURK_DISCOVERABLE: 4,
   JOIN_VIA_INVITE: 5,
+  ACCEPT_ROLES: 6,
 } as const;
 
 export type GuildProfileCTAType = (typeof GuildProfileCTATypes)[keyof typeof GuildProfileCTATypes];
+
+/** Where a profile's button shows: an invite card offers members the roles the invite grants, never Adopt Tag. */
+export const GuildProfileCTASources = {
+  INVITE: 'INVITE',
+} as const;
+
+export type GuildProfileCTASource = (typeof GuildProfileCTASources)[keyof typeof GuildProfileCTASources];
 
 /** The viewer's standing with a server: from `viewerState`, else the `getGuildViewerState` resolver. */
 export const useGuildProfileViewerState = (guildId: string, viewerState?: GuildProfileViewerState | null) => {
@@ -26,7 +34,11 @@ export const useGuildProfileViewerState = (guildId: string, viewerState?: GuildP
 };
 
 /** Picks the profile's button like the client: members go to the server, others join, apply or wait. */
-export const useGuildProfileCTAType = (profile: GuildProfileRecord, viewerState?: GuildProfileViewerState | null) => {
+export const useGuildProfileCTAType = (
+  profile: GuildProfileRecord,
+  viewerState?: GuildProfileViewerState | null,
+  source?: GuildProfileCTASource,
+) => {
   const resolvers = useMessageResolvers();
   const state = useGuildProfileViewerState(profile.id, viewerState);
   const currentUser = resolvers.getCurrentUser?.();
@@ -35,9 +47,17 @@ export const useGuildProfileCTAType = (profile: GuildProfileRecord, viewerState?
   const ctaType = useMemo((): GuildProfileCTAType | null => {
     const inviteKey = state?.inviteKey ?? null;
     if (state?.isMember === true) {
+      const inviteRoleIds = state.inviteRoleIds ?? [];
+      if (source === GuildProfileCTASources.INVITE && inviteRoleIds.length > 0) {
+        const roles = new Set(state.roles ?? []);
+        if (inviteRoleIds.some((id) => !roles.has(id))) return GuildProfileCTATypes.ACCEPT_ROLES;
+      }
       const primaryGuild = currentUser?.primary_guild;
       const wearsTag = primaryGuild?.identity_guild_id === profile.id && primaryGuild?.identity_enabled === true;
-      return tag != null && !wearsTag && guild?.features?.includes(GuildFeatures.GUILD_TAGS) === true
+      return source !== GuildProfileCTASources.INVITE &&
+        tag != null &&
+        !wearsTag &&
+        guild?.features?.includes(GuildFeatures.GUILD_TAGS) === true
         ? GuildProfileCTATypes.ADOPT_TAG
         : GuildProfileCTATypes.IS_MEMBER;
     }
@@ -52,7 +72,7 @@ export const useGuildProfileCTAType = (profile: GuildProfileRecord, viewerState?
     if (inviteKey != null) return GuildProfileCTATypes.JOIN_VIA_INVITE;
     if (features.includes(GuildFeatures.DISCOVERABLE)) return GuildProfileCTATypes.LURK_DISCOVERABLE;
     return null;
-  }, [state, currentUser, guild, features, tag, visibility, profile.id]);
+  }, [state, currentUser, guild, features, tag, visibility, profile.id, source]);
   return { guildId: profile.id, ctaType, validInviteKey: state?.inviteKey ?? null };
 };
 
@@ -97,6 +117,8 @@ export const GuildProfileCTAButton = ({
         return { text: i18n.JOIN, onClick: onLurk };
       case GuildProfileCTATypes.JOIN_VIA_INVITE:
         return { text: i18n.JOIN, onClick: onAcceptInvite };
+      case GuildProfileCTATypes.ACCEPT_ROLES:
+        return { text: i18n.ACCEPT, onClick: onAcceptInvite };
       default:
         return { text: null, onClick: null };
     }

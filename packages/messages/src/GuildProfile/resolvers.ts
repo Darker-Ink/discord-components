@@ -26,6 +26,10 @@ export interface GuildProfileViewerState {
   inviteKey?: string | null;
   /** The invite lets the viewer skip the application (`IS_APPLICATION_BYPASS`). */
   isBypassInvite?: boolean;
+  /** The viewer's roles in the server (members), for invites that grant roles. */
+  roles?: string[] | null;
+  /** The roles the invite grants; members missing one of them get Accept on invite cards. */
+  inviteRoleIds?: string[] | null;
 }
 
 /**

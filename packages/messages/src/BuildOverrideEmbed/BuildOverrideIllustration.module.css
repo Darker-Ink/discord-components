@@ -1,0 +1,13 @@
+.svgContentRight {
+  fill: var(--background-base-low);
+}
+.svgContentLeft {
+  fill: var(--background-base-lowest);
+}
+.svgContentLines,
+.svgDots {
+  fill: var(--background-mod-strong);
+}
+.svgTag {
+  fill: var(--text-subtle);
+}

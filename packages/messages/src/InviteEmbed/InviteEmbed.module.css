@@ -1,0 +1,64 @@
+.separator {
+  background-color: var(--border-subtle);
+  height: 1px;
+  margin-bottom: 16px;
+  margin-top: 16px;
+}
+.infoTitle {
+  align-items: center;
+  display: flex;
+  overflow: hidden;
+}
+.infoBadge {
+  margin-inline-start: 4px;
+}
+.inviteEmbed {
+  border-radius: var(--radius-md);
+}
+.inviteEmbedTitle {
+  margin-bottom: 12px;
+  max-width: 100%;
+}
+.inviteMemberRow {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+}
+.inviteMemberCount {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.inviteMemberCount:hover {
+  text-decoration: underline;
+}
+.inviteMemberListPopout {
+  border-radius: var(--radius-md);
+}
+.headerLine {
+  align-items: center;
+  display: flex;
+  flex: 1000 0 auto;
+  gap: 16px;
+  max-width: 100%;
+}
+.inviteEmbedHeaderLine {
+  gap: 12px;
+  width: 100%;
+}
+.inviteEmbedAvatars,
+.tooltipContainer {
+  margin-inline-start: 4px;
+}
+.tooltipContainer {
+  display: inline-block;
+  line-height: 0;
+  vertical-align: sub;
+}
+.infoIcon {
+  height: 16px;
+  width: 16px;
+}
+.buttonContainer {
+  flex: 1;
+}

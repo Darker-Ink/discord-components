@@ -1,0 +1,81 @@
+{
+  "story": "link-embeds-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "message": {
+      "content": "Join our group! https://discord.gg/raidgroup",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      }
+    },
+    "current_user": {
+      "id": "100000000000000001",
+      "username": "me",
+      "global_name": "Me",
+      "avatar": "c3d4",
+      "discriminator": "0",
+      "avatar_url": "{{assets}}/square.png"
+    },
+    "invites": {
+      "raidgroup": {
+        "code": "raidgroup",
+        "type": 1,
+        "channel": {
+          "id": "1200000000000000003",
+          "type": 3,
+          "name": "Weekend Raid",
+          "icon": "icon",
+          "recipients": [
+            {
+              "id": "1000000000000000001",
+              "username": "wumpus",
+              "global_name": "Wumpus",
+              "avatar": null
+            },
+            {
+              "id": "1000000000000000002",
+              "username": "nelly",
+              "global_name": "Nelly",
+              "avatar": null
+            }
+          ]
+        },
+        "inviter": {
+          "id": "1000000000000000001",
+          "username": "wumpus",
+          "global_name": "Wumpus",
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "avatar_url": "{{assets}}/avatar.png"
+        },
+        "expires_at": null,
+        "flags": 0
+      }
+    },
+    "asset_urls": {
+      "icon": "{{assets}}/icon.png",
+      "splash": "{{assets}}/wide.png",
+      "banner": "{{assets}}/wide.png",
+      "channel_icon": "{{assets}}/square.png",
+      "games": {
+        "1200000000000000001": "{{assets}}/thumbnail.png",
+        "1200000000000000002": "{{assets}}/square.png"
+      }
+    },
+    "users": [
+      {
+        "id": "1000000000000000002",
+        "username": "nelly",
+        "global_name": "Nelly",
+        "avatar": "e5f6",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/portrait.png"
+      }
+    ]
+  }
+}

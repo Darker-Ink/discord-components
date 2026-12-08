@@ -3,9 +3,14 @@ import { cloneElement, type MouseEvent, type ReactElement, type ReactNode } from
 import { HiddenVisually } from '@discord-mana/components';
 import { ChatIcon } from '@discord-mana/icons';
 import {
+  BuildOverrideEmbed,
+  isAdsManagerBuildOverrideLink,
+  isBranchBuildOverrideLink,
+  isBuildOverrideLink,
   MaskedLink,
   ObscuredContent,
   markupStyles,
+  useCodedLinksEnabled,
   useMessageActions,
   useMessageResolvers,
 } from '@discord-mana/messages';
@@ -405,7 +410,20 @@ const MarkdownLink = ({
   tabIndex?: number;
 }) => {
   const actions = useMessageActions();
+  const resolvers = useMessageResolvers();
+  // Build override links need their resolver; Ads Manager links carry their data.
+  const codedLinks =
+    useCodedLinksEnabled() && (resolvers.getBuildOverride != null || isAdsManagerBuildOverrideLink(node.target));
   const children = output(node.content, state);
+  // The client draws build override links as their card, in place of the link.
+  if (codedLinks && isBuildOverrideLink(node.target)) return <BuildOverrideEmbed url={node.target} />;
+  if (codedLinks && /^dev:\/\//i.test(node.target ?? ''))
+    return (
+      <>
+        <span>{children}</span>
+        {isBranchBuildOverrideLink(node.target) ? <BuildOverrideEmbed url={node.target} /> : null}
+      </>
+    );
   let title: string =
     typeof node.title === 'string' && node.title.length !== 0 ? node.title : astToString(node.content);
   const trusted =

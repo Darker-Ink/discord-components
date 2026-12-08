@@ -624,6 +624,7 @@
   --opacity-green-60-hsl: 151.128 calc(var(--saturation-factor, 1) * 100%) 26.078%;
   --opacity-red-4-hsl: 355.636 calc(var(--saturation-factor, 1) * 64.706%) 50%;
   --opacity-red-8-hsl: 355.636 calc(var(--saturation-factor, 1) * 64.706%) 50%;
+  --opacity-red-12: hsl(var(--opacity-red-12-hsl)/0.12156862745098039);
   --opacity-red-12-hsl: 355.636 calc(var(--saturation-factor, 1) * 64.706%) 50%;
   --opacity-red-16-hsl: 355.636 calc(var(--saturation-factor, 1) * 64.706%) 50%;
   --opacity-red-20-hsl: 355.636 calc(var(--saturation-factor, 1) * 64.706%) 50%;
@@ -661,6 +662,8 @@
   --opacity-white-72: hsl(var(--opacity-white-72-hsl)/0.7215686274509804);
   --opacity-white-72-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-76-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
+  --opacity-white-80: hsl(var(--opacity-white-80-hsl)/0.8);
+  --opacity-white-80-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-84: hsl(var(--opacity-white-84-hsl)/0.8392156862745098);
   --opacity-white-84-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
   --opacity-white-88-hsl: 0 calc(var(--saturation-factor, 1) * 0%) 100%;
@@ -987,6 +990,7 @@
   --legacy-elevation-border: 0 0 0 1px hsl(var(--primary-300-hsl)/0.3);
   --custom-channel-text-area-button-hover-scale: 0.85714;
   --custom-embed-spoiler-blur-radius: 44px;
+  --custom-invite-button-resolving-background-width: 380px;
   --custom-message-avatar-size: 40px;
   --custom-message-avatar-decoration-size: calc(var(--custom-message-avatar-size) * var(--decoration-to-avatar-ratio));
   --custom-message-margin-compact-indent: 5rem;

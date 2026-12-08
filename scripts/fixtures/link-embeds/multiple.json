@@ -1,0 +1,108 @@
+{
+  "story": "link-embeds-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": {
+    "message": {
+      "content": "Two links: https://discord.gg/wumpus and https://discord.new/wumpusclub",
+      "author": {
+        "id": "1000000000000000001",
+        "username": "wumpus",
+        "global_name": "Wumpus",
+        "avatar": "a1b2",
+        "discriminator": "0",
+        "avatar_url": "{{assets}}/avatar.png"
+      }
+    },
+    "current_user": {
+      "id": "100000000000000001",
+      "username": "me",
+      "global_name": "Me",
+      "avatar": "c3d4",
+      "discriminator": "0",
+      "avatar_url": "{{assets}}/square.png"
+    },
+    "invites": {
+      "wumpus": {
+        "code": "wumpus",
+        "type": 0,
+        "expires_at": null,
+        "guild": {
+          "id": "1100000000000000000",
+          "name": "Wumpus Club",
+          "icon": "icon",
+          "splash": null,
+          "banner": null,
+          "description": null,
+          "features": ["COMMUNITY", "DISCOVERABLE", "PARTNERED"],
+          "verification_level": 1,
+          "premium_subscription_count": 14,
+          "premium_tier": 2
+        },
+        "channel": {
+          "id": "1200000000000000001",
+          "type": 0,
+          "name": "general"
+        },
+        "inviter": {
+          "id": "1000000000000000001",
+          "username": "wumpus",
+          "global_name": "Wumpus",
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "avatar_url": "{{assets}}/avatar.png"
+        },
+        "approximate_member_count": 56789,
+        "approximate_presence_count": 1234,
+        "flags": 0,
+        "profile": null
+      }
+    },
+    "templates": {
+      "wumpusclub": {
+        "code": "wumpusclub",
+        "name": "Wumpus Club",
+        "description": "Channels and roles for a fan club.",
+        "usage_count": 42,
+        "creator_id": "1000000000000000001",
+        "creator": {
+          "id": "1000000000000000001",
+          "username": "wumpus",
+          "global_name": "Wumpus",
+          "avatar": "a1b2",
+          "discriminator": "0",
+          "avatar_url": "{{assets}}/avatar.png"
+        },
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-01-01T00:00:00.000Z",
+        "source_guild_id": "1100000000000000000",
+        "serialized_source_guild": {
+          "name": "Wumpus Club",
+          "description": null,
+          "region": null,
+          "verification_level": 0,
+          "default_message_notifications": 0,
+          "explicit_content_filter": 0,
+          "preferred_locale": "en-US",
+          "afk_timeout": 300,
+          "roles": [],
+          "channels": [],
+          "afk_channel_id": null,
+          "system_channel_id": null,
+          "system_channel_flags": 0,
+          "icon_hash": null
+        },
+        "is_dirty": null
+      }
+    },
+    "asset_urls": {
+      "icon": "{{assets}}/icon.png",
+      "splash": "{{assets}}/wide.png",
+      "banner": "{{assets}}/wide.png",
+      "channel_icon": "{{assets}}/square.png",
+      "games": {
+        "1200000000000000001": "{{assets}}/thumbnail.png",
+        "1200000000000000002": "{{assets}}/square.png"
+      }
+    }
+  }
+}

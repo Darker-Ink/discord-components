@@ -12,6 +12,7 @@ export const DEFAULT_GUILD_PROFILE_I18N = {
   VIEW_APPLICATION_STATUS: 'View Application Status',
   APPLY_TO_JOIN: 'Apply to Join',
   JOIN: 'Join',
+  ACCEPT: 'Accept',
   MEMBERS_ONLINE: (count: number) => `${formatNumber(count)} Online`,
   MEMBERS: (count: number) => plural(count, 'Member', 'Members'),
   ESTABLISHED: (date: string) => `Est. ${date}`,

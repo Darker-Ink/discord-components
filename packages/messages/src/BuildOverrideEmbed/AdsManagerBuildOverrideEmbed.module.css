@@ -1,0 +1,10 @@
+.wrapper {
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  text-indent: 0;
+  width: 432px;
+}

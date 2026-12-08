@@ -54,11 +54,13 @@ export {
 export {
   GuildProfileCTA,
   GuildProfileCTAButton,
+  GuildProfileCTASources,
   GuildProfileCTATypes,
   useGuildProfileCTAType,
   useGuildProfileViewerState,
   type GuildProfileCTAButtonProps,
   type GuildProfileCTAProps,
+  type GuildProfileCTASource,
   type GuildProfileCTAType,
 } from './GuildProfileCTA';
 export {

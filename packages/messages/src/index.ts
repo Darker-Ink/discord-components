@@ -19,6 +19,10 @@ export * from './Poll';
 export * from './MessageComponents';
 export * from './UserProfile';
 export * from './GuildProfile';
+export * from './CodedLinks';
+export * from './InviteEmbed';
+export * from './GuildTemplateEmbed';
+export * from './BuildOverrideEmbed';
 export {
   Emoji,
   EMOJI_SIZES,

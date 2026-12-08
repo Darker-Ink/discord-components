@@ -48,6 +48,7 @@ const MESSAGE_GROUP_ORDER = [
   'System messages',
   'Markdown',
   'Embeds',
+  'Link Embeds',
   'Media Mosaic',
   'Media Viewer',
   'Components',

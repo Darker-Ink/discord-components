@@ -1,0 +1,61 @@
+.guildInviteContainer {
+  background: var(--background-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  width: 300px;
+}
+.clickable {
+  cursor: pointer;
+}
+.cardHeightMeasure {
+  align-items: flex-start;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+.cardHeightMeasure .banner {
+  height: 72px;
+}
+.mainContent {
+  z-index: 0;
+}
+.footer {
+  box-sizing: border-box;
+  width: 100%;
+}
+.floatingFooter {
+  bottom: 0;
+  inset-inline: 0;
+  position: absolute;
+  z-index: 1;
+}
+.gradient {
+  background: linear-gradient(180deg, transparent 0, var(--background-surface-high) 100%);
+  height: 48px;
+  width: 100%;
+}
+.footerContent {
+  background: var(--background-surface-high);
+}
+.collapsedFooterContent {
+  padding-top: 8px;
+}
+.buttonContainer {
+  display: flex;
+  padding: 0 16px 16px;
+}
+.hideDetailsButtonContainer {
+  margin: 0 16px;
+}
+.inviteTitle {
+  overflow: hidden;
+  padding: 8px 12px;
+  text-overflow: ellipsis;
+}
+.rolesList {
+  margin-bottom: 16px;
+  padding: 0 16px;
+}

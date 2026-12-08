@@ -91,6 +91,8 @@ const normalizeHtml = (html) =>
     .replace(/\bNewMessagesBarJumpToNewMessages_(?:\d+|_r_[0-9a-z]+_)/g, 'NewMessagesBarJumpToNewMessages_')
     // Popout ids count up per page; only the wiring matters.
     .replace(/\bpopout_\d+/g, 'popout_')
+    // Invite role lists are named with a random UUID.
+    .replace(/\binvite-roles-[0-9a-f-]{36}/g, 'invite-roles-')
     // React Aria's radio group names carry a random per-page prefix.
     .replace(/\breact-aria\d+-/g, 'react-aria-')
     // Hidden spoilers number their focus-blocking attribute with a page-wide counter (StrictMode counts twice).
