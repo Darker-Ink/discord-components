@@ -10,6 +10,8 @@ import {
   MessageType,
   type APIMessage,
   type APIMessageComponentInteractionData,
+  type APIResolvedChannel,
+  type APIResolvedGuild,
   type APIThreadChannel,
   type APIUser,
   type MessageResolvers,
@@ -21,6 +23,9 @@ interface MessageFixtureData {
   message: Partial<APIMessage> & Pick<APIMessage, 'author'>;
   /** Users the client would have in its user store (resolved for selects' default values). */
   users?: APIUser[];
+  /** Other channels and servers the client knows, e.g. a forwarded message's origin. */
+  channels?: APIResolvedChannel[];
+  guilds?: APIResolvedGuild[];
   /** Image URLs for emojis, by custom emoji id or unicode emoji (both sides use them). */
   emoji_urls?: Record<string, string>;
   /** Shortcodes of unicode emojis (the client's emoji database), for reaction labels. */
@@ -119,6 +124,8 @@ const MessageFixture = ({ fixture }: { fixture: string }) => {
         return key != null ? (data?.emoji_urls?.[key] ?? null) : null;
       },
       resolveUser: (id) => data?.users?.find((user) => user.id === id),
+      resolveChannel: (id) => data?.channels?.find((channel) => channel.id === id),
+      resolveGuild: (id) => data?.guilds?.find((guild) => guild.id === id),
       searchUsers: (query) =>
         (data?.users ?? []).filter((user) => user.id !== data?.message.author.id && user.username.includes(query)),
       getEmojiName: ({ name }) => (name != null ? (data?.emoji_names?.[name] ?? name) : null),
@@ -377,6 +384,101 @@ const ThreadStory = ({ state, name, messageCount, lastMessage, lastMessageConten
 
 ThreadStory.displayName = 'ThreadStory';
 
+const FORWARD_ASSETS = `${window.location.origin}/messages`;
+
+const FORWARD_ORIGINS = {
+  channel: { channel_id: '1200000000000000005', guild_id: '1100000000000000000' },
+  server: { channel_id: '1200000000000000077', guild_id: '1100000000000000099' },
+  none: { channel_id: '1200000000000000088', guild_id: '1100000000000000088' },
+};
+
+const FORWARD_RESOLVERS: MessageResolvers = {
+  resolveChannel: (id) =>
+    id === FORWARD_ORIGINS.channel.channel_id
+      ? { id, type: 0, guild_id: FORWARD_ORIGINS.channel.guild_id, name: 'announcements' }
+      : null,
+  resolveGuild: (id) => (id === FORWARD_ORIGINS.server.guild_id ? { id, name: 'Wumpus Fan Club', icon: null } : null),
+};
+
+interface ForwardedStoryProps {
+  content: string;
+  attachments: number;
+  withEmbed: boolean;
+  origin: keyof typeof FORWARD_ORIGINS;
+}
+
+const ForwardedStory = ({ content, attachments, withEmbed, origin }: ForwardedStoryProps) => {
+  const [jumped, setJumped] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
+  const message: APIMessage = {
+    ...BASE_MESSAGE,
+    timestamp: new Date(now).toISOString(),
+    content: '',
+    author: AUTHOR,
+    flags: MessageFlags.HasSnapshot,
+    message_reference: { type: 1, message_id: '1299000000000000000', ...FORWARD_ORIGINS[origin] },
+    message_snapshots: [
+      {
+        message: {
+          type: MessageType.Default,
+          content,
+          timestamp: '2026-11-25T09:15:00.000Z',
+          edited_timestamp: null,
+          flags: 0,
+          mentions: [],
+          mention_roles: [],
+          components: [],
+          attachments: Array.from({ length: attachments }, (_, index) => ({
+            id: `100000000000000001${index}`,
+            filename: `photo-${index + 1}.jpg`,
+            size: 21000,
+            url: `${FORWARD_ASSETS}/attachments/photo-${index + 1}.jpg`,
+            proxy_url: `${FORWARD_ASSETS}/attachments/photo-${index + 1}.jpg`,
+            width: index === 0 ? 1600 : 900,
+            height: index === 0 ? 900 : 1200,
+            content_type: 'image/jpeg',
+          })),
+          embeds: withEmbed
+            ? [
+                {
+                  type: 'rich',
+                  url: 'https://discord.com',
+                  title: 'Release notes',
+                  description: 'Faster uploads, a new emoji picker and **lots** of fixes.',
+                  color: 5793266,
+                  footer: { text: 'Changelog' },
+                },
+              ]
+            : [],
+        },
+      },
+    ],
+  };
+  return (
+    <div style={{ width: '100%', maxWidth: 640 }}>
+      <ChatList>
+        <MessageListItem message={message}>
+          <Message
+            message={message}
+            resolvers={FORWARD_RESOLVERS}
+            renderMarkdown={renderMessageMarkdown}
+            renderEmbedMarkdown={renderEmbedMarkdown}
+            actions={{
+              onJumpToMessage: (reference) =>
+                setJumped(`onJumpToMessage(${reference.guild_id}/${reference.channel_id}/${reference.message_id})`),
+            }}
+          />
+        </MessageListItem>
+      </ChatList>
+      {jumped != null ? (
+        <pre style={{ color: 'var(--text-muted)', font: '12px var(--font-code)', margin: 16 }}>{jumped}</pre>
+      ) : null}
+    </div>
+  );
+};
+
+ForwardedStory.displayName = 'ForwardedStory';
+
 const message: StoryGroup = {
   title: 'Message',
   stories: [
@@ -481,6 +583,36 @@ const message: StoryGroup = {
           defaultValue: 'Sounds good, I will cut the release after lunch.',
           isVisible: ({ state, messageCount, lastMessage }) =>
             state !== 'archived' && Number(messageCount) > 0 && lastMessage === true,
+        },
+      },
+    },
+    {
+      name: 'Forwarded Message',
+      id: 'message-forwarded',
+      component: ForwardedStory,
+      docs: 'A message with message_snapshots: the forwarded message quoted under a "Forwarded" header with its own attachments and embeds. The footer names where it came from when the resolvers know the channel (resolveChannel) or, for another server, the server (resolveGuild); clicking it calls onJumpToMessage.',
+      controls: {
+        content: { label: 'Content', type: 'text', defaultValue: 'This message was forwarded from another channel.' },
+        attachments: {
+          label: 'Attachments',
+          type: 'select',
+          defaultValue: 1,
+          options: [
+            { label: 'None', value: 0 },
+            { label: 'One image', value: 1 },
+            { label: 'Two images', value: 2 },
+          ],
+        },
+        withEmbed: { label: 'Embed', type: 'boolean', defaultValue: true },
+        origin: {
+          label: 'Forwarded from',
+          type: 'select',
+          defaultValue: 'channel',
+          options: [
+            { label: 'A channel in this server', value: 'channel' },
+            { label: 'Another server', value: 'server' },
+            { label: 'Unknown (no footer)', value: 'none' },
+          ],
         },
       },
     },

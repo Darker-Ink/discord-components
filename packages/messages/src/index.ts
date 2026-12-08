@@ -12,6 +12,7 @@ export * from './MediaViewer';
 export * from './Message';
 export * from './HoverBar';
 export * from './MessageDivider';
+export * from './MessageListBars';
 export * from './ChannelWelcome';
 export * from './SystemMessage';
 export * from './Poll';

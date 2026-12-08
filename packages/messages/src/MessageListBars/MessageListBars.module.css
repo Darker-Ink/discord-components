@@ -1,0 +1,159 @@
+.barBase {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  inset-inline: var(--space-8) var(--space-16);
+  min-height: 24px;
+  opacity: 1;
+  position: absolute;
+  transition: opacity 0.15s;
+  z-index: 2;
+}
+.barBase:hover {
+  opacity: 1;
+}
+.barButtonBase {
+  align-items: center;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 12px;
+  padding-inline-start: var(--space-4);
+  text-align: start;
+}
+.barButtonIcon {
+  display: block;
+  flex-shrink: 0;
+  height: 16px;
+  margin-inline-start: 8px;
+  position: relative;
+  top: -1px;
+  width: 16px;
+}
+.bottomBar {
+  background-color: var(--background-surface-highest);
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-lg);
+  bottom: calc(var(--custom-channel-textarea-text-area-height) + 28px);
+  box-shadow: var(--shadow-medium);
+  box-sizing: border-box;
+  cursor: pointer;
+  inset-inline: 0;
+  margin-block: 0 var(--space-8);
+  margin-inline: auto;
+  min-height: 44px;
+  min-width: 284px;
+  padding-block: var(--space-8) var(--space-8);
+  padding-inline: var(--space-16) var(--space-8);
+  width: -moz-max-content;
+  width: max-content;
+}
+.bottomBar:before {
+  content: '';
+  inset-inline: -16px;
+  bottom: -9px;
+  box-sizing: var(--shadow-high);
+  height: 8px;
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent,
+    var(--background-surface-highest) 10%,
+    var(--background-surface-highest) 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to left,
+    transparent,
+    var(--background-surface-highest) 10%,
+    var(--background-surface-highest) 90%,
+    transparent
+  );
+  position: absolute;
+}
+.jumpToPresentBar {
+  bottom: 28px;
+  color: var(--text-default);
+  padding-bottom: var(--space-8);
+  padding-inline: var(--space-12);
+}
+.jumpToPresentBar:active {
+  margin-bottom: calc(var(--space-8) - 1px);
+}
+.jumpToPresentBar .spinner {
+  padding-inline-end: 12px;
+}
+.jumpToPresentBar .spinnerItem {
+  background-color: var(--white);
+}
+.messagesErrorBar {
+  background-color: var(--notice-background-critical);
+  border-color: var(--border-feedback-critical);
+  color: var(--notice-text-critical);
+  padding: var(--space-4) var(--space-8);
+}
+.messagesErrorBar:active {
+  margin-bottom: -1px;
+}
+.messagesErrorBar .spinner {
+  padding-inline-end: 12px;
+}
+.messagesErrorBar .spinnerItem {
+  background-color: var(--notice-text-critical);
+}
+.newMessagesBar {
+  background-color: var(--brand-500);
+  border-radius: 0 0 8px 8px;
+  box-shadow: var(--elevation-low);
+  color: var(--white);
+  height: 32px;
+  padding-inline: var(--space-16);
+  top: 0;
+  z-index: 3;
+}
+.newMessagesBar:active {
+  box-shadow: 0 0 0 hsl(var(--black-hsl) / 0);
+  padding-top: 1px;
+}
+.barButtonMain {
+  display: block;
+  flex: 1 1 auto;
+  height: 100%;
+  position: relative;
+}
+.barButtonMain,
+.span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barButtonAlt {
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: row;
+  font-weight: var(--font-weight-semibold);
+  overflow: hidden;
+  padding: var(--space-4) var(--space-8);
+  position: relative;
+}
+.barButtonAlt:hover {
+  background-color: var(--control-secondary-background-hover);
+}
+.buttonWrapper {
+  display: flex;
+  flex: 0 1 auto;
+  overflow: hidden;
+}
+.markAsReadText {
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.errorLoadingBarAlt {
+  background-color: var(--control-secondary-background-default);
+}

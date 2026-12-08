@@ -87,6 +87,8 @@ const normalizeHtml = (html) =>
     .replace(/\buid_\w+/g, 'uid')
     // React's useId counter depends on how many hooks ran before; only the wiring matters.
     .replace(/\b_r_[0-9a-z]+_/g, '_r_')
+    // The client numbers these ids with lodash's page-wide uniqueId.
+    .replace(/\bNewMessagesBarJumpToNewMessages_(?:\d+|_r_[0-9a-z]+_)/g, 'NewMessagesBarJumpToNewMessages_')
     // Popout ids count up per page; only the wiring matters.
     .replace(/\bpopout_\d+/g, 'popout_')
     // React Aria's radio group names carry a random per-page prefix.

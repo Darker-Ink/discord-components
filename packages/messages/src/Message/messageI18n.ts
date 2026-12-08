@@ -162,6 +162,24 @@ export const DEFAULT_MESSAGE_I18N = {
   ADD_MEMBERS_OR_ROLES: 'Add members or roles',
   THREAD_STARTED_BY: (username: ReactNode): ReactNode => createElement(Fragment, null, 'Started by ', username),
   PRIVATE_THREAD_HINT: '@mention users to add them to this private thread.',
+  /** The new messages bar; `time` and `date` are the oldest unread message's time ("3:45 PM") and day. */
+  NEW_MESSAGES_SINCE: (count: number, time: string) =>
+    `${count.toLocaleString('en-US')} new ${count === 1 ? 'message' : 'messages'} since ${time}`,
+  NEW_MESSAGES_SINCE_ON: (count: number, time: string, date: string) =>
+    `${count.toLocaleString('en-US')} new ${count === 1 ? 'message' : 'messages'} since ${time}\non ${date}`,
+  /** The count is a lower bound: the client hasn't loaded every unread message. */
+  NEW_MESSAGES_ESTIMATED_SINCE: (count: number, time: string) =>
+    `${count.toLocaleString('en-US')}+ new messages since ${time}`,
+  NEW_MESSAGES_ESTIMATED_SINCE_ON: (count: number, time: string, date: string) =>
+    `${count.toLocaleString('en-US')}+ new messages since ${time} on ${date}`,
+  JUMP_TO_LAST_UNREAD_MESSAGE: 'Jump to last unread message',
+  MARK_AS_READ: 'Mark As Read',
+  VIEWING_OLDER_MESSAGES: "You're Viewing Older Messages",
+  VIEWING_REPLY: 'You Are Viewing a Reply.',
+  JUMP_TO_PRESENT: 'Jump To Present',
+  JUMP_TO_ORIGINAL_MESSAGE: 'Jump To Original Message',
+  MESSAGES_FAILED_TO_LOAD: 'Messages Failed To Load',
+  TRY_AGAIN: 'Try Again',
 };
 
 export type MessageI18n = typeof DEFAULT_MESSAGE_I18N;

@@ -1,0 +1,5 @@
+{
+  "story": "message-list-bars-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": { "bar": "new-messages", "count": 1, "since": "2026-11-26T12:21:00.000Z" }
+}

@@ -1,0 +1,5 @@
+{
+  "story": "message-list-bars-fixtures",
+  "data": { "bar": "error" },
+  "actions": [{ "hover": "[data-story] [role=button]" }, { "wait": 300 }]
+}

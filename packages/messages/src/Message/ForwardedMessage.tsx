@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Clickable, Text, tokens, useManaContext } from '@discord-mana/components';
 import { ArrowAngleRightUpIcon, ChevronSmallRightIcon } from '@discord-mana/icons';
-import { formatCalendarTimestamp } from '../formatTimestamp';
+import { formatRelativeDate } from '../formatTimestamp';
+import { useMessageActions } from '../MessageComponents/MessageActions';
 import { createResolver, useMessageResolvers } from '../MessageComponents/resolvers';
 import { getSnowflakeTimestamp, MessageContent, useMessageRenderedContent } from './MessageContent';
 import { useMessageI18n } from './messageI18n';
@@ -54,13 +55,14 @@ const ForwardFooter = ({
 }) => {
   const i18n = useMessageI18n();
   const resolvers = useMessageResolvers();
+  const actions = useMessageActions();
   const resolver = createResolver(resolvers, message.resolved);
   const { locale } = useManaContext();
   const reference = message.message_reference;
   const referencedId = reference?.message_id;
   const date =
     referencedId != null ? new Date(getSnowflakeTimestamp(referencedId)) : new Date(snapshot.message.timestamp);
-  const timestampLabel = formatCalendarTimestamp(date, i18n, locale);
+  const timestampLabel = formatRelativeDate(date, i18n, locale);
   let origin: { label: string; iconUrl?: string } | null = null;
   const channel = reference?.channel_id != null ? resolver.channel(reference.channel_id) : null;
   if (channel?.name != null) origin = { label: `#${channel.name}` };
@@ -74,10 +76,14 @@ const ForwardFooter = ({
       };
   }
   if (origin == null) return null;
+  const { onJumpToMessage } = actions;
   return (
     <Clickable
       className={styles.footerContainer}
-      onClick={onClick}
+      onClick={
+        onClick ??
+        (reference != null && onJumpToMessage != null ? (event) => onJumpToMessage(reference, event) : undefined)
+      }
       aria-label={i18n.FORWARDED_FROM(origin.label, timestampLabel)}
     >
       {origin.iconUrl != null ? <img className={styles.originIcon} src={origin.iconUrl} alt="" /> : null}

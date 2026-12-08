@@ -16,12 +16,17 @@ import {
   HoverBarQuickReactions,
   HoverBarReplyButton,
   HoverBarSeparator,
+  JumpToPresentBar,
+  JumpToPresentBarTypes,
   Message,
   MessageDisplayCompactContext,
   MessageDivider,
   MessageType,
   MessageListItem,
   MessageResolversContext,
+  MessagesErrorBar,
+  MessagesWrapper,
+  NewMessagesBar,
   useMessageResolvers,
   ThreadWelcome,
   type APIMessage,
@@ -455,6 +460,167 @@ const ChannelWelcomeStory = ({ kind, name, topic, editChannel, startedBy }: Chan
 
 ChannelWelcomeStory.displayName = 'ChannelWelcomeStory';
 
+interface BarsFixtureData {
+  bar: 'new-messages' | 'jump-to-present' | 'error';
+  count?: number;
+  since?: string;
+  estimated?: boolean;
+  type?: 0 | 1;
+  loading?: boolean;
+}
+
+const barsFixtureFiles = import.meta.glob<{ story: string; data: BarsFixtureData }>(
+  '../../../../../scripts/fixtures/message-list-bars/*.json',
+  { eager: true, import: 'default' },
+);
+
+const barsFixtures = Object.fromEntries(
+  Object.entries(barsFixtureFiles)
+    .map(
+      ([file, fixture]) =>
+        [
+          `message-list-bars/${file
+            .split('/')
+            .pop()!
+            .replace(/\.json$/, '')}`,
+          fixture.data,
+        ] as const,
+    )
+    .sort(([a], [b]) => a.localeCompare(b)),
+);
+
+const FixtureBar = ({ data }: { data: BarsFixtureData }) => {
+  if (data.bar === 'new-messages')
+    return (
+      <NewMessagesBar
+        count={data.count}
+        since={data.since}
+        estimated={data.estimated}
+        onJumpToUnread={noop}
+        onMarkAsRead={noop}
+      />
+    );
+  if (data.bar === 'jump-to-present')
+    return <JumpToPresentBar type={data.type} onClick={data.loading ? undefined : noop} />;
+  return <MessagesErrorBar loading={data.loading ?? false} onClick={noop} />;
+};
+
+FixtureBar.displayName = 'FixtureBar';
+
+const MessageListBarsFixture = ({ fixture }: { fixture: string }) => {
+  const data = barsFixtures[fixture];
+  if (data == null) return null;
+  const top = data.bar === 'new-messages';
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: 640, height: 200 }}>
+      <MessagesWrapper
+        newMessagesBar={top ? <FixtureBar data={data} /> : undefined}
+        jumpToPresentBar={top ? undefined : <FixtureBar data={data} />}
+      />
+    </div>
+  );
+};
+
+MessageListBarsFixture.displayName = 'MessageListBarsFixture';
+
+const barMessages = (now: Date) =>
+  Array.from({ length: 12 }, (_, index): APIMessage => {
+    const author = AUTHORS[index % 3 === 2 ? 1 : 0];
+    return {
+      ...BASE_MESSAGE,
+      id: `13100000000000000${String(index).padStart(2, '0')}`,
+      content: LIST_MESSAGES[index % LIST_MESSAGES.length].content,
+      timestamp: new Date(now.getTime() - (12 - index) * 4 * 60_000).toISOString(),
+      author: { ...author, avatar_url: AVATARS[author.id] },
+    };
+  });
+
+interface MessageListBarsStoryProps {
+  newMessages: boolean;
+  count: number;
+  since: 'today' | 'earlier';
+  estimated: boolean;
+  jumpToUnread: boolean;
+  markAsRead: boolean;
+  bottomBar: 'none' | 'older' | 'reply' | 'error';
+  loading: boolean;
+  bottomAction: boolean;
+}
+
+const MessageListBarsStory = ({
+  newMessages,
+  count,
+  since,
+  estimated,
+  jumpToUnread,
+  markAsRead,
+  bottomBar,
+  loading,
+  bottomAction,
+}: MessageListBarsStoryProps) => {
+  const [log, setLog] = useState<string | null>(null);
+  const [now] = useState(() => new Date());
+  const messages = useMemo(() => barMessages(now), [now]);
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const sinceDate =
+    since === 'today'
+      ? new Date(Math.max(now.getTime() - 50 * 60_000, startOfToday.getTime()))
+      : new Date(startOfToday.getTime() - 5 * 86_400_000 + 17.75 * 3_600_000);
+  const bottomClick = bottomAction && !loading ? () => setLog(bottomBar === 'error' ? 'Try Again' : 'Jump') : undefined;
+  return (
+    <StoryResolvers>
+      <div style={{ width: '100%', maxWidth: 640 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', height: 420 }}>
+          <MessagesWrapper
+            newMessagesBar={
+              newMessages ? (
+                <NewMessagesBar
+                  count={count}
+                  since={sinceDate}
+                  estimated={estimated}
+                  now={now}
+                  onJumpToUnread={jumpToUnread ? () => setLog('Jump to the oldest unread message') : undefined}
+                  onMarkAsRead={markAsRead ? () => setLog('Mark As Read') : undefined}
+                />
+              ) : undefined
+            }
+            jumpToPresentBar={
+              bottomBar === 'error' ? (
+                <MessagesErrorBar loading={loading} onClick={bottomClick} />
+              ) : bottomBar !== 'none' ? (
+                <JumpToPresentBar
+                  type={bottomBar === 'reply' ? JumpToPresentBarTypes.REPLY : JumpToPresentBarTypes.OLD_MESSAGES}
+                  onClick={bottomClick}
+                />
+              ) : undefined
+            }
+          >
+            <div style={{ position: 'absolute', inset: 0, overflowY: 'auto' }}>
+              <ChatList>
+                {messages.map((message, index) => (
+                  <MessageListItem key={message.id} message={message}>
+                    <Message
+                      message={message}
+                      isGroupStart={index === 0 || messages[index - 1].author.id !== message.author.id}
+                      now={now}
+                    />
+                  </MessageListItem>
+                ))}
+              </ChatList>
+              <div style={{ height: 120 }} />
+            </div>
+          </MessagesWrapper>
+        </div>
+        {log != null ? (
+          <div style={{ marginTop: 16, color: 'var(--text-muted)', fontSize: 12 }}>Last action: {log}</div>
+        ) : null}
+      </div>
+    </StoryResolvers>
+  );
+};
+
+MessageListBarsStory.displayName = 'MessageListBarsStory';
+
 const messageList: StoryGroup = {
   title: 'Message List',
   stories: [
@@ -563,6 +729,74 @@ const messageList: StoryGroup = {
       },
     },
     {
+      name: 'Message List Bars',
+      id: 'message-list-bars',
+      component: MessageListBarsStory,
+      docs: 'The bars over the chat: NewMessagesBar at the top, JumpToPresentBar or MessagesErrorBar at the bottom. MessagesWrapper positions them over the list. Each button shows only when its handler is passed.',
+      controls: {
+        newMessages: { label: 'New messages bar', type: 'boolean', defaultValue: true },
+        count: {
+          label: 'Unread messages',
+          type: 'number',
+          defaultValue: 12,
+          minValue: 1,
+          isVisible: ({ newMessages }) => newMessages === true,
+        },
+        since: {
+          label: 'Oldest unread',
+          type: 'select',
+          defaultValue: 'today',
+          options: [
+            { label: 'Today', value: 'today' },
+            { label: 'An earlier day', value: 'earlier' },
+          ],
+          isVisible: ({ newMessages }) => newMessages === true,
+        },
+        estimated: {
+          label: 'Estimated count',
+          type: 'boolean',
+          defaultValue: false,
+          hint: 'Not every unread message is loaded: "50+ new messages".',
+          isVisible: ({ newMessages }) => newMessages === true,
+        },
+        jumpToUnread: {
+          label: 'Jump to unread',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ newMessages }) => newMessages === true,
+        },
+        markAsRead: {
+          label: 'Mark As Read',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ newMessages }) => newMessages === true,
+        },
+        bottomBar: {
+          label: 'Bottom bar',
+          type: 'select',
+          defaultValue: 'older',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'Viewing older messages', value: 'older' },
+            { label: 'Viewing a reply', value: 'reply' },
+            { label: 'Failed to load', value: 'error' },
+          ],
+        },
+        loading: {
+          label: 'Loading',
+          type: 'boolean',
+          defaultValue: false,
+          isVisible: ({ bottomBar }) => bottomBar !== 'none',
+        },
+        bottomAction: {
+          label: 'Jump or retry handler',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: ({ bottomBar, loading }) => bottomBar !== 'none' && loading !== true,
+        },
+      },
+    },
+    {
       name: 'Fixtures',
       id: 'message-list-fixtures',
       component: MessageListFixture,
@@ -573,6 +807,20 @@ const messageList: StoryGroup = {
           type: 'select',
           defaultValue: Object.keys(fixtures)[0],
           options: Object.keys(fixtures).map((name) => ({ label: name, value: name })),
+        },
+      },
+    },
+    {
+      name: 'Bar Fixtures',
+      id: 'message-list-bars-fixtures',
+      component: MessageListBarsFixture,
+      docs: 'The payloads scripts/compare-messages.mjs renders with Discord’s modules.',
+      controls: {
+        fixture: {
+          label: 'Fixture',
+          type: 'select',
+          defaultValue: Object.keys(barsFixtures)[0],
+          options: Object.keys(barsFixtures).map((name) => ({ label: name, value: name })),
         },
       },
     },

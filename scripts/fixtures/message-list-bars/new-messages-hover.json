@@ -1,0 +1,6 @@
+{
+  "story": "message-list-bars-fixtures",
+  "now": "2026-11-26T12:30:00.000Z",
+  "data": { "bar": "new-messages", "count": 12, "since": "2026-11-26T09:02:00.000Z" },
+  "actions": [{ "hover": "[data-story] button:not([aria-label])" }, { "wait": 300 }]
+}

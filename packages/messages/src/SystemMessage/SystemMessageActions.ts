@@ -9,7 +9,10 @@ import type { APIMessage, APIMessageReference, APIStickerItem, APIUser } from '.
 export interface SystemMessageActions {
   /** A user's name in a system message (the client opens their profile popout). */
   onClickUser?: (user: APIUser, event: MouseEvent<HTMLElement>) => void;
-  /** "a message" of a pin and a closed poll's title or "View Poll" (the client jumps to the message). */
+  /**
+   * "a message" of a pin, a closed poll's title or "View Poll", and a forwarded message's origin (the client jumps
+   * to the message).
+   */
   onJumpToMessage?: (reference: APIMessageReference, event: MouseEvent<HTMLElement>) => void;
   /** "See all pinned messages" (the client opens the channel's pins). */
   onOpenPins?: (channelId: string) => void;

@@ -51,6 +51,23 @@ async (ref, data) => {
   const getChannel = ChannelStore.getChannel.bind(ChannelStore);
   ChannelStore.getChannel = (id) => (id === channel.id ? channel : getChannel(id));
   ChannelStore.getBasicChannel = ChannelStore.getChannel;
+  // Other channels and servers the stores know, e.g. a forwarded message's origin (`channels`, `guilds`). The
+  // permission store grants every check on those channels.
+  const otherChannels = new Map((data.channels ?? []).map((raw) => [raw.id, createChannelRecord(raw)]));
+  if (otherChannels.size > 0) {
+    const getKnownChannel = ChannelStore.getChannel;
+    ChannelStore.getChannel = (id) => otherChannels.get(id) ?? getKnownChannel(id);
+    ChannelStore.getBasicChannel = ChannelStore.getChannel;
+    const PermissionStore = req('576705').A;
+    const can = PermissionStore.can.bind(PermissionStore);
+    PermissionStore.can = (permission, target, ...rest) =>
+      otherChannels.has(target?.id) ? true : can(permission, target, ...rest);
+  }
+  if (data.guilds != null) {
+    const GuildStore = req('71393').A;
+    const getGuild = GuildStore.getGuild.bind(GuildStore);
+    GuildStore.getGuild = (id) => data.guilds.find((guild) => guild.id === id) ?? getGuild(id);
+  }
   const UserStore = req('287809').default;
   const User = req('619019').A;
   const users = new Map();
