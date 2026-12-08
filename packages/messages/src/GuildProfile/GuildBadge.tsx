@@ -68,10 +68,11 @@ export const FlowerStarContainer = ({
   size = 16,
   className,
   flowerStarClassName,
+  allowFullSizedIcon,
   ...props
 }: FlowerStarContainerProps) => {
   const child = Children.only(children);
-  const isRedesignIcon = !props.allowFullSizedIcon;
+  const isRedesignIcon = !allowFullSizedIcon;
   return (
     <div className={clsx(flowerStarStyles.flowerStarContainer, className)} style={{ width: size, height: size }}>
       <FlowerStarIcon
