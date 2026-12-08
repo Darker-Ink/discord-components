@@ -67,10 +67,10 @@ export const getDisplayProfile = (profile: APIUserProfile, guildId?: string | nu
   return {
     userId: profile.user.id,
     guildId: guild != null ? (guildId ?? undefined) : undefined,
-    banner: guild?.banner ?? user.banner,
+    banner: guild?.banner ?? user.banner ?? profile.user.banner,
     bio: nonEmpty(user.bio, guild?.bio),
     pronouns: nonEmpty(user.pronouns, guild?.pronouns),
-    accentColor: user.accent_color,
+    accentColor: user.accent_color ?? profile.user.accent_color,
     themeColors,
     profileEffectSkuId:
       findCollectible(guild, CollectibleTypes.PROFILE_EFFECT) ?? findCollectible(user, CollectibleTypes.PROFILE_EFFECT),
@@ -79,7 +79,7 @@ export const getDisplayProfile = (profile: APIUserProfile, guildId?: string | nu
     premiumType,
     premiumSince: profile.premium_since != null ? new Date(profile.premium_since) : null,
     premiumGuildSince: profile.premium_guild_since != null ? new Date(profile.premium_guild_since) : null,
-    primaryColor: themeColors?.[0] ?? user.accent_color,
+    primaryColor: themeColors?.[0] ?? user.accent_color ?? profile.user.accent_color,
     canUsePremiumProfileCustomization,
     canEditThemes: canUsePremiumProfileCustomization,
     isUsingGuildMemberBanner: guild?.banner != null,
