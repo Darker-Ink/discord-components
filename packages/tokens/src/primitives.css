@@ -599,6 +599,8 @@
   --opacity-20-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;
   --opacity-24-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;
   --opacity-28-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;
+  --opacity-32: hsl(var(--opacity-32-hsl)/0.3215686274509804);
+  --opacity-32-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;
   --opacity-40-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;
   --opacity-44-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;
   --opacity-52-hsl: 240 calc(var(--saturation-factor, 1) * 4%) 60.784%;

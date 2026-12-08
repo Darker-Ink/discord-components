@@ -1,0 +1,15 @@
+.container {
+  cursor: pointer;
+}
+.container:hover {
+  background: var(--user-profile-overlay-background-hover);
+}
+.applicationIcon,
+.applicationIconPlaceholder {
+  border-radius: 2px;
+}
+.applicationIconPlaceholder {
+  background-color: var(--background-mod-subtle);
+  height: 16px;
+  width: 16px;
+}

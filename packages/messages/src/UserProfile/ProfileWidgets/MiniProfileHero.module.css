@@ -1,0 +1,12 @@
+.heroImageContainer {
+  overflow: hidden;
+  position: relative;
+}
+.heroImage {
+  inset: 0;
+  position: absolute;
+}
+.heroImageSkeleton {
+  aspect-ratio: 1;
+  margin: var(--space-8);
+}

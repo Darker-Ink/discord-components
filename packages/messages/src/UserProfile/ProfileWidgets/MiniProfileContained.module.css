@@ -1,0 +1,19 @@
+.imageContainer {
+  padding: var(--space-8);
+}
+.image,
+.imageSkeleton {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  display: block;
+  -o-object-fit: contain;
+  object-fit: contain;
+  width: 100%;
+}
+.image {
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+}
+.imageSkeleton {
+  border: 1px solid transparent;
+}

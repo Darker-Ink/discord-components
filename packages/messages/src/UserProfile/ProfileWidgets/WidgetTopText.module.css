@@ -1,0 +1,15 @@
+.title {
+  margin-bottom: var(--space-4);
+}
+.title :not(:last-child) {
+  margin-bottom: var(--space-8);
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  padding-block: var(--space-32);
+}

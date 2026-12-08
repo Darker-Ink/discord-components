@@ -3,6 +3,8 @@ import clsx from 'clsx';
 import { ThemeContextProvider } from '@discord-mana/components';
 import type { Theme } from '@discord-mana/tokens';
 import type { DisplayProfile } from './profile';
+import { getProfileFrameStyle } from './ProfileFrame';
+import type { APIProfileFrame } from './types';
 import {
   UserProfileThemeContext,
   useProfileThemeColors,
@@ -28,6 +30,8 @@ export interface UserProfileThemeContainerProps {
   forceShowPremium?: boolean;
   forceUserTheme?: boolean;
   hasAnimatedBanner?: boolean;
+  /** The profile's frame: the surface makes room for it. */
+  profileFrame?: APIProfileFrame | null;
   children?: ReactNode;
   ref?: Ref<HTMLDivElement>;
 }
@@ -50,9 +54,11 @@ const UserProfileThemeContainerRoot = ({
   forceShowPremium = false,
   forceUserTheme = false,
   hasAnimatedBanner = false,
+  profileFrame,
   children,
   ref,
 }: UserProfileThemeContainerProps) => {
+  const { profileFrameStyle, profileFrameClassName } = getProfileFrameStyle(profileFrame);
   const { theme, primaryColor, secondaryColor } = useProfileThemeColors({
     displayProfile,
     avatarSrc,
@@ -73,11 +79,12 @@ const UserProfileThemeContainerRoot = ({
       className={clsx(
         styles.outer,
         profileThemeClassName,
+        profileFrameClassName,
         className,
         isPrivate && styles.isPrivate,
         hasAnimatedBanner && 'has-animated-banner',
       )}
-      style={{ ...profileThemeStyle, ...style }}
+      style={{ ...profileThemeStyle, ...profileFrameStyle, ...style }}
     >
       <div className={clsx(styles.inner, innerClassName)}>
         <ThemeContextProvider theme={activeTheme}>

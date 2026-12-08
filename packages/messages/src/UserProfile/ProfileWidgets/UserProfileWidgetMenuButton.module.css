@@ -1,0 +1,13 @@
+.button {
+  align-items: center;
+  color: var(--icon-subtle);
+  cursor: pointer;
+  display: flex;
+  height: 24px;
+  justify-content: center;
+  margin-inline-end: -4px;
+  width: 24px;
+}
+.button:hover {
+  color: var(--icon-strong);
+}

@@ -1,0 +1,16 @@
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+}
+.title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.actions {
+  display: flex;
+  gap: var(--space-8);
+}
+.menuButton {
+  margin-inline-end: -4px;
+}

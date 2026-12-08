@@ -192,6 +192,8 @@ export interface APIUserProfile {
   /** "wumpus#0001" for users who migrated from discriminators and kept the badge. */
   legacy_username?: string | null;
   application?: APIProfileApplication | null;
+  /** The profile's widgets (the modal's Board tab and the popout's previews), in the user's order. */
+  widgets?: APIProfileWidget[] | null;
 }
 
 export type PresenceStatus = 'online' | 'idle' | 'dnd' | 'offline' | 'invisible' | 'streaming';
@@ -329,4 +331,199 @@ export interface ProfileEffectLayer {
   position?: { x: number; y: number };
   zIndex?: number;
   randomizedSources?: { src: string }[];
+}
+
+/** A layer of a profile frame: `staple` images pin to the top or bottom edge, `rail` and `border` run along the sides. */
+export interface APIProfileFrameLayer {
+  id: string;
+  type: 'staple' | 'rail' | 'border';
+  /** In front of the profile or behind it. */
+  order: 'front' | 'back';
+  anchor: 'top' | 'bottom' | 'center';
+  /** Hidden on wide surfaces (rails sized for the popout). */
+  responsive?: boolean;
+}
+
+/**
+ * A profile frame (`items[0]` of GET /collectibles-products/{sku id}). The profile only names its SKU
+ * (`collectibles` type 3); the client fetches the product for the layers. Sizes are in pixels of a profile
+ * `inner_width` wide.
+ */
+export interface APIProfileFrame {
+  sku_id: string;
+  type?: 3;
+  /** The accessible description. */
+  label: string;
+  layers: APIProfileFrameLayer[];
+  inner_width: number;
+  overflow_top: number;
+  overflow_bottom: number;
+  overflow_horizontal: number;
+}
+
+/** `data.type` of a profile widget. */
+export const ProfileWidgetTypes = {
+  CURRENT_GAMES: 'current_games',
+  WANT_TO_PLAY_GAMES: 'want_to_play_games',
+  PLAYED_GAMES: 'played_games',
+  FAVORITE_GAMES: 'favorite_games',
+  APPLICATION: 'application',
+  PERSONAL: 'personal',
+  CLIPS_GALLERY: 'clips_gallery',
+} as const;
+
+export type ProfileWidgetType = (typeof ProfileWidgetTypes)[keyof typeof ProfileWidgetTypes];
+
+export type ProfileGameWidgetType = 'current_games' | 'want_to_play_games' | 'played_games' | 'favorite_games';
+
+/** Tags a user can put on a game of a widget. */
+export const ProfileWidgetGameTags = {
+  BETTER_THAN_YOU: 'better_than_you',
+  CASUAL: 'casual',
+  INTERMEDIATE: 'intermediate',
+  EXPERT: 'expert',
+  SKILLED: 'skilled',
+  MASTER: 'master',
+  LOVE_IT: 'love_it',
+  OBSESSED: 'obsessed',
+  KIND_OF_LOVE_IT: 'kind_of_love_it',
+  KIND_OF_HATE_IT: 'kind_of_hate_it',
+  RAGE_QUITTING: 'rage_quitting',
+  OPEN_TO_PLAY: 'open_to_play',
+  OPEN_TO_TEACH: 'open_to_teach',
+  LOOKING_FOR_GROUP: 'looking_for_group',
+  LOOKING_FOR_TIPS: 'looking_for_tips',
+  LOOKING_TO_DISCUSS: 'looking_to_discuss',
+  NOOB: 'noob',
+  LEARNING_THE_ROPES: 'learning_the_ropes',
+  GETTING_GOOD: 'getting_good',
+  LIKE_IT: 'like_it',
+  FRUSTRATED: 'frustrated',
+  TOO_EASY: 'too_easy',
+  LFG: 'lfg',
+  LOOKING_TO_LEARN: 'looking_to_learn',
+} as const;
+
+export type ProfileWidgetGameTag = (typeof ProfileWidgetGameTags)[keyof typeof ProfileWidgetGameTags];
+
+export interface APIProfileWidgetGame {
+  game_id: string;
+  /** Favorite games only: why it's the user's favorite. */
+  comment?: string | null;
+  tags?: (ProfileWidgetGameTag | (string & {}))[] | null;
+}
+
+export interface APIProfileGamesWidgetData {
+  type: ProfileGameWidgetType;
+  games: APIProfileWidgetGame[];
+}
+
+export interface APIProfileApplicationWidgetData {
+  type: 'application';
+  application_id: string;
+}
+
+export interface APIProfileWidgetClip {
+  id?: string | null;
+  file_id?: string | null;
+  game_id: string;
+  title?: string | null;
+  tags?: string[] | null;
+  video_url?: string;
+  thumbnail_url?: string;
+}
+
+export interface APIProfileClipsGalleryWidgetData {
+  type: 'clips_gallery';
+  clips: APIProfileWidgetClip[];
+}
+
+/** A widget of `widgets` in a profile response. Types the client doesn't know are left out. */
+export interface APIProfileWidget {
+  id: string;
+  updated_at?: string;
+  data:
+    | APIProfileGamesWidgetData
+    | APIProfileApplicationWidgetData
+    | APIProfileClipsGalleryWidgetData
+    | { type: 'personal' | (string & {}) };
+}
+
+/** An image of a game: a CDN hash (`app-icons/{game id}/{hash}`) or a full URL. */
+export interface APIGameMedia {
+  type: 'hash' | 'url';
+  value: string;
+}
+
+/** A game (GET /games?game_ids=), as widgets show it: its name, cover art and icon. */
+export interface APIWidgetGame {
+  id: string;
+  name: string;
+  media?: { cover?: APIGameMedia | null; icon?: APIGameMedia | null; banner?: APIGameMedia | null } | null;
+  first_release_date?: string | null;
+}
+
+/** An app as its widget shows it (GET /applications/{id}/rpc, or the client's application store). */
+export interface APIWidgetApplication {
+  id: string;
+  name: string;
+  icon?: string | null;
+}
+
+/** Where a widget field's value comes from. */
+export type APIApplicationWidgetFieldValue = {
+  value_type: 'data' | 'custom_string' | 'application_asset' | 'application_localized_string';
+  presentation_type: 'text' | 'number' | 'image' | 'duration';
+  /** A key of the user's data, the text itself, or an asset key. */
+  value: string;
+  fallback?: APIApplicationWidgetFieldValue | null;
+};
+
+export interface APIApplicationWidgetSurface {
+  /** `widget_top_hero`, `widget_top_contained`, `widget_bottom_stats`, `widget_bottom_progress`, `widget_bottom_collection`, `mini_profile_hero_stat`, `mini_profile_contained_stat`… */
+  layout: string;
+  components: Record<string, { fields: Record<string, APIApplicationWidgetFieldValue> }>;
+}
+
+/** An app's widget layout (GET /applications/{id}/widget-configs): a layout per surface, and its images. */
+export interface APIApplicationWidgetConfig {
+  config_id?: string;
+  application_id?: string;
+  surfaces?: Partial<
+    Record<
+      'widget_top' | 'widget_bottom' | 'mini_profile' | 'add_widget_preview' | 'activity_accessory',
+      APIApplicationWidgetSurface
+    >
+  > | null;
+  /** The images the layouts name (`application_asset` fields). */
+  resolved_assets?: APIApplicationAsset[] | null;
+}
+
+export interface APIApplicationIdentityMedia {
+  url: string;
+  proxy_url: string;
+  width: number;
+  height: number;
+  loading_state?: number;
+}
+
+/** The data an app keeps for a user (GET /users/{id}/application-identities?with_profiles=true). */
+export interface APIApplicationIdentity {
+  application_id: string;
+  profile?: {
+    username?: string | null;
+    data?: {
+      primary?: Record<string, string | number | APIApplicationIdentityMedia> | null;
+      /** `type` 1 string, 2 number, 3 media. */
+      dynamic?: { type: 1 | 2 | 3; name: string; value: string | number | APIApplicationIdentityMedia }[] | null;
+    } | null;
+  } | null;
+}
+
+/** An image an app uploaded for its widgets. */
+export interface APIApplicationAsset {
+  key: string;
+  asset_id: string;
+  metadata: { width: number; height: number; is_animated?: boolean };
+  updated_at?: string;
 }

@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import clsx from 'clsx';
 import {
   Button,
@@ -28,7 +28,7 @@ import { useMessageResolvers } from '../MessageComponents/resolvers';
 import { getUserDisplayName } from './profile';
 import { useProfileAssets } from './resolvers';
 import { USER_PROFILE_SPECS, UserProfileThemeTypes, useProfileThemeColors, useProfileThemeStyle } from './theme';
-import { RelationshipTypes, type APIActivity, type APIProfileUser } from './types';
+import { RelationshipTypes, type APIActivity, type APIProfileFrameLayer, type APIProfileUser } from './types';
 import { UserBanner } from './UserBanner';
 import type { UserPopoutMessageInputProps } from './UserPopout';
 import { useOpenUserProfileModal } from './openUserProfileModal';
@@ -36,6 +36,7 @@ import { UserProfileAvatar } from './UserProfileAvatar';
 import { useUserProfileActions } from './UserProfileActions';
 import { useUserProfileI18n } from './userProfileI18n';
 import { ProfileEffects } from './ProfileEffects';
+import { ProfileFrame, getProfileFrameStyle, useProfileFrameFadeIn } from './ProfileFrame';
 import { useHoverOrFocus } from './useHoverOrFocus';
 import { UserProfileThemeContainer } from './UserProfileThemeContainer';
 import { UserProfileUsernameSection } from './UsernameSection';
@@ -65,6 +66,8 @@ import tabBarStyles from './TabBar.module.css';
 import styles from './UserProfileModal.module.css';
 import rootStyles from './UserProfileModalRoot.module.css';
 import tabStyles from './UserProfileModalTabs.module.css';
+import { UserProfileWidgetsTab } from './ProfileWidgets/UserProfileWidgets';
+import { ProfileWidgetDataContext } from './widgets';
 
 const THEME_TYPE = UserProfileThemeTypes.MODAL_V2;
 
@@ -239,6 +242,7 @@ const ProfileColumn = ({
   showStatus,
   onSendMessage,
   hasEntered,
+  fadeInProfileFrame,
 }: {
   data: UserProfileData;
   showNote: boolean;
@@ -247,6 +251,7 @@ const ProfileColumn = ({
   guildId: string | null;
   onSendMessage?: () => void;
   hasEntered: boolean;
+  fadeInProfileFrame: boolean;
 }) => {
   const i18n = useUserProfileI18n();
   const assets = useProfileAssets();
@@ -350,11 +355,17 @@ const ProfileColumn = ({
       {data.profileEffect != null && (
         <ProfileEffects profileEffect={data.profileEffect} isHovering={isHoveringOrFocusing} />
       )}
+      {data.profileFrame != null && (
+        <ProfileFrame frame={data.profileFrame} filterLayer={isNotBottomStaple} fadeIn={fadeInProfileFrame} />
+      )}
     </main>
   );
 };
 
 ProfileColumn.displayName = 'UserProfileModalProfileColumn';
+
+// The modal's profile column runs into its tabs at the bottom: no bottom staples.
+const isNotBottomStaple = ({ type, anchor }: APIProfileFrameLayer) => type !== 'staple' || anchor !== 'bottom';
 
 const EmptyActivity = ({ data, onSendMessage }: { data: UserProfileData; onSendMessage?: () => void }) => {
   const i18n = useUserProfileI18n();
@@ -430,6 +441,15 @@ const TabPanelContent = ({
 }) => {
   const resolvers = useMessageResolvers();
   switch (section) {
+    case 'WIDGETS':
+      return (
+        <UserProfileWidgetsTab
+          widgets={data.widgets}
+          user={data.user}
+          userName={data.displayName}
+          isCurrentUser={isCurrentUser}
+        />
+      );
     case 'MUTUAL_FRIENDS':
       return (
         <UserProfileMutualFriendsTab
@@ -478,6 +498,8 @@ const Tabs = ({
   const countLabel = (count: number | undefined, none: string, label: string, counted: (count: number) => string) =>
     count === undefined ? label : count === 0 ? none : counted(count);
   const tabs: { section: UserProfileModalTabSection; label: string }[] = [
+    // Widgets get the first tab, so the profile opens on them.
+    ...(data.user.bot !== true && data.widgets.length > 0 ? [{ section: 'WIDGETS' as const, label: i18n.BOARD }] : []),
     { section: 'ACTIVITY', label: i18n.ACTIVITY },
     ...(isCurrentUser || data.user.bot === true
       ? []
@@ -497,7 +519,7 @@ const Tabs = ({
         ]),
   ];
   const [selected, setSelected] = useState<UserProfileModalTabSection>(
-    tabs.some((tab) => tab.section === initialTabSection) ? initialTabSection! : 'ACTIVITY',
+    tabs.some((tab) => tab.section === initialTabSection) ? initialTabSection! : tabs[0]!.section,
   );
   const current = tabs.find((tab) => tab.section === selected) ?? tabs[0]!;
   const panelId = `${current.section.toLowerCase()}-tab`;
@@ -528,17 +550,22 @@ const Tabs = ({
         </div>
       </ScrollerThin>
       <div aria-label={current.label} className={tabStyles.tabBarPanel} role="tabpanel" id={panelId} tabIndex={-1}>
-        <HiddenVisually>
-          <H>{current.label}</H>
-        </HiddenVisually>
-        <TabPanelContent
-          section={current.section}
-          data={data}
-          isCurrentUser={isCurrentUser}
-          onSendMessage={onSendMessage}
-          onSelectFriend={onSelectFriend}
-          onSelectGuild={onSelectGuild}
-        />
+        <HeadingLevel
+          component={
+            <HiddenVisually>
+              <H>{current.label}</H>
+            </HiddenVisually>
+          }
+        >
+          <TabPanelContent
+            section={current.section}
+            data={data}
+            isCurrentUser={isCurrentUser}
+            onSendMessage={onSendMessage}
+            onSelectFriend={onSelectFriend}
+            onSelectGuild={onSelectGuild}
+          />
+        </HeadingLevel>
       </div>
     </div>
   );
@@ -602,6 +629,12 @@ export const UserProfileModal = ({
   const { theme, primaryColor, secondaryColor } = useProfileThemeColors({ displayProfile, avatarSrc });
   const { profileThemeStyle } = useProfileThemeStyle({ theme, themeType: null, primaryColor, secondaryColor });
   const openModal = useOpenUserProfileModal();
+  const widgetData = useMemo(
+    () => ({ games: data.widgetGames, applications: data.widgetApplications }),
+    [data.widgetGames, data.widgetApplications],
+  );
+  const fadeInProfileFrame = useProfileFrameFadeIn(displayProfile?.profileFrameSkuId, data.profileFrame);
+  const { profileFrameStyle, profileFrameClassName } = getProfileFrameStyle(data.profileFrame);
   const onSelectFriend = (friend: UserProfileMutualFriend) => {
     onClose();
     if (actions.onOpenMutualFriend != null) actions.onOpenMutualFriend(friend);
@@ -631,7 +664,7 @@ export const UserProfileModal = ({
       aria-labelledby={headingId}
     >
       <div>
-        <div className={styles.layoutContainer}>
+        <div className={clsx(styles.layoutContainer, profileFrameClassName)} style={profileFrameStyle}>
           <div className={getThemeClassName(theme)} style={profileThemeStyle}>
             <div className={rootStyles.modalHeaderButtons}>
               <Button variant="secondary" size="sm" icon={XSmallIcon} aria-label={i18n.CLOSE} onClick={onClose} />
@@ -646,6 +679,7 @@ export const UserProfileModal = ({
               displayProfile={displayProfile}
               avatarSrc={avatarSrc}
               themeType={THEME_TYPE}
+              profileFrame={data.profileFrame}
               className={clsx(rootStyles.outer, styles.profileContentOuter)}
               innerClassName={styles.profileContentInner}
             >
@@ -665,15 +699,18 @@ export const UserProfileModal = ({
                   showStatus={showStatus}
                   onSendMessage={onSendMessage}
                   hasEntered={transitionState == null || transitionState === ModalTransitionState.ENTERED}
+                  fadeInProfileFrame={fadeInProfileFrame}
                 />
-                <Tabs
-                  data={data}
-                  isCurrentUser={isCurrentUser}
-                  initialTabSection={initialTabSection}
-                  onSendMessage={onSendMessage}
-                  onSelectFriend={onSelectFriend}
-                  onSelectGuild={onSelectGuild}
-                />
+                <ProfileWidgetDataContext.Provider value={widgetData}>
+                  <Tabs
+                    data={data}
+                    isCurrentUser={isCurrentUser}
+                    initialTabSection={initialTabSection}
+                    onSendMessage={onSendMessage}
+                    onSelectFriend={onSelectFriend}
+                    onSelectGuild={onSelectGuild}
+                  />
+                </ProfileWidgetDataContext.Provider>
               </div>
             </UserProfileThemeContainer>
           </HeadingLevel>

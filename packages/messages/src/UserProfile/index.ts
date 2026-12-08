@@ -165,3 +165,29 @@ export {
   getGuildTagBadgePresetURL,
   type GuildTagBadgePresetOptions,
 } from './guildTagBadges';
+export { ProfileFrame, getProfileFrameStyle, useProfileFrameFadeIn, type ProfileFrameProps } from './ProfileFrame';
+export {
+  PROFILE_WIDGET_MAX_GAMES,
+  ProfileWidgetDataContext,
+  getProfileWidgetTitle,
+  isApplicationWidget,
+  isGamesWidget,
+  normalizeProfileWidgets,
+  useApplicationWidgetData,
+  useApplicationWidgetLookup,
+  useWidgetGame,
+  useWidgetGameLookup,
+  type ProfileApplicationWidget,
+  type ProfileApplicationWidgetData,
+  type ProfileGamesWidget,
+  type ProfileWidgetDataContextValue,
+  type ProfileWidgetDataProps,
+} from './widgets';
+export {
+  ProfileWidget,
+  UserProfileStackedWidgetPreviews,
+  UserProfileWidgetsTab,
+  type ProfileWidgetProps,
+  type UserProfileStackedWidgetPreviewsProps,
+  type UserProfileWidgetsTabProps,
+} from './ProfileWidgets/UserProfileWidgets';

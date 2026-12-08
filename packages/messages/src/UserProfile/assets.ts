@@ -1,5 +1,5 @@
 import { CDN_URL, getImageSize } from '../MessageComponents/resolvers';
-import type { APIAvatarDecorationData } from './types';
+import type { APIApplicationAsset, APIAvatarDecorationData, APIGameMedia } from './types';
 
 // Default CDN URLs of profile assets, built like the client's. Every builder can be replaced through the
 // resolvers (`getBannerURL`, `getAvatarDecorationURL`…), e.g. to proxy or self-host the images.
@@ -127,4 +127,56 @@ export const getDefaultActivityAssetURL = ({ applicationId, asset, size }: Activ
   }
   if (applicationId == null) return null;
   return `${CDN_URL}/app-assets/${applicationId}/${asset}.png?size=${getImageSize(Math.max(...size))}`;
+};
+
+export interface ProfileFrameLayerURLOptions {
+  skuId: string;
+  layerId: string;
+}
+
+/** A profile frame layer's image; the collectibles shop serves each layer by SKU and layer id. */
+export const getDefaultProfileFrameLayerURL = ({ skuId, layerId }: ProfileFrameLayerURLOptions) =>
+  `${CDN_URL}/media/v1/collectibles-shop/${skuId}/${layerId}/static`;
+
+export interface GameAssetURLOptions {
+  /** The game, or the app of an app icon. */
+  gameId: string;
+  media: APIGameMedia;
+  /** CSS pixel size the client asks for. */
+  size: number;
+  /** Covers keep their aspect ratio and load as WebP; icons are square PNGs. */
+  kind: 'cover' | 'icon';
+}
+
+/** A game's cover or icon, or an app's icon: `app-icons/{id}/{hash}`, or a given URL. */
+export const getDefaultGameAssetURL = ({ gameId, media, size, kind }: GameAssetURLOptions) => {
+  if (media.type === 'url') {
+    let url: URL;
+    try {
+      url = new URL(media.value);
+    } catch {
+      return media.value;
+    }
+    if (url.hostname !== 'cdn.discordapp.com') return media.value;
+    url.searchParams.set('size', String(getImageSize(size)));
+    return url.toString();
+  }
+  const cover = kind === 'cover';
+  return `${CDN_URL}/app-icons/${gameId}/${media.value}.${cover ? 'webp' : 'png'}?size=${getImageSize(size)}&keep_aspect_ratio=${cover}`;
+};
+
+export interface ApplicationAssetURLOptions {
+  applicationId: string;
+  asset: APIApplicationAsset;
+}
+
+/** An image an app uploaded for its widgets, at its own width. */
+export const getDefaultApplicationAssetURL = ({ applicationId, asset }: ApplicationAssetURLOptions) => {
+  const width = asset.metadata.width;
+  const size =
+    [
+      16, 20, 22, 24, 28, 32, 40, 44, 48, 56, 60, 64, 80, 96, 100, 128, 160, 240, 256, 300, 320, 480, 512, 600, 640,
+      1024, 1280, 1536, 2048, 3072, 4096,
+    ].find((value) => value >= width) ?? 4096;
+  return `${CDN_URL}/app-assets/${applicationId}/${asset.asset_id}.webp?size=${size}${asset.metadata.is_animated === true ? '&animated=true' : ''}`;
 };

@@ -1,0 +1,116 @@
+.tag {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-4);
+  padding-block: calc(var(--space-4) - 1px);
+  padding-inline: var(--space-6) var(--space-8);
+}
+.button {
+  color: var(--text-subtle);
+  cursor: pointer;
+  transition:
+    background 50ms ease-in,
+    border-style 50ms ease-in,
+    color 50ms ease-in;
+}
+.button:not(.disabled):hover {
+  background: var(--background-mod-normal);
+  color: var(--text-strong);
+  transition:
+    background 0.15s ease-out,
+    border-style 0.15s ease-out,
+    color 0.15s ease-out;
+}
+:global(.custom-user-profile-theme):global(.theme-light) .button:not(.disabled):hover {
+  background: var(--opacity-white-32);
+}
+.disabled {
+  cursor: default;
+  transition: none;
+}
+.addButton {
+  background: transparent;
+  border: 1px dashed var(--border-subtle);
+}
+.addButton:hover {
+  border-style: solid;
+}
+.removeButton {
+  align-items: center;
+  color: var(--icon-subtle);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  margin-block: calc((var(--space-4) - 1px) * -1);
+  margin-inline: -1px calc((var(--space-4) - 1px) * -1);
+  padding: calc(var(--space-4) - 1px);
+  transition: color 50ms ease-in;
+}
+.removeButton:hover {
+  color: var(--icon-strong);
+  transition: color 0.15s ease-out;
+}
+.tagsMenu {
+  max-height: 400px;
+  overflow-y: auto;
+}
+.filledPill {
+  background: var(--background-mod-subtle);
+  border-color: var(--border-muted);
+  flex-shrink: 0;
+  padding-inline: var(--space-8);
+  white-space: nowrap;
+}
+.filledTag {
+  color: var(--icon-overlay-light);
+}
+.filledButton {
+  color: var(--text-overlay-light);
+  cursor: pointer;
+  transition:
+    background 50ms ease-in,
+    border-style 50ms ease-in;
+}
+.filledButton:not(.disabled):hover {
+  background: var(--control-overlay-secondary-background-hover);
+  transition:
+    background 0.15s ease-out,
+    border-style 0.15s ease-out;
+}
+.filledAddButton {
+  background: transparent;
+  border: 1px dashed var(--border-normal);
+  gap: calc(var(--space-4) / 2);
+  padding-inline: var(--space-4) var(--space-8);
+}
+.filledAddButton:hover {
+  border-style: solid;
+}
+.filledRemoveButton {
+  color: var(--icon-overlay-light);
+}
+.filledRemoveButton:hover {
+  background: var(--control-overlay-secondary-background-hover);
+  border-radius: var(--radius-xs);
+  color: var(--icon-overlay-light);
+}
+:global(.enable-forced-colors) .filledRemoveButton,
+:global(.enable-forced-colors) .removeButton {
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .button,
+:global(.enable-forced-colors) .button:hover,
+:global(.enable-forced-colors) .filledButton,
+:global(.enable-forced-colors) .filledButton:hover,
+:global(.enable-forced-colors) .filledPill {
+  border-color: ButtonText;
+  color: ButtonText;
+}
+:global(.enable-forced-colors) .button.disabled,
+:global(.enable-forced-colors) .filledButton.disabled {
+  border-color: GrayText;
+  color: GrayText;
+}

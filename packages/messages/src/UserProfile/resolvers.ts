@@ -2,25 +2,36 @@ import { useMemo } from 'react';
 import { getDefaultAvatarURL, useMessageResolvers, type APIResolvedUser } from '../MessageComponents/resolvers';
 import {
   getDefaultActivityAssetURL,
+  getDefaultApplicationAssetURL,
   getDefaultAvatarDecorationURL,
   getDefaultBadgeIconURL,
   getDefaultBannerURL,
+  getDefaultGameAssetURL,
   getDefaultGuildMemberAvatarURL,
   getDefaultGuildTagBadgeURL,
+  getDefaultProfileFrameLayerURL,
   getDefaultUserAvatarURL,
   type ActivityAssetURLOptions,
+  type ApplicationAssetURLOptions,
   type AvatarDecorationURLOptions,
   type BannerURLOptions,
+  type GameAssetURLOptions,
   type GuildMemberAvatarURLOptions,
   type GuildTagBadgeURLOptions,
+  type ProfileFrameLayerURLOptions,
 } from './assets';
 import type {
+  APIApplicationIdentity,
+  APIApplicationWidgetConfig,
   APIPresence,
   APIProfileBadge,
+  APIProfileFrame,
   APIProfileUser,
   APIUserProfile,
   ProfileEffectConfig,
   RelationshipType,
+  APIWidgetApplication,
+  APIWidgetGame,
 } from './types';
 
 /**
@@ -43,6 +54,31 @@ export interface UserProfileResolvers {
   getUserNote?: (userId: string) => string | null | undefined;
   /** A profile effect's layers by SKU (GET /collectibles-products/{sku id}, item 0). */
   getProfileEffect?: (skuId: string) => ProfileEffectConfig | null | undefined;
+  /**
+   * A profile frame's layers by SKU (GET /collectibles-products/{sku id}, `items[0]`), for the frame the profile's
+   * `collectibles` name (type 3).
+   */
+  getProfileFrame?: (skuId: string) => APIProfileFrame | null | undefined;
+  /** A frame layer's image; defaults to the collectibles shop on the CDN. */
+  getProfileFrameLayerURL?: (options: ProfileFrameLayerURLOptions) => string | null | undefined;
+  /**
+   * A game of a widget (GET /games?game_ids=): name, cover and icon. `undefined` while it loads (the client's
+   * placeholders), `null` when there is none ("Unknown game").
+   */
+  getWidgetGame?: (gameId: string) => APIWidgetGame | null | undefined;
+  /** A game's cover or icon (and an app's icon in widgets); defaults to the CDN. */
+  getGameAssetURL?: (options: GameAssetURLOptions) => string | null | undefined;
+  /** The app of an application widget: name and icon. */
+  getWidgetApplication?: (applicationId: string) => APIWidgetApplication | null | undefined;
+  /** An app's widget layouts (GET /applications/{id}/widget-configs). */
+  getApplicationWidgetConfig?: (applicationId: string) => APIApplicationWidgetConfig | null | undefined;
+  /**
+   * The data an app keeps for a user, which its widget shows (GET /users/{id}/application-identities). `undefined`
+   * while it loads.
+   */
+  getApplicationIdentity?: (userId: string, applicationId: string) => APIApplicationIdentity | null | undefined;
+  /** An app asset's image; defaults to the CDN. */
+  getApplicationAssetURL?: (options: ApplicationAssetURLOptions) => string | null | undefined;
   getBannerURL?: (options: BannerURLOptions) => string | null | undefined;
   getGuildMemberAvatarURL?: (options: GuildMemberAvatarURLOptions) => string | null | undefined;
   getAvatarDecorationURL?: (options: AvatarDecorationURLOptions) => string | null | undefined;
@@ -106,6 +142,12 @@ export const useProfileAssets = () => {
         resolvers.getGuildTagBadgeURL?.(options) ?? getDefaultGuildTagBadgeURL(options),
       activityAssetURL: (options: ActivityAssetURLOptions) =>
         resolvers.getActivityAssetURL?.(options) ?? getDefaultActivityAssetURL(options),
+      profileFrameLayerURL: (options: ProfileFrameLayerURLOptions) =>
+        resolvers.getProfileFrameLayerURL?.(options) ?? getDefaultProfileFrameLayerURL(options),
+      gameAssetURL: (options: GameAssetURLOptions) =>
+        resolvers.getGameAssetURL?.(options) ?? getDefaultGameAssetURL(options),
+      applicationAssetURL: (options: ApplicationAssetURLOptions) =>
+        resolvers.getApplicationAssetURL?.(options) ?? getDefaultApplicationAssetURL(options),
     }),
     [resolvers],
   );

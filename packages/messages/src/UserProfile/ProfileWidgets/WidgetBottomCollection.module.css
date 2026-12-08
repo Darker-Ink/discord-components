@@ -1,0 +1,29 @@
+.root {
+  display: grid;
+  gap: var(--space-16);
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  padding: var(--space-24) var(--space-16) var(--space-16);
+}
+.collectionItem {
+  display: flex;
+  gap: var(--space-12);
+}
+.collectionItemContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block: auto;
+}
+.collectionItemImage,
+.collectionItemImagePlaceholder {
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  height: 48px;
+  -o-object-fit: contain;
+  object-fit: contain;
+  width: 48px;
+}
+.collectionItemImage {
+  background: var(--background-mod-subtle);
+}

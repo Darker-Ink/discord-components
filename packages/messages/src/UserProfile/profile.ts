@@ -52,10 +52,15 @@ export interface DisplayProfile {
   application: APIUserProfile['application'];
 }
 
+// The client drops collectibles once they expire.
 const findCollectible = (
-  profile: { collectibles?: { sku_id: string; type: number }[] | null } | null | undefined,
+  profile: { collectibles?: { sku_id: string; type: number; expires_at?: string | null }[] | null } | null | undefined,
   type: number,
-) => profile?.collectibles?.find((collectible) => collectible.type === type)?.sku_id;
+) =>
+  profile?.collectibles?.find(
+    (collectible) =>
+      collectible.type === type && (collectible.expires_at == null || Date.parse(collectible.expires_at) > Date.now()),
+  )?.sku_id;
 
 export const getDisplayProfile = (profile: APIUserProfile, guildId?: string | null): DisplayProfile => {
   const user = profile.user_profile ?? {};

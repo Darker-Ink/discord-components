@@ -1,0 +1,82 @@
+.fallback {
+  background-color: #423d80;
+  flex-direction: column;
+  padding: 12px;
+}
+.compactFallback,
+.fallback {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  text-align: center;
+}
+.compactFallback {
+  background-color: var(--background-mod-muted);
+  justify-content: center;
+  padding: var(--space-4);
+  width: 100%;
+  word-break: break-word;
+}
+.spacer {
+  flex: 1;
+}
+.iconFallback {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+.backdrop {
+  background-color: var(--background-base-low);
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.backdrop,
+.backdropImage {
+  inset: 0;
+  position: absolute;
+}
+.backdropImage {
+  filter: blur(24px);
+  height: 100%;
+  -o-object-fit: cover;
+  object-fit: cover;
+  transform: scale(1.2);
+  width: 100%;
+}
+.icon {
+  aspect-ratio: 1/1;
+  border-radius: var(--radius-sm);
+  display: block;
+  position: relative;
+  width: 85%;
+  z-index: 0;
+}
+.cover,
+.image {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+.image {
+  border-radius: inherit;
+  -o-object-fit: cover;
+  object-fit: cover;
+}
+.skeletonForeground {
+  border-radius: inherit;
+  height: 100%;
+  width: 100%;
+}
+.cover > .image {
+  -o-object-fit: fill;
+  object-fit: fill;
+}

@@ -1,0 +1,6 @@
+.container {
+  align-items: center;
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}

@@ -1,0 +1,29 @@
+.scroller {
+  gap: 12px;
+  margin-inline-start: calc(var(--custom-modal-v2-gutter) * -1);
+  padding-inline-start: var(--custom-modal-v2-gutter);
+}
+@media (max-height: 1000px) {
+  .scroller.hasToolbar {
+    padding-bottom: 100px;
+  }
+}
+.widget:empty {
+  display: none;
+}
+.editingHeader {
+  margin-bottom: var(--space-4);
+}
+.ukTeenDisclaimer {
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  gap: 4px;
+  height: 32px;
+  padding: 8px;
+}
+.highlight {
+  outline: 2px solid var(--status-positive);
+  width: 100%;
+}

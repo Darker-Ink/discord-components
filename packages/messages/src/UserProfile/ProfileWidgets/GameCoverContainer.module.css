@@ -1,0 +1,70 @@
+.container {
+  position: relative;
+}
+.dragHandleContainer {
+  border-radius: 8px;
+  color: var(--white);
+  cursor: grab;
+  position: relative;
+}
+.dragHandleContainer:has(.dragHandle:focus-visible):after {
+  background: var(--opacity-black-72);
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+.dragHandle {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: flex-start;
+  opacity: 0;
+  padding-inline-start: 2px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+.dragHandle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.removeGameButton {
+  inset-inline-end: 4px;
+  opacity: 0;
+  position: absolute;
+  top: 4px;
+  transition: opacity 50ms ease-in;
+  z-index: 10;
+}
+.container:hover .removeGameButton,
+.removeGameButton:focus-within,
+:global(.keyboard-mode) .container:focus-within .removeGameButton {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+.isDragging.container .removeGameButton,
+.isDragging.container:hover .removeGameButton,
+:global(.keyboard-mode) .isDragging.container:focus-within .removeGameButton {
+  opacity: 0;
+}
+.dropIndicatorAfter:after,
+.dropIndicatorBefore:before {
+  background-color: var(--icon-strong);
+  border-radius: 4px;
+  bottom: 0;
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0;
+  width: 2px;
+}
+.dropIndicatorBefore:before {
+  inset-inline-start: -8px;
+}
+.dropIndicatorAfter:after {
+  inset-inline-end: -8px;
+}
+.isDragging {
+  opacity: 0.15;
+}

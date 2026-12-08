@@ -1,0 +1,7 @@
+.icon {
+  height: 1lh;
+  -o-object-fit: contain;
+  object-fit: contain;
+  vertical-align: bottom;
+  width: 1lh;
+}

@@ -1,0 +1,16 @@
+.container {
+  align-items: center;
+  display: flex;
+  gap: 0 12px;
+  justify-content: center;
+  padding: 16px 0;
+  text-align: center;
+}
+.singleGameContainer {
+  align-items: center;
+  padding: 8px 0;
+  text-align: start;
+}
+.singleGameContainer > :last-child {
+  grid-column: 2/-1;
+}

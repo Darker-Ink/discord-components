@@ -1,0 +1,47 @@
+.root {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--space-24) var(--space-16) var(--space-16);
+}
+.image {
+  background: var(--background-mod-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  height: 48px;
+  -o-object-fit: contain;
+  object-fit: contain;
+  width: 48px;
+}
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  width: 100%;
+}
+.textContent {
+  display: flex;
+  gap: 2px;
+  justify-content: space-between;
+}
+.progressContainer {
+  background: var(--opacity-32);
+  border-radius: var(--radius-md);
+  height: 6px;
+  width: 100%;
+}
+.progress {
+  background: var(--icon-strong);
+  border-radius: inherit;
+  height: 6px;
+  width: var(--custom-progress);
+}
+.progressText {
+  max-width: 12ch;
+}
+.textLeft {
+  flex-grow: 1;
+  min-width: 0;
+}

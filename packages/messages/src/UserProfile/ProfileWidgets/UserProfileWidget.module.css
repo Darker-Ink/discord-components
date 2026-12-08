@@ -1,0 +1,62 @@
+.container {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  --custom-application-widget-card-radius: var(--radius-lg);
+  background: var(--user-profile-overlay-background);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--custom-application-widget-card-radius);
+  gap: var(--space-8);
+}
+.dragHandleButton {
+  align-items: center;
+  display: flex;
+  height: 24px;
+  inset-inline-start: var(--space-8);
+  opacity: 0;
+  padding-inline-start: var(--space-4);
+  position: absolute;
+  top: 18px;
+  transition: opacity 50ms ease-in;
+  width: 20px;
+}
+.dragHandleButton:focus-visible,
+.dragHandleButton:has([aria-expanded='true']) {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+.dragAndDropTarget {
+  margin-inline-start: calc(var(--custom-modal-v2-gutter) * -1);
+  padding-inline-start: var(--custom-modal-v2-gutter);
+  position: relative;
+}
+.dragAndDropTarget:hover .dragHandleButton,
+.dragHandleButton:focus-visible,
+.dragHandleButton[aria-expanded='true'],
+:global(.keyboard-mode) .dragAndDropTarget:focus-within .dragHandleButton {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+.isDragging {
+  opacity: 0.15;
+}
+.suggestedGames {
+  margin-top: 4px;
+}
+.dropIndicatorAfter:after,
+.dropIndicatorBefore:before {
+  background-color: var(--icon-strong);
+  border-radius: 4px;
+  content: '';
+  display: block;
+  height: 2px;
+  inset-inline: var(--custom-modal-v2-gutter) 0;
+  position: absolute;
+}
+.dropIndicatorBefore:before {
+  top: -7px;
+}
+.dropIndicatorAfter:after {
+  bottom: -7px;
+}

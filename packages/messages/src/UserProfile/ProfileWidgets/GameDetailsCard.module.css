@@ -1,0 +1,161 @@
+.card {
+  align-items: start;
+  position: relative;
+  z-index: 0;
+}
+.card:has(.removeGameButton):before {
+  background-color: transparent;
+  border-radius: 12px;
+  content: '';
+  inset: -4px;
+  position: absolute;
+  transition: background-color 50ms ease-in;
+  z-index: -1;
+}
+.card:has(.removeGameButton):hover:before,
+:global(.keyboard-mode) .card:has(.removeGameButton):has(.dragHandle:focus):before,
+:global(.keyboard-mode) .card:has(.removeGameButton):has(.removeGameButton:focus-within):before {
+  background-color: var(--background-mod-normal);
+  transition: background-color 0.15s ease-out;
+}
+:global(.custom-user-profile-theme):global(.theme-light) .card:has(.removeGameButton):hover:before,
+:global(.keyboard-mode)
+  :global(.custom-user-profile-theme):global(.theme-light)
+  .card:has(.removeGameButton):has(.dragHandle:focus):before,
+:global(.keyboard-mode)
+  :global(.custom-user-profile-theme):global(.theme-light)
+  .card:has(.removeGameButton):has(.removeGameButton:focus-within):before {
+  background-color: var(--opacity-white-16);
+}
+.isDragging .card:has(.removeGameButton):before,
+.isDragging .card:has(.removeGameButton):hover:before,
+:global(.keyboard-mode) .isDragging .card:has(.removeGameButton):has(.removeGameButton:focus-within):before {
+  background-color: transparent;
+}
+.clickableText {
+  cursor: pointer;
+  display: inline-block;
+}
+.clickableText:hover {
+  text-decoration: underline;
+}
+.details {
+  --custom-comment-field-bleed: 7px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  grid-column: 2/-1;
+  justify-content: center;
+  margin-inline-start: calc(var(--custom-comment-field-bleed) * -1);
+  overflow-wrap: break-word;
+  padding-inline-start: var(--custom-comment-field-bleed);
+  word-break: break-word;
+}
+.commentIcon {
+  float: inline-start;
+  margin-block: 3px 0;
+  margin-inline: 0 4px;
+}
+.tags {
+  margin-top: 4px;
+}
+.removeGameButton {
+  inset-inline-end: 8px;
+  opacity: 0;
+  pointer-events: auto;
+  position: absolute;
+  top: 8px;
+  transition: opacity 50ms ease-in;
+  z-index: 10;
+}
+.card:not(:has(.comment textarea:focus)):hover .removeGameButton,
+:global(.keyboard-mode) .card:not(:has(.comment textarea:focus)):focus-within .removeGameButton {
+  opacity: 1;
+  transition: opacity 0.15s ease-out;
+}
+.card:has(.removeGameButton):not(:has(.comment textarea:focus)):hover .details,
+:global(.keyboard-mode) .card:has(.removeGameButton):not(:has(.comment textarea:focus)):focus-within .details {
+  -webkit-mask-image: radial-gradient(
+    circle at top right,
+    rgba(0, 0, 0, 0.05) 40px,
+    rgba(0, 0, 0, 0.1) 45px,
+    rgba(0, 0, 0, 0.25) 55px,
+    rgba(0, 0, 0, 0.5) 65px,
+    #000 75px
+  );
+  mask-image: radial-gradient(
+    circle at top right,
+    rgba(0, 0, 0, 0.05) 40px,
+    rgba(0, 0, 0, 0.1) 45px,
+    rgba(0, 0, 0, 0.25) 55px,
+    rgba(0, 0, 0, 0.5) 65px,
+    #000 75px
+  );
+}
+.isDragging .card:not(:has(.comment textarea:focus)) .removeGameButton,
+.isDragging .card:not(:has(.comment textarea:focus)):hover .removeGameButton,
+:global(.keyboard-mode) .isDragging .card:not(:has(.comment textarea:focus)):focus-within .removeGameButton {
+  opacity: 0;
+}
+.editableCommentText {
+  display: inline;
+}
+.editableCommentText.placeholder {
+  font-style: italic;
+}
+.comment {
+}
+.details .comment {
+  margin-inline-end: 0;
+}
+.dropTarget {
+  position: relative;
+}
+.dropTarget.isDragging {
+  opacity: 0.15;
+}
+.dropTarget.dropIndicatorAfter:after,
+.dropTarget.dropIndicatorBefore:before {
+  background-color: var(--icon-strong);
+  border-radius: 4px;
+  content: '';
+  display: block;
+  height: 2px;
+  inset-inline: 0;
+  position: absolute;
+}
+.dropTarget.dropIndicatorBefore:before {
+  top: -7px;
+}
+.dropTarget.dropIndicatorAfter:after {
+  bottom: -7px;
+}
+.dragHandleContainer {
+  border-radius: 8px;
+  color: var(--white);
+  cursor: grab;
+  position: relative;
+}
+.dragHandleContainer:has(.dragHandle:focus-visible):after {
+  background: var(--opacity-black-72);
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+.dragHandle {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: flex-start;
+  opacity: 0;
+  padding-inline-start: 2px;
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+}
+.dragHandle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}

@@ -1,0 +1,46 @@
+.root {
+  -moz-column-gap: var(--space-4);
+  column-gap: var(--space-4);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  isolation: isolate;
+  padding: var(--space-12) var(--space-16) 0 var(--space-16);
+}
+.header {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.contentContainer {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  grid-row: 2;
+  justify-content: center;
+  min-width: 0;
+}
+.imageSkeleton {
+  aspect-ratio: 1;
+  justify-self: end;
+  margin-block-end: var(--space-16);
+  margin-block-start: var(--space-12);
+  min-height: 85px;
+}
+.imageGridPositioner {
+  grid-column: 2;
+  grid-row: 1/-1;
+  position: relative;
+}
+.imageOffsetPositioner {
+  border-top-right-radius: var(--custom-application-widget-card-radius, var(--radius-lg));
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  position: absolute;
+  right: calc(var(--space-16) * -1);
+  top: calc(var(--space-12) * -1);
+  z-index: -1;
+}
+.image {
+  width: 100%;
+}

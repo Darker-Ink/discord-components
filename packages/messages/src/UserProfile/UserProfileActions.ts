@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import type { APIActivity, APIProfileApplication, APIProfileUser } from './types';
+import type { APIActivity, APIProfileApplication, APIProfileUser, APIProfileWidget } from './types';
 import type { UserPopoutMessageInputProps } from './UserPopout';
 
 /** The buttons of a Spotify activity card. */
@@ -82,6 +82,10 @@ export interface UserProfileActions {
   ) => { label?: string; tooltip?: string; disabled?: boolean } | null | undefined;
   /** Report Issue in a game card's menu (a wrongly detected game). */
   onReportActivityIssue?: (activity: APIActivity, user: APIProfileUser) => void;
+  /** Opens a widget game's profile (its cover and name); without it they aren't clickable. */
+  onOpenGameProfile?: (gameId: string) => void;
+  /** Report Widget in a widget's menu; without it widgets have no menu. */
+  onReportWidget?: (widget: APIProfileWidget, user: APIProfileUser) => void;
   /**
    * The DM input of popouts that don't get a `renderMessageInput` (the ones messages and mentions open), e.g.
    * slate's `ChannelTextArea` with the `USER_PROFILE` type.

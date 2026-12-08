@@ -6,13 +6,16 @@ import type {
   APIActivity,
   APIAvatarDecorationData,
   APIPresence,
+  APIProfileFrame,
   APIProfileGuild,
   APIProfileUser,
+  APIProfileWidget,
   APIUserProfile,
   ProfileEffectConfig,
   RelationshipType,
 } from './types';
 import type { UserProfileMutualFriend, UserProfileMutualGuild } from './UserProfileMutuals';
+import { normalizeProfileWidgets, type ProfileWidgetDataProps } from './widgets';
 
 /** Apps without a user account (webhooks) have the `0000` discriminator. */
 export const isNonUserBot = (user: Pick<APIProfileUser, 'bot' | 'discriminator'>) =>
@@ -25,7 +28,7 @@ const byPositionDescending = (a: APIResolvedRole, b: APIResolvedRole) =>
  * A profile's data given directly, for profiles rendered without resolvers or to override what they return.
  * A prop left `undefined` falls back to its resolver; `null` means there is none.
  */
-export interface UserProfileDataProps {
+export interface UserProfileDataProps extends ProfileWidgetDataProps {
   /**
    * The profile (GET /users/{id}/profile): `user_profile` (bio, pronouns, banner, accent and theme colors, profile
    * effect), `guild_member` and `guild_member_profile` (the server's nickname, avatar, banner, bio and roles),
@@ -64,6 +67,10 @@ export interface UserProfileDataProps {
    * none.
    */
   avatarDecoration?: APIAvatarDecorationData | null;
+  /** The profile frame's layers; overrides `getProfileFrame` for the profile's frame SKU. `null` shows none. */
+  profileFrame?: APIProfileFrame | null;
+  /** The profile's widgets; overrides the profile's `widgets`. */
+  widgets?: APIProfileWidget[] | null;
 }
 
 const DATA_PROP_KEYS = [
@@ -79,6 +86,10 @@ const DATA_PROP_KEYS = [
   'memberSince',
   'profileEffect',
   'avatarDecoration',
+  'profileFrame',
+  'widgets',
+  'widgetGames',
+  'widgetApplications',
 ] as const satisfies readonly (keyof UserProfileDataProps)[];
 
 /** The `UserProfileDataProps` of a component's props. */
@@ -130,6 +141,7 @@ export const useUserProfileData = (
   const member = guildId != null ? (profile?.guild_member ?? null) : null;
   const { activities, roles: rolesProp, mutualGuilds: mutualGuildsProp, mutualFriends: mutualFriendsProp } = props;
   const { memberSince, profileEffect: profileEffectProp, avatarDecoration } = props;
+  const { profileFrame: profileFrameProp, widgets: widgetsProp, widgetGames, widgetApplications } = props;
   const presence = useMemo(
     () =>
       normalizePresence(
@@ -166,6 +178,11 @@ export const useUserProfileData = (
     const profileEffect = pick(profileEffectProp, () =>
       effectSkuId != null ? (resolvers.getProfileEffect?.(effectSkuId) ?? null) : null,
     );
+    const frameSkuId = displayProfile?.profileFrameSkuId;
+    const profileFrame = pick(profileFrameProp, () =>
+      frameSkuId != null ? (resolvers.getProfileFrame?.(frameSkuId) ?? null) : null,
+    );
+    const widgets = normalizeProfileWidgets(pick(widgetsProp, () => profile?.widgets ?? null));
     return {
       user: profileUser,
       profile,
@@ -182,6 +199,10 @@ export const useUserProfileData = (
       mutualFriendsCount: mutualFriends?.length ?? profile?.mutual_friends_count,
       memberSince: memberSince ?? getSnowflakeDate(profileUser.id),
       profileEffect,
+      profileFrame,
+      widgets,
+      widgetGames,
+      widgetApplications,
       avatarDecoration,
       displayName: getUserDisplayName(profileUser, member?.nick),
     };
@@ -201,6 +222,10 @@ export const useUserProfileData = (
     memberSince,
     profileEffectProp,
     avatarDecoration,
+    profileFrameProp,
+    widgetsProp,
+    widgetGames,
+    widgetApplications,
   ]);
 };
 

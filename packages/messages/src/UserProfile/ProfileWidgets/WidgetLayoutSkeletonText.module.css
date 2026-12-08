@@ -1,0 +1,11 @@
+.root {
+  height: 0.8lh;
+  padding-block: 0.1lh;
+  width: var(--skeleton-text-width, 15ch);
+}
+.inner {
+  background-color: var(--background-mod-normal);
+  border-radius: var(--radius-sm);
+  height: 100%;
+  width: 100%;
+}

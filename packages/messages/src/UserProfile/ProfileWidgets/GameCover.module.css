@@ -1,0 +1,56 @@
+.gameCover {
+  aspect-ratio: 3/4;
+  box-sizing: border-box;
+}
+.coverContainer {
+  min-height: 0;
+  position: relative;
+  z-index: 0;
+}
+.profileWidgetCover,
+.widgetArtwork {
+  border-radius: var(--radius-sm);
+}
+.widgetArtwork {
+  height: 100%;
+  width: 100%;
+}
+.gameCoverImage {
+  position: relative;
+}
+.gameCoverImage:before {
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: background 50ms ease-in;
+  z-index: 1;
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover .gameCoverImage:before {
+  background:
+    linear-gradient(150deg, hsla(0, 0%, 100%, 0.2), hsla(0, 0%, 100%, 0) 40%),
+    linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2));
+  transition: background 0.15s ease-out;
+}
+.loadingCover {
+  background-color: var(--background-mod-muted);
+}
+.gameCoverImage,
+.loadingCover {
+  border-radius: var(--radius-sm);
+  box-shadow: 0 3px 12px 0 rgba(0, 0, 0, 0.16);
+}
+:global(.full-motion) .hoverActiveEffect {
+  transition: transform 0.15s ease-in-out;
+  will-change: transform;
+}
+:global(.full-motion) .hoverActiveEffect:hover {
+  transform: scale(1.0225);
+}
+:global(.full-motion) .hoverActiveEffect:active {
+  transform: scale(0.9775);
+}

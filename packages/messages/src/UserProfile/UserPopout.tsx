@@ -1,4 +1,4 @@
-import { Fragment, useRef, type ReactNode } from 'react';
+import { Fragment, useMemo, useRef, type ReactNode } from 'react';
 import {
   Button,
   Dialog,
@@ -14,6 +14,7 @@ import {
 import { LinkExternalSmallIcon, PencilIcon, PlusSmallIcon } from '@discord-mana/icons';
 import { UserProfileBadges } from './ProfileBadges';
 import { ProfileEffects } from './ProfileEffects';
+import { ProfileFrame, useProfileFrameFadeIn } from './ProfileFrame';
 import {
   UserBio,
   UserProfileBioSection,
@@ -42,6 +43,8 @@ import { useOpenUserProfileModal } from './openUserProfileModal';
 import { UserProfileActivities } from './UserProfileActivitySection';
 import { UserProfileThemeContainer } from './UserProfileThemeContainer';
 import { UserProfileUsernameSection } from './UsernameSection';
+import { UserProfileStackedWidgetPreviews } from './ProfileWidgets/UserProfileWidgets';
+import { ProfileWidgetDataContext } from './widgets';
 import {
   isNonUserBot,
   pickUserProfileDataProps,
@@ -175,6 +178,13 @@ const UserBody = (props: PopoutBodyProps) => {
         />
       )}
       <UserProfileBioSection userBio={data.displayProfile?.bio} onOpenProfile={onOpenProfile} />
+      {data.widgets.length > 0 && (
+        <UserProfileStackedWidgetPreviews
+          widgets={data.widgets}
+          user={data.user}
+          onOpenWidgets={onOpenProfile != null ? () => onOpenProfile({ tabSection: 'WIDGETS' }) : undefined}
+        />
+      )}
       <PopoutActivities {...props} />
       {data.guild != null && (data.member != null || data.roles.length > 0) && (
         <UserProfileRoleList guild={data.guild} roles={data.roles} />
@@ -439,6 +449,11 @@ export const UserPopout = ({
     onClose: closePopout,
     showNote,
   };
+  const widgetData = useMemo(
+    () => ({ games: data.widgetGames, applications: data.widgetApplications }),
+    [data.widgetGames, data.widgetApplications],
+  );
+  const frameFadeIn = useProfileFrameFadeIn(displayProfile?.profileFrameSkuId, data.profileFrame);
   const Container = disableAutoFocus ? 'div' : Dialog;
   // The webhook popout doesn't nest its headings.
   const Headings = webhook ? Fragment : HeadingLevel;
@@ -453,6 +468,7 @@ export const UserPopout = ({
           displayProfile={displayProfile}
           avatarSrc={avatarSrc}
           themeType={THEME_TYPE}
+          profileFrame={data.profileFrame}
           className={webhook || bot ? undefined : styles.themeContainer}
           innerClassName={bot && !webhook ? botStyles.popoutInner : undefined}
         >
@@ -503,7 +519,15 @@ export const UserPopout = ({
               />
             )}
           </div>
-          {webhook ? <WebhookBody {...bodyProps} /> : bot ? <BotBody {...bodyProps} /> : <UserBody {...bodyProps} />}
+          {webhook ? (
+            <WebhookBody {...bodyProps} />
+          ) : bot ? (
+            <BotBody {...bodyProps} />
+          ) : (
+            <ProfileWidgetDataContext.Provider value={widgetData}>
+              <UserBody {...bodyProps} />
+            </ProfileWidgetDataContext.Provider>
+          )}
           {webhook ? (
             <div className={styles.footer} />
           ) : (
@@ -517,6 +541,9 @@ export const UserPopout = ({
             />
           )}
           {data.profileEffect != null && <ProfileEffects profileEffect={data.profileEffect} isHovering={isHovering} />}
+          {!webhook && !bot && data.profileFrame != null && (
+            <ProfileFrame frame={data.profileFrame} fadeIn={frameFadeIn} />
+          )}
         </UserProfileThemeContainer>
       </Headings>
     </Container>
