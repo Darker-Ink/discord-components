@@ -1,0 +1,39 @@
+.emptyOption {
+  border: 2px dashed var(--text-default);
+  border-radius: 8px;
+}
+.emptyOptionActive {
+  border-color: var(--text-link);
+}
+.clickContainer {
+  cursor: pointer;
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+.commandOptionContainer {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  width: 80%;
+}
+.optionName {
+  background-color: var(--background-base-lowest);
+  border-radius: 4px;
+  color: var(--text-default);
+  inset-inline-end: 8px;
+  padding: 2px 6px;
+  position: absolute;
+}
+.optionNameActive {
+  color: var(--text-link);
+}
+.optionIcon {
+  height: 100px;
+}
+.optionHelp {
+  text-align: center;
+}
+.fileInput {
+  display: none;
+}

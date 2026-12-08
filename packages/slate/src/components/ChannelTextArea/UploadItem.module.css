@@ -1,0 +1,52 @@
+.upload {
+  background: var(--background-gradient-higher, var(--background-base-lower));
+  background-color: var(--background-surface-high);
+  border: 1px solid var(--border-normal);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-low);
+  display: inline-flex;
+  flex-direction: column;
+  margin: 0;
+  max-height: 200px;
+  max-width: 200px;
+  min-height: 200px;
+  min-width: 200px;
+  padding: 8px;
+  position: relative;
+}
+.upload:focus .smallActionBar,
+.upload:focus-within .smallActionBar {
+  opacity: 1;
+}
+.uploadContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+.uploadContainer:hover .smallActionBar {
+  opacity: 1;
+}
+.uploadContainer:focus-within .smallActionBar {
+  opacity: 1;
+}
+.actionBarContainer {
+  top: 0;
+}
+.actionBar,
+.actionBarContainer {
+  inset-inline-end: 0;
+  position: absolute;
+}
+.actionBar {
+  padding: 0;
+  transform: translate(25%, -25%);
+  z-index: 5;
+}
+.smallActionBar {
+  opacity: 0;
+}
+.miniPopover {
+  align-items: center;
+  height: 24px;
+}

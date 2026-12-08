@@ -39,6 +39,7 @@ export {
   type ChannelTextAreaHandle,
   type ChannelTextAreaProps,
   type SubmitCommand,
+  type SubmitCommandAttachment,
   type SubmitResult,
 } from './components/ChannelTextArea/ChannelTextArea';
 export {
@@ -87,3 +88,4 @@ export {
   type CommandOptionValues,
 } from './core/applicationCommands';
 export type { ApplicationCommandAutocompleteRequest } from './core/context';
+export { classifyFile, type CommandOptionUpload, type FileClassification } from './core/uploads';

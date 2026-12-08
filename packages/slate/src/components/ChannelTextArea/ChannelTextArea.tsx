@@ -25,6 +25,7 @@ import {
 } from '@discord-mana/messages';
 import { EditorResolversContext, type EditorContextValue, type EditorResolvers } from '../../core/context';
 import {
+  ApplicationCommandOptionType,
   buildApplicationCommands,
   buildApplicationCommandSection,
   toInteractionOptions,
@@ -46,6 +47,7 @@ import type { CodeHighlightSpan, RichValue } from '../../core/types';
 import { Autocomplete, type AutocompleteHandle } from '../Autocomplete/Autocomplete';
 import { ChannelEditor, type ChannelEditorHandle } from './ChannelEditor';
 import { AttachButton, ChannelTextAreaButtons } from './ChannelTextAreaButtons';
+import { ChannelAttachmentArea } from './ChannelAttachmentArea';
 import { CharacterCount, getCharacterCountVisibility, NON_PREMIUM_MAX_MESSAGE_LENGTH } from './CharacterCount';
 import styles from './ChannelTextArea.module.css';
 import './chatInputVariables.css';
@@ -55,6 +57,16 @@ export type ChannelTextAreaHandle = ChannelEditorHandle;
 /** What `onSubmit` may return: `false` (or `{ shouldClear: false }`) keeps the text in the input. */
 export type SubmitResult = void | boolean | { shouldClear?: boolean; shouldRefocus?: boolean };
 
+/** A file attached to one of the command's attachment options. */
+export interface SubmitCommandAttachment {
+  /** The id the option's value refers to: the attachment's position in `attachments`, as a string ("0", "1"…). */
+  id: string;
+  /** The attachment option the file was picked for. */
+  optionName: string;
+  file: File;
+  filename: string;
+}
+
 /** The slash command being sent, with what was typed into its options. */
 export interface SubmitCommand {
   /** The command as the client keeps it (a subcommand is its own command; `rootCommand` is the API command). */
@@ -63,8 +75,13 @@ export interface SubmitCommand {
   section: ApplicationCommandSection | null;
   /** Each option's value as typed: its text and the mentions and emoji in it. */
   commandOptionValues: CommandOptionValues;
-  /** The values in the API's interaction shape, nested under the subcommand. */
+  /**
+   * The values in the API's interaction shape, nested under the subcommand. An attachment option's `value` is the
+   * `id` of its file in `attachments`, the way an interaction's option points into `resolved.attachments`.
+   */
   options: APIApplicationCommandInteractionDataOption[];
+  /** The files picked for the command's attachment options, in the order of its options. */
+  attachments: SubmitCommandAttachment[];
 }
 
 export interface ChannelTextAreaProps {
@@ -297,18 +314,38 @@ export const ChannelTextArea = ({
       if (text.trim() === '' && !type.submit?.allowEmptyMessage) return;
       setSubmitting(true);
       try {
-        const submitCommand =
-          command != null
-            ? {
-                command,
-                section: commandStore.getActiveCommandSection(),
-                commandOptionValues: values ?? {},
-                options: toInteractionOptions(command, values ?? {}, (name) => {
-                  const text = values?.[name]?.map((part) => ('text' in part ? part.text : '')).join('') ?? '';
-                  return commandStore.getAutocompleteChoices(name, text.trim().toLocaleLowerCase());
-                }),
-              }
-            : null;
+        let submitCommand: SubmitCommand | null = null;
+        if (command != null) {
+          const attachments: SubmitCommandAttachment[] = [];
+          for (const option of command.options ?? []) {
+            const upload =
+              option.type === ApplicationCommandOptionType.ATTACHMENT && values != null && option.name in values
+                ? commandStore.getUpload(option.name)
+                : undefined;
+            if (upload != null)
+              attachments.push({
+                id: String(attachments.length),
+                optionName: option.name,
+                file: upload.file,
+                filename: upload.filename,
+              });
+          }
+          submitCommand = {
+            command,
+            section: commandStore.getActiveCommandSection(),
+            commandOptionValues: values ?? {},
+            options: toInteractionOptions(
+              command,
+              values ?? {},
+              (name) => {
+                const text = values?.[name]?.map((part) => ('text' in part ? part.text : '')).join('') ?? '';
+                return commandStore.getAutocompleteChoices(name, text.trim().toLocaleLowerCase());
+              },
+              Object.fromEntries(attachments.map((attachment) => [attachment.optionName, attachment.id])),
+            ),
+            attachments,
+          };
+        }
         const result = await onSubmit(text, submitCommand);
         const shouldClear = result !== false && (typeof result !== 'object' || result.shouldClear !== false);
         if (shouldClear && type.submit?.clearOnSubmit) clear();
@@ -433,6 +470,7 @@ export const ChannelTextArea = ({
               [styles.hasStackedBar]: commandBar != null && !inline && !flush,
             })}
           >
+            {commandsEnabled && !type.hideAttachmentArea ? <ChannelAttachmentArea store={commandStore} /> : null}
             <div
               className={clsx(styles.inner, {
                 [styles.innerDisabled]: showDisabledStyles,

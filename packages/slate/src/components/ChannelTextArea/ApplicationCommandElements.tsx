@@ -47,12 +47,20 @@ export const ApplicationCommandOptionPill = ({
   const handleKeyClick = useCallback(() => {
     if (!editor.isVoid(element)) SlateTransforms.selectCommandOption(editor, element.optionName, true);
   }, [editor, element]);
+  const upload = store.getUpload(element.optionName);
   const value =
     optionType === ApplicationCommandOptionType.ATTACHMENT ? (
-      <span className={clsx(inlineStyles.optionPillValue, inlineStyles.readonlyPillValue)} contentEditable={false}>
-        Please attach a file
-        {children}
-      </span>
+      upload?.filename != null ? (
+        <span className={clsx(inlineStyles.optionPillValue, inlineStyles.attachmentFilename)} contentEditable={false}>
+          {upload.filename}
+          {children}
+        </span>
+      ) : (
+        <span className={clsx(inlineStyles.optionPillValue, inlineStyles.readonlyPillValue)} contentEditable={false}>
+          Please attach a file
+          {children}
+        </span>
+      )
     ) : (
       <span className={inlineStyles.optionPillValue}>{children}</span>
     );

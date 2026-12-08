@@ -71,6 +71,10 @@ export const getCommandOptionValue = (
   element: ApplicationCommandOptionElement,
 ): CommandOptionValuePart[] => {
   const parts = element.children.map((child): CommandOptionValuePart => {
+    if (option.type === ApplicationCommandOptionType.ATTACHMENT) {
+      const upload = editor.context.applicationCommands?.store.getUpload(option.name);
+      if (upload != null) return { type: 'text', text: upload.filename };
+    }
     if (TextUtils.isText(child)) return { type: 'text', text: child.text };
     if (EditorUtils.isVoid(editor, child)) {
       const part = toValuePart(child as RichElement);

@@ -28,4 +28,14 @@ Slash commands come in as API objects. Typing `/` opens the command picker, and 
 />
 ```
 
+An attachment option (type 11) shows a tile above the input where a file can be dropped or picked. The files arrive in `command.attachments` as `{ id, optionName, file, filename }`, and the option's `value` in `command.options` is the `id` of its file, the way an interaction's option points into `resolved.attachments`:
+
+```tsx
+onSubmit={(text, command) => {
+  // options: [{ name: 'image', type: 11, value: '0' }]
+  // attachments: [{ id: '0', optionName: 'image', file: File, filename: 'cat.png' }]
+  const files = Object.fromEntries(command?.attachments.map((attachment) => [attachment.id, attachment.file]) ?? []);
+}}
+```
+
 Wrap your app in `AppRoot` from `@discord-mana/components`. Part of [discord-mana](https://github.com/Darker-Ink/discord-components).

@@ -201,6 +201,18 @@ export const SAMPLE_COMMAND_DATA: Pick<
       description: 'Show the songs coming up',
       options: [{ type: 4, name: 'page', description: 'Which page of the queue', min_value: 1, max_value: 10 }],
     },
+    {
+      id: '1600000000000000007',
+      application_id: WUMPUS_BOT,
+      version: '1',
+      type: 1,
+      name: 'meme',
+      description: 'Turn an image into a meme',
+      options: [
+        { type: 11, name: 'image', description: 'The image to caption', required: true },
+        { type: 3, name: 'caption', description: 'The text on the image' },
+      ],
+    },
   ],
   application_icon_urls: { [WUMPUS_BOT]: `${ASSETS}/avatar.png`, [MUSIC_BOT]: `${ASSETS}/icon.png` },
   autocomplete_choices: {

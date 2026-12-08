@@ -195,8 +195,13 @@ interface ChatInputStoryProps {
   commandsLoading: boolean;
 }
 
-// What a sent command looks like: its name and the options' values as the API's interaction options.
-const describeCommand = ({ command, options }: SubmitCommand) => `/${command.displayName} ${JSON.stringify(options)}`;
+// What a sent command looks like: its name, the options' values as the API's interaction options and its files.
+const describeCommand = ({ command, options, attachments }: SubmitCommand) =>
+  `/${command.displayName} ${JSON.stringify(options)}${
+    attachments.length > 0
+      ? ` ${JSON.stringify(attachments.map(({ id, filename, file }) => ({ id, filename, size: file.size })))}`
+      : ''
+  }`;
 
 const ChatInputStory = ({
   type,

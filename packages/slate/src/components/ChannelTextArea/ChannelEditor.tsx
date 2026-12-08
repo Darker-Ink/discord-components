@@ -272,7 +272,17 @@ export const ChannelEditor = ({
   // The editor follows the picked command like the client's editor follows its command store.
   useEffect(() => {
     if (commandStore == null) return;
-    return commandStore.subscribe(() => editor.onChange());
+    let uploads = commandStore.getUploads();
+    return commandStore.subscribe(() => {
+      // A file put in or taken out of an attachment option revalidates the options, like the client does when its
+      // upload store changes.
+      if (uploads !== commandStore.getUploads()) {
+        uploads = commandStore.getUploads();
+        const command = commandStore.getActiveCommand();
+        if (command?.options != null) validateAllCommandOptions(editor, commandStore, command, true);
+      }
+      editor.onChange();
+    });
   }, [commandStore, editor]);
 
   useEffect(() => {

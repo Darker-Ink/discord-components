@@ -67,6 +67,8 @@ export interface APIApplicationCommandOption {
   min_length?: number;
   max_length?: number;
   autocomplete?: boolean;
+  /** For attachments: the file types it takes (`image`, `video`, `audio` and extensions such as `.pdf`). */
+  file_types?: string[];
 }
 
 /** An application command as the API returns it. */
@@ -115,6 +117,7 @@ export interface ApplicationCommandOption extends Omit<APIApplicationCommandOpti
   maxValue?: number;
   minLength?: number;
   maxLength?: number;
+  fileTypes?: string[];
 }
 
 export interface ApplicationCommandSubCommandPathPart {
@@ -171,6 +174,8 @@ const toOption = (option: APIApplicationCommandOption): ApplicationCommandOption
     return { ...record, minValue: option.min_value, maxValue: option.max_value };
   if (option.type === ApplicationCommandOptionType.STRING && ('min_length' in option || 'max_length' in option))
     return { ...record, minLength: option.min_length, maxLength: option.max_length };
+  if (option.type === ApplicationCommandOptionType.ATTACHMENT && 'file_types' in option)
+    return { ...record, fileTypes: option.file_types };
   return record;
 };
 
@@ -517,6 +522,8 @@ export interface CommandOptionValidationContext {
   autocompleteChoices?: ApplicationCommandOptionChoice[] | null;
   /** Typed text as a mention: the user, role or channel it names, if any. */
   resolveMention?: (text: string) => CommandOptionValuePart | null;
+  /** The file attached to the option, if any. */
+  getUpload?: () => { filename: string } | null | undefined;
 }
 
 const SNOWFLAKE_RE = /^\d{17,19}$/;
@@ -629,8 +636,11 @@ const VALIDATORS: Record<
     const resolved = context.resolveMention?.(part.text);
     return { success: resolved != null && (resolved.type === 'userMention' || isRoleLike(resolved)) };
   },
-  // Attachments come from the attach flow, which this input doesn't have.
-  [ApplicationCommandOptionType.ATTACHMENT]: () => ({ success: false }),
+  [ApplicationCommandOptionType.ATTACHMENT]: (part, _option, context) => {
+    if (part.type !== 'text') return { success: false };
+    const upload = context.getUpload?.();
+    return { success: upload != null && upload.filename === part.text };
+  },
 };
 
 /** Checks an option's value like the client before the option bar and the send show it as valid. */
@@ -731,15 +741,22 @@ const toInteractionValue = (
 
 /**
  * The command's option values as the API's interaction options, nested under its subcommand and group like the
- * interaction payload the client sends.
+ * interaction payload the client sends. An attachment option's value is the id its file has in `attachmentIds`
+ * (options without a file are left out).
  */
 export const toInteractionOptions = (
   command: ApplicationCommand,
   values: CommandOptionValues,
   getAutocompleteChoices?: (optionName: string) => ApplicationCommandOptionChoice[] | null | undefined,
+  attachmentIds?: Record<string, string>,
 ): APIApplicationCommandInteractionDataOption[] => {
   let options: APIApplicationCommandInteractionDataOption[] = [];
   for (const option of command.options ?? []) {
+    if (option.type === ApplicationCommandOptionType.ATTACHMENT) {
+      const id = attachmentIds?.[option.name];
+      if (id != null && option.name in values) options.push({ name: option.name, type: option.type, value: id });
+      continue;
+    }
     const content = values[option.name];
     if (content == null || getCommandOptionText(values, option.name).trim() === '') continue;
     options.push({

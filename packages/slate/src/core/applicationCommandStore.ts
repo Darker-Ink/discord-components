@@ -5,9 +5,11 @@ import type {
   ApplicationCommandSection,
   CommandOptionValidationResult,
 } from './applicationCommands';
+import { createCommandOptionUpload, type CommandOptionUpload } from './uploads';
 
-// The client keeps the chosen command per channel in its ApplicationCommandStore and the autocomplete choices bots
-// answer with in ApplicationCommandAutocompleteStore; here each chat input owns one of these.
+// The client keeps the chosen command per channel in its ApplicationCommandStore, the autocomplete choices bots
+// answer with in ApplicationCommandAutocompleteStore and the files picked for attachment options in its upload store
+// (by option name); here each chat input owns one of these.
 
 export interface ApplicationCommandOptionState {
   hasValue: boolean;
@@ -42,6 +44,7 @@ export const createApplicationCommandStore = () => {
   let state = initialState();
   let autocompleteChoices = new Map<string, ApplicationCommandOptionChoice[]>();
   let lastErrored = false;
+  let uploads = new Map<string, CommandOptionUpload>();
   let version = 0;
   const listeners = new Set<() => void>();
   const emit = () => {
@@ -73,6 +76,7 @@ export const createApplicationCommandStore = () => {
     };
     autocompleteChoices = new Map();
     lastErrored = false;
+    uploads = new Map();
     emit();
   };
 
@@ -148,9 +152,28 @@ export const createApplicationCommandStore = () => {
       emit();
     },
     getLastErrored: () => lastErrored,
+    getUpload: (optionName: string): CommandOptionUpload | undefined => uploads.get(optionName),
+    /** Puts a file in the option (in place of one it had). */
+    setUpload: (optionName: string, file: File) => {
+      uploads = new Map(uploads).set(optionName, createCommandOptionUpload(optionName, file));
+      emit();
+    },
+    removeUpload: (optionName: string) => {
+      if (!uploads.has(optionName)) return;
+      uploads = new Map(uploads);
+      uploads.delete(optionName);
+      emit();
+    },
+    clearUploads: () => {
+      if (uploads.size === 0) return;
+      uploads = new Map();
+      emit();
+    },
+    getUploads: () => uploads,
     reset: () => {
       state = initialState();
       autocompleteChoices = new Map();
+      uploads = new Map();
       emit();
     },
   };

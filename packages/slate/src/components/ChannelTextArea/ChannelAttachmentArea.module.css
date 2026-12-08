@@ -1,0 +1,11 @@
+.channelAttachmentArea {
+  display: flex;
+  gap: 24px;
+  isolation: isolate;
+  margin: 0;
+  overflow-x: auto;
+  padding: 20px 10px 10px;
+}
+.channelAttachmentArea:last-child {
+  padding-inline-end: 30px;
+}

@@ -8,6 +8,9 @@ export const EXPRESSION_PICKER_IMAGE_LOADING = {
 export const CHAT_INPUT_EMOJI_SPRITE = new URL('../assets/chat-input/emoji-sprite.png', import.meta.url).href;
 export const CHAT_INPUT_EMOJI_SPRITE_MASK = new URL('../assets/chat-input/emoji-sprite-mask.png', import.meta.url).href;
 
+/** The file with an upload arrow in a command's empty attachment option. */
+export const CHAT_INPUT_UPLOAD_FILE = new URL('../assets/chat-input/upload-file.svg', import.meta.url).href;
+
 /** The "GIF" tag on GIF media. */
 export const GIF_TAG = new URL('../assets/message/gif-tag.svg', import.meta.url).href;
 

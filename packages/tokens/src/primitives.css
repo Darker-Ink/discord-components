@@ -1050,6 +1050,8 @@
   --custom-emoji-picker-constants-emoji-premium-upsell-height: 54px;
   --custom-emoji-picker-constants-emoji-premium-upsell-margin-top: 16px;
   --custom-emoji-picker-constants-newly-added-emoji-badge-height: 16px;
+  --custom-channel-attachment-upload-spoiler-blur-radius: 44px;
+  --custom-channel-attachment-upload-mini-attachment-size: 78px;
   --custom-channel-textarea-text-area-height: 56px;
   --custom-channel-textarea-text-area-max-height: 50vh;
   --custom-avatar-avatar-decoration-border-position: calc((1 - var(--decoration-to-avatar-ratio)) / 2 * 100%);

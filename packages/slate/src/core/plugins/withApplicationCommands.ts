@@ -43,6 +43,7 @@ export const getOptionValidationContext = (
   text: string,
 ): CommandOptionValidationContext => ({
   autocompleteChoices: store.getAutocompleteChoices(optionName, text.trim().toLocaleLowerCase()) ?? null,
+  getUpload: () => store.getUpload(optionName),
   resolveMention: (value) => {
     const { resolvers } = editor.context;
     const trimmed = value.trim();
