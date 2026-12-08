@@ -630,8 +630,9 @@ export const ChannelEditor = ({
     [editor, maybeShowAutocomplete, onChange],
   );
 
+  // StrictMode runs this twice for one value; the second run would put the value back without its pills.
   useLayoutEffect(() => {
-    if (syncFromParentRef.current) {
+    if (syncFromParentRef.current && value !== lastValueRef.current) {
       lastValueRef.current = value;
       updateState(editor, 'parent', { value });
     }
