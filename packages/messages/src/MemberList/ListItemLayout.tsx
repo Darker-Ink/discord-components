@@ -1,6 +1,8 @@
 import { useRef, type HTMLAttributes, type MouseEventHandler, type ReactNode, type Ref } from 'react';
 import clsx from 'clsx';
 import { Clickable, FocusRing, textVariantClassNames, type FocusRingProps } from '@discord-mana/components';
+import { Nameplate, NameplatePlacements } from '../Nameplate/Nameplate';
+import type { APINameplateData } from '../UserProfile/types';
 import styles from './ListItemLayout.module.css';
 
 export interface ListItemLayoutProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick' | 'children'> {
@@ -8,7 +10,7 @@ export interface ListItemLayoutProps extends Omit<HTMLAttributes<HTMLElement>, '
   avatar: ReactNode;
   name: ReactNode;
   /** A nameplate drawn behind the row; it makes room for itself on the right. */
-  nameplate?: ReactNode;
+  nameplate?: APINameplateData | null;
   children?: ReactNode;
   subText?: ReactNode;
   decorators?: ReactNode;
@@ -43,7 +45,7 @@ export const ListItemLayout = ({
   highlighted,
   focusProps,
   className,
-  hovered: _hovered,
+  hovered,
   ...rest
 }: ListItemLayoutProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -59,7 +61,13 @@ export const ListItemLayout = ({
   };
   const content = (
     <div className={clsx(styles.childContainer, { [styles.nameplated!]: nameplate != null })}>
-      {nameplate}
+      <Nameplate
+        nameplate={nameplate}
+        hovered={hovered}
+        selected={selected}
+        content={contentRef}
+        placement={NameplatePlacements.MEMBER_LIST}
+      />
       <div
         ref={contentRef}
         className={clsx(innerClassName, styles.layout, {

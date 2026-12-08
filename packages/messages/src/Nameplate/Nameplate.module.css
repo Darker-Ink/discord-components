@@ -1,0 +1,68 @@
+.container {
+  border-radius: inherit;
+  height: 100%;
+  inset-inline-start: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.fitInAccount {
+  height: calc(100% + 2px);
+  inset-inline-start: 0;
+  top: -1px;
+  width: calc(100% + 1px);
+}
+.fadeIn {
+  animation: fadeIn 0.12s ease-in forwards;
+  opacity: 0;
+}
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.img {
+  height: 100%;
+  inset-inline-end: 0;
+  -o-object-position: right;
+  object-position: right;
+  pointer-events: none;
+  position: absolute;
+  transition: opacity 0.3s ease;
+  width: auto;
+}
+.img,
+.img.hover {
+  opacity: 0.6;
+}
+.img.selected {
+  opacity: 0.9;
+}
+.img.channel.hover {
+  opacity: 0.4;
+}
+.img.channel.selected {
+  opacity: 0.9;
+}
+.img.account,
+.img.account.hover {
+  opacity: 0.4;
+}
+.img.preview {
+  opacity: 0.8;
+}
+.img.mini_preview,
+.img.mini_preview.hover,
+.img.preview.hover {
+  opacity: 1;
+}
+.videoContainer {
+  height: 100%;
+  overflow: hidden;
+  width: 100%;
+}

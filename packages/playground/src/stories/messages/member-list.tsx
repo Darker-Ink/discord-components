@@ -174,6 +174,16 @@ const SUBTEXT_OPTIONS = [
   { label: 'Sharing their screen', value: 'screen' },
 ];
 
+const NAMEPLATE_OPTIONS = [
+  { label: 'None', value: 'none' },
+  { label: 'Crimson', value: 'crimson' },
+  { label: 'Sky', value: 'sky' },
+  { label: 'Violet', value: 'violet' },
+  { label: 'Forest', value: 'forest' },
+  { label: 'Lemon', value: 'lemon' },
+  { label: 'Bubble Gum', value: 'bubble_gum' },
+];
+
 const STATUS_OPTIONS = [
   { label: 'Online', value: 'online' },
   { label: 'Idle', value: 'idle' },
@@ -200,6 +210,8 @@ interface MemberStoryProps {
   owner: boolean;
   boosting: boolean;
   decoration: boolean;
+  nameplate: string;
+  animatedNameplate: boolean;
   typing: boolean;
   selected: boolean;
   lostPermission: boolean;
@@ -218,6 +230,7 @@ const buildMember = ({
   bot,
   boosting,
   decoration,
+  nameplate,
 }: MemberStoryProps) => {
   const user: APIProfileUser = {
     id: '100000000000000002',
@@ -234,6 +247,17 @@ const buildMember = ({
     avatar_decoration_data: decoration
       ? { asset: 'a_6aeaf1d4e1dbc1fd4c6f14fb0ab2bbb5', sku_id: '1144058522808614923' }
       : null,
+    collectibles:
+      nameplate !== 'none'
+        ? {
+            nameplate: {
+              sku_id: '1349486948942745691',
+              asset: 'nameplates/nameplates_v3/bonsai/',
+              label: 'Bonsai',
+              palette: nameplate,
+            },
+          }
+        : null,
   };
   const member: APIMemberListMember = {
     nick: nickname !== '' ? nickname : null,
@@ -250,12 +274,15 @@ const buildMember = ({
 };
 
 const MemberListItemStory = (props: MemberStoryProps) => {
-  const { roleStyle, owner, typing, selected, lostPermission, loading, popout, subtext } = props;
+  const { roleStyle, owner, typing, selected, lostPermission, loading, popout, subtext, animatedNameplate } = props;
   const { user, member, presence } = useMemo(() => buildMember(props), [props]);
   const [log, setLog] = useState<string | null>(null);
   const resolvers = useMemo(
-    (): MessageResolvers =>
-      popout
+    (): MessageResolvers => ({
+      // The shop's art isn't reachable here: a still image, and a short clip that plays on hover.
+      getNameplateURL: ({ format }) =>
+        format === 'video' && animatedNameplate ? `${ASSETS}/gifv.mp4` : `${ASSETS}/wide.png`,
+      ...(popout
         ? {
             getUserProfile: (userId) =>
               userId === user.id
@@ -266,8 +293,9 @@ const MemberListItemStory = (props: MemberStoryProps) => {
                 : null,
             getUserPresence: (userId) => (userId === user.id ? presence : null),
           }
-        : {},
-    [popout, user, member, presence],
+        : {}),
+    }),
+    [popout, user, member, presence, animatedNameplate],
   );
   return (
     <StoryResolvers resolvers={resolvers}>
@@ -341,6 +369,8 @@ const MembersSectionStory = () => {
           owner: false,
           boosting: 'boosting' in entry,
           decoration: false,
+          nameplate: 'none',
+          animatedNameplate: false,
           typing: false,
           selected: false,
           lostPermission: false,
@@ -620,7 +650,7 @@ const memberList: StoryGroup = {
       name: 'Member List Item',
       id: 'member-list-item',
       component: MemberListItemStory,
-      docs: 'MemberListItem takes the user, member and presence as the API sends them (else the resolveMember and getUserPresence resolvers). Role colors come from the member’s roles through resolveRole; gradients need ENHANCED_ROLE_COLORS on the server (resolveGuild). With getUserProfile in the resolvers, clicking opens the user popout to the left and the row stays selected while it’s open.',
+      docs: 'MemberListItem takes the user, member and presence as the API sends them (else the resolveMember and getUserPresence resolvers). Role colors come from the member’s roles through resolveRole; gradients need ENHANCED_ROLE_COLORS on the server (resolveGuild). With getUserProfile in the resolvers, clicking opens the user popout to the left and the row stays selected while it’s open. Nameplates come from the member’s or the user’s collectibles, with their art from getNameplateURL (the CDN by default); they play while the row is hovered or selected.',
       controls: {
         name: { label: 'Display name', type: 'text', defaultValue: 'Wumpus' },
         nickname: { label: 'Server nickname', type: 'text', defaultValue: '' },
@@ -634,6 +664,13 @@ const memberList: StoryGroup = {
         owner: { label: 'Server owner', type: 'boolean', defaultValue: true },
         boosting: { label: 'Boosting', type: 'boolean', defaultValue: true },
         decoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: false },
+        nameplate: { label: 'Nameplate', type: 'select', defaultValue: 'none', options: NAMEPLATE_OPTIONS },
+        animatedNameplate: {
+          label: 'Animated nameplate',
+          type: 'boolean',
+          defaultValue: true,
+          isVisible: (props) => props.nameplate !== 'none',
+        },
         typing: { label: 'Typing', type: 'boolean', defaultValue: false },
         selected: { label: 'Selected', type: 'boolean', defaultValue: false },
         lostPermission: { label: 'Lost access', type: 'boolean', defaultValue: false },

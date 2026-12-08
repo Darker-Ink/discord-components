@@ -4,6 +4,8 @@
 //   user, member, presence, current_user
 //               API payloads, put in the client's stores (users, guild members, presences)
 //   guild       { id, name, features, roles } created with GUILD_CREATE
+//   user.collectibles.nameplate / member.collectibles.nameplate
+//               the row's nameplate (its images come from the fixture's `routes`)
 //   role        the role a role piece renders (by id from the guild's roles, or a payload)
 //   props       extra props for the client's component (selected, isOwner, memberCount…)
 //   rows        [fixture-like entries] rendered one under another (several members in one fixture)
@@ -37,6 +39,7 @@ async (ref, data) => {
     '994500',
     '775602',
     '690521',
+    '780898',
     ...(data.rows?.some((row) => /RoleRow$/.test(row.component)) || /RoleRow$/.test(data.component ?? '')
       ? [ROLE_SETTINGS, '353680']
       : []),
@@ -112,9 +115,24 @@ async (ref, data) => {
       },
     });
 
+  // The client reads the browser from platform.js's global to pick a nameplate's video or animated image.
+  window.platform ??= { name: 'Chrome' };
+  // The client's nameplate record (what its member list reads from the member and user stores).
+  const toNameplate = (nameplate) =>
+    nameplate == null
+      ? undefined
+      : req('780898').WK({
+          skuId: nameplate.sku_id,
+          asset: nameplate.asset,
+          label: nameplate.label,
+          palette: nameplate.palette,
+        });
+
   const memberListItem = (entry) => {
     const Item = req('110574').A;
     if (entry.user == null) return h(Item, { user: null });
+    // The user record takes over the payload's collectibles, so read the nameplate first.
+    const nameplate = toNameplate(entry.member?.collectibles?.nameplate ?? entry.user.collectibles?.nameplate);
     const user = addUser(entry.user);
     if (guild != null && entry.member != null)
       dispatch({
@@ -153,6 +171,7 @@ async (ref, data) => {
       isMobile: entry.presence != null ? PresenceStore.isMobileOnline(user.id) : false,
       guildId: guild?.id,
       premiumSince: member?.premiumSince != null ? new Date(member.premiumSince) : null,
+      nameplate,
       ...entry.props,
     });
   };

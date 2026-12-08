@@ -31,6 +31,7 @@ import {
   type APIResolvedChannel,
   type APIResolvedMember,
 } from '../MessageComponents/resolvers';
+import { getNameplate } from '../Nameplate/Nameplate';
 import { NameWithRole } from '../Roles/NameWithRole';
 import {
   getEnhancedColorStrings,
@@ -44,7 +45,14 @@ import { getActivityStreamURL } from '../UserProfile/activities';
 import { UserGuildTag } from '../UserProfile/GuildTag';
 import { getAvatarDecoration } from '../UserProfile/profile';
 import { useProfileAssets } from '../UserProfile/resolvers';
-import { ActivityTypes, type APIActivity, type APIPresence, type APIProfileUser } from '../UserProfile/types';
+import {
+  ActivityTypes,
+  type APIActivity,
+  type APINameplateData,
+  type APIPresence,
+  type APIProfileUser,
+  type APIUserCollectibles,
+} from '../UserProfile/types';
 import { UserPopoutContainer } from '../UserProfile/UserPopoutContainer';
 import { useDecorationAnimation } from '../UserProfile/UserProfileAvatar';
 import { ListItemLayout } from './ListItemLayout';
@@ -58,6 +66,8 @@ const VERIFIED_BOT_FLAG = 1 << 16;
 /** A guild member as the gateway sends it (GUILD_MEMBER_ADD, member list updates). */
 export interface APIMemberListMember extends APIResolvedMember {
   premium_since?: string | null;
+  /** The server's collectibles, whose nameplate wins over the user's. */
+  collectibles?: APIUserCollectibles | null;
 }
 
 const OwnerIcon = memo(
@@ -283,6 +293,8 @@ export interface MemberListItemProps {
   isVR?: boolean;
   /** Boosting since; defaults to the member's `premium_since`. */
   premiumSince?: Date | null;
+  /** The nameplate behind the row; defaults to the member's, then the user's `collectibles.nameplate`. */
+  nameplate?: APINameplateData | null;
   isOwner?: boolean;
   ownerTooltipText?: string;
   /** Crosses the name out with this tooltip (members who can't see the channel). */
@@ -348,6 +360,7 @@ const useMemberData = ({
       isMobile: clientStatus?.mobile === 'online' && clientStatus.desktop !== 'online' && clientStatus.vr !== 'online',
       isVR: clientStatus?.vr === 'online',
       premiumSince: member?.premium_since != null ? new Date(member.premium_since) : null,
+      nameplate: getNameplate(user, member),
     };
   }, [user, memberProp, presenceProp, guildId, resolvers]);
 };
@@ -373,6 +386,7 @@ const MemberListItemInner = ({
   isMobile,
   isVR,
   premiumSince,
+  nameplate,
   guildId,
   className,
   hideClanTag = false,
@@ -450,6 +464,7 @@ const MemberListItemInner = ({
       onMouseLeave={() => setHovered(false)}
       onBlur={() => setFocused(false)}
       hovered={hovered}
+      nameplate={nameplate}
       name={
         lostPermissionTooltipText == null ? (
           <span className={styles.username}>{nameContent}</span>
@@ -541,6 +556,7 @@ export const MemberListItem = ({ ref: refProp, ...props }: MemberListItemProps) 
     isMobile: props.isMobile ?? data.isMobile,
     isVR: props.isVR ?? data.isVR,
     premiumSince: props.premiumSince !== undefined ? props.premiumSince : data.premiumSince,
+    nameplate: props.nameplate !== undefined ? props.nameplate : data.nameplate,
     user,
     member: data.member,
   };
