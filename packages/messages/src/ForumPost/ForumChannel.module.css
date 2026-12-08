@@ -1,0 +1,14 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: var(--space-16);
+}
+.mainCard {
+  background: var(--background-gradient-high, var(--background-base-low));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.mainCard {
+  flex-shrink: 1;
+}

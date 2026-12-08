@@ -1,12 +1,13 @@
 import { memo, type MouseEvent } from 'react';
 import clsx from 'clsx';
 import { Clickable } from '@discord-mana/components';
-import { Emoji } from '../Emoji/Emoji';
+import { Emoji, type EmojiSize } from '../Emoji/Emoji';
 import { useMessageResolvers } from '../MessageComponents/resolvers';
 import { getMessageReactionsId } from './MessageHeader';
 import { useMessageI18n } from './messageI18n';
 import type { APIMessage, APIReaction, APIReactionEmoji } from './types';
-import styles from './Reactions.module.css';
+import chatStyles from './Reactions.module.css';
+import fixedStyles from './ReactionsNoChatFontScaling.module.css';
 
 export const ReactionType = { NORMAL: 0, BURST: 1 } as const;
 
@@ -47,18 +48,33 @@ export interface ReactionsProps {
   readOnly?: boolean;
 }
 
-const Reaction = memo(
+export interface ReactionProps {
+  reaction: MessageReaction;
+  readOnly?: boolean;
+  onReactionClick?: ReactionsProps['onReactionClick'];
+  /** Hides the count (the forum's default reaction, which nobody used yet). */
+  hideCount?: boolean;
+  /** Sizes the pill with the chat's font scale (rem), like the message list; `false` uses pixels. */
+  useChatFontScaling?: boolean;
+  /** The client's emoji size key for the emoji image. */
+  emojiSize?: EmojiSize;
+  className?: string;
+}
+
+/** One reaction pill: the emoji and its count, which reacts (or removes the viewer's reaction) on click. */
+export const Reaction = memo(
   ({
     reaction,
-    readOnly,
+    readOnly = false,
     onReactionClick,
-  }: {
-    reaction: MessageReaction;
-    readOnly: boolean;
-    onReactionClick?: ReactionsProps['onReactionClick'];
-  }) => {
+    hideCount = false,
+    useChatFontScaling = true,
+    emojiSize = 'reaction',
+    className,
+  }: ReactionProps) => {
     const i18n = useMessageI18n();
     const resolvers = useMessageResolvers();
+    const classes = useChatFontScaling ? chatStyles : fixedStyles;
     const isBurst = reaction.type === ReactionType.BURST;
     const me = isBurst ? reaction.meBurst : reaction.me;
     const value = isBurst ? reaction.burstCount : reaction.count;
@@ -70,28 +86,35 @@ const Reaction = memo(
     };
     return (
       <div>
-        <div className={clsx(styles.reaction, { [styles.reactionMe]: me, [styles.reactionReadOnly]: readOnly })}>
+        <div
+          className={clsx(classes.reaction, className, {
+            [classes.reactionMe]: me,
+            [classes.reactionReadOnly]: readOnly,
+          })}
+        >
           {/* The client's reactors popout hangs off this (it needs the reaction's user list). */}
           <Clickable
             aria-expanded={false}
-            className={styles.reactionInner}
+            className={classes.reactionInner}
             onClick={handleClick}
             aria-disabled={readOnly}
             aria-label={i18n.REACTION_LABEL(name, value, me, isBurst)}
             aria-pressed={me}
           >
-            <div className={clsx({ [styles.burstGlow]: isBurst })} />
+            <div className={clsx({ [classes.burstGlow]: isBurst })} />
             <div>
               <Emoji
                 emojiId={reaction.emoji.id}
                 emojiName={reaction.emoji.name}
-                size="reaction"
+                size={emojiSize}
                 animated={reaction.emoji.animated}
               />
             </div>
-            <div className={styles.reactionCount} style={{ minWidth: getCountWidth(value) }}>
-              {value}
-            </div>
+            {hideCount ? null : (
+              <div className={classes.reactionCount} style={{ minWidth: getCountWidth(value) }}>
+                {value}
+              </div>
+            )}
           </Clickable>
         </div>
       </div>
@@ -106,7 +129,7 @@ export const Reactions = ({ message, onReactionClick, readOnly = false }: Reacti
   const reactions = getMessageReactions(message.reactions ?? []);
   if (reactions.length === 0) return null;
   return (
-    <div className={styles.reactions} role="group" id={getMessageReactionsId(message)}>
+    <div className={chatStyles.reactions} role="group" id={getMessageReactionsId(message)}>
       <div />
       {reactions.map((reaction) => (
         <Reaction

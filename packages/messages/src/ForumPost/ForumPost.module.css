@@ -1,0 +1,272 @@
+.container {
+  align-items: start;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  padding: var(--space-12) calc(var(--space-8) + 2px);
+  position: relative;
+}
+:global(.full-motion) .container {
+  transition:
+    box-shadow 0.2s ease-out,
+    transform 0.2s ease-out,
+    background 0.2s ease-out,
+    border 0.2s ease-out;
+}
+.container:hover {
+  background-color: var(--background-surface-high);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-low);
+  transform: none;
+}
+.container:hover .dots {
+  border-color: var(--background-base-low);
+}
+.container:active {
+  background-color: var(--interactive-background-active);
+  box-shadow: var(--shadow-border), var(--shadow-high);
+  transform: none;
+}
+.container:active .dots {
+  border-color: var(--interactive-background-active);
+}
+.container.isOpen {
+  background-color: var(--background-surface-higher);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-low);
+  transform: none;
+}
+.container.isOpen .dots {
+  border-color: var(--interactive-background-selected);
+}
+.focusTarget {
+  height: 0;
+  pointer-events: none;
+  width: 0;
+}
+.left {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.body,
+.messageFocusBlock {
+  min-width: 0;
+}
+.message {
+  align-items: center;
+  display: flex;
+  max-height: 18px;
+  overflow: hidden;
+}
+.messageContent {
+  color: unset;
+  font-size: 14px !important;
+  font-weight: var(--font-weight-medium);
+  height: 18px;
+  line-height: 18px !important;
+  margin-inline-start: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: break-word;
+}
+.messageContent :global(.emoji) {
+  height: 18px;
+}
+.messageContentTrailingIcon {
+  flex: 0 0 auto;
+  margin-inline-start: 4px;
+}
+.messageContentLeadingIcon {
+  flex: 0 0 auto;
+  margin-inline-end: 4px;
+}
+.bodyMedia {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 100%;
+  margin-inline-start: 12px;
+  min-height: 72px;
+  overflow: hidden;
+  position: relative;
+  width: 72px;
+}
+.obscuredTag {
+  color: var(--opacity-black-60);
+  inset-inline-start: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.thumbnailContainer {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  --__post-thumbnail-size: 72px;
+}
+.thumbnailContainer,
+.thumbnailOverride {
+  height: var(--__post-thumbnail-size);
+  max-height: var(--__post-thumbnail-size);
+  max-width: var(--__post-thumbnail-size);
+  min-height: var(--__post-thumbnail-size);
+  min-width: var(--__post-thumbnail-size);
+  width: var(--__post-thumbnail-size);
+}
+.thumbnailOverride {
+  -o-object-fit: cover;
+  object-fit: cover;
+}
+.obscured {
+  filter: blur(var(--custom-forum-post-obscured-blur-radius));
+  pointer-events: none;
+}
+.obscuredThumbnailPlaceholder {
+  background-color: var(--background-mod-strong);
+}
+.body {
+  padding-bottom: 8px;
+}
+.header {
+  display: flex;
+  padding-bottom: 6px;
+}
+.footer {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  height: 20px;
+  position: relative;
+}
+.bullet {
+  color: var(--border-subtle);
+}
+.headerText {
+  align-items: center;
+  display: flex;
+  flex-grow: 1;
+  flex-wrap: wrap;
+  margin-inline-end: 8px;
+  max-height: 48px;
+  overflow: hidden;
+}
+.headerText :global(.emoji) {
+  height: 20px;
+  width: 20px;
+}
+.postTitleText {
+  line-height: 24px;
+}
+.newBadgeWrapper {
+  display: inline;
+  padding-inline-start: 8px;
+}
+.newBadge {
+  position: relative;
+  top: -2px;
+}
+.newBadgeOverflow {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.typing {
+  flex-direction: row;
+}
+.dots,
+.typing {
+  align-items: center;
+  display: flex;
+}
+.dots {
+  background-color: var(--background-base-lowest);
+  border: 3px solid var(--background-base-low);
+  border-radius: var(--radius-md);
+  height: 16px;
+  justify-content: center;
+  margin-inline-start: 4px;
+  width: 24px;
+}
+.typingUsers {
+  position: static;
+}
+.messageCountBox {
+  align-items: center;
+  display: flex;
+  height: 18px;
+  padding-top: 1px;
+}
+.messageCountIcon {
+  align-items: center;
+  color: var(--text-default);
+  display: flex;
+  height: 24px;
+  margin-inline-end: 4px;
+  margin-top: 1px;
+}
+.hasRead .messageCountIcon {
+  color: var(--icon-muted);
+}
+.hasRead .messageCountText {
+  color: var(--interactive-text-default);
+}
+.messageCountText {
+  color: var(--text-default);
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+}
+.newMessageCount {
+  margin-inline-start: 4px;
+}
+.addReactButton {
+  align-items: center;
+  color: var(--interactive-text-default);
+  display: flex;
+  gap: 8px;
+  height: unset;
+  margin: 0;
+  visibility: visible;
+  width: unset;
+}
+.addReactButton:hover {
+  color: var(--interactive-text-active);
+}
+.reactions {
+  margin: 0;
+  padding: 0;
+}
+/* The client's margin-bottom: 0 here loses to the reaction's own margin, whose stylesheet loads after this one. */
+.updateReactionButton {
+  margin-inline-end: 4px;
+}
+.updateReactionButton > div {
+  padding-bottom: 1px;
+  padding-top: 1px;
+}
+.timestampTooltip {
+  max-width: none;
+  white-space: nowrap;
+}
+.blockedMessage {
+  font-style: italic;
+}
+.withNewBadgeOverflow .headerText {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: row;
+}
+.withNewBadgeOverflow .postTitleText {
+  flex: 1;
+}
+.withNewBadgeOverflow .newBadge {
+  top: 2px;
+}

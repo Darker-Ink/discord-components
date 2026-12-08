@@ -3,6 +3,7 @@ import type { StatusType } from '@discord-mana/components';
 import type { UserProfileResolvers } from '../UserProfile/resolvers';
 import type { GuildProfileResolvers } from '../GuildProfile/resolvers';
 import type { LinkEmbedResolvers } from '../CodedLinks/types';
+import type { ForumPostResolvers } from '../ForumPost/resolvers';
 import type { APIAvatarDecorationData, APIUserCollectibles, APIUserPrimaryGuild } from '../UserProfile/types';
 import type { APIMessage } from '../Message/types';
 import type { RoleResolvers } from '../Roles/types';
@@ -110,7 +111,7 @@ export interface EmojiSprite {
 }
 
 export interface MessageResolvers
-  extends UserProfileResolvers, GuildProfileResolvers, LinkEmbedResolvers, RoleResolvers {
+  extends UserProfileResolvers, GuildProfileResolvers, LinkEmbedResolvers, ForumPostResolvers, RoleResolvers {
   resolveUser?: (id: string) => APIResolvedUser | null | undefined;
   /** The author's guild member (nickname, roles for the name color). */
   resolveMember?: (userId: string) => APIResolvedMember | null | undefined;

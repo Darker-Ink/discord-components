@@ -1,0 +1,25 @@
+.tags {
+  align-items: center;
+  display: inline-flex;
+  font-family: var(--font-primary);
+  font-weight: var(--font-weight-medium);
+  gap: 8px;
+  height: 24px;
+  margin-bottom: 8px;
+}
+.newBadge {
+  display: flex;
+}
+.pinIcon {
+  align-items: center;
+  background-color: var(--brand-500);
+  border-radius: 9999px;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 22px;
+  justify-content: center;
+  width: 22px;
+}
+.tagFiltered {
+  background-color: var(--background-base-lowest);
+}

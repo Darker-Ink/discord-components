@@ -1,0 +1,52 @@
+.container {
+  border-radius: 12px;
+  box-sizing: border-box;
+  -webkit-mask-image: radial-gradient(circle, #fff 100%, #000 0);
+  mask-image: radial-gradient(circle, #fff 100%, #000 0);
+  overflow: hidden;
+  padding: var(--custom-aspect-stable-image-container-padding);
+  width: 100%;
+}
+.container,
+.imageContainer {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.imageContainer {
+  height: 100%;
+}
+.image {
+  border-radius: 12px;
+  box-shadow: var(--shadow-high);
+  height: auto;
+  max-height: 100%;
+  max-width: 100%;
+  -o-object-fit: contain;
+  object-fit: contain;
+  position: relative;
+  width: auto;
+}
+.backgroundImage,
+.backgroundImageFilter {
+  display: block;
+  height: 100%;
+  inset-inline-start: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.backgroundImage {
+  -o-object-fit: cover;
+  object-fit: cover;
+  transform: scale(1.5);
+}
+.backgroundImageFilter {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background: rgba(28, 27, 37, 0.9);
+}
+.loader {
+  position: absolute;
+}

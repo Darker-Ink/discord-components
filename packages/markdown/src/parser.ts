@@ -181,6 +181,24 @@ export const MARKDOWN_PRESETS = {
     post: null,
     state: {},
   },
+  /** A forum post's first message on one line, in the list card. */
+  forumPost: {
+    rules: messageRules,
+    post: 'message',
+    state: {
+      ...MESSAGE_CONTENT_CONTEXT,
+      allowLinks: false,
+      formatInline: true,
+      noStyleAndInteraction: true,
+      previewLinkTarget: false,
+    },
+  },
+  /** A forum post's first message in a gallery card. */
+  forumPostGrid: {
+    rules: messageRules,
+    post: 'message',
+    state: { ...MESSAGE_CONTENT_CONTEXT, allowLinks: false, noStyleAndInteraction: true, previewLinkTarget: false },
+  },
   /** Forum post guidelines. */
   forumPostGuidelines: {
     rules: once(() => omit(messageRules(), ['paragraph', 'newline'])),

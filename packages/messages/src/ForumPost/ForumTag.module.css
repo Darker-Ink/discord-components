@@ -1,0 +1,98 @@
+.pill {
+  align-items: center;
+  background-color: var(--control-secondary-background-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  box-sizing: border-box;
+  color: var(--control-secondary-text-default);
+  display: inline-flex;
+  height: 32px;
+  overflow: hidden;
+  padding: 0 12px;
+}
+.pill.clickable:not(.disabled):hover {
+  background-color: var(--control-secondary-background-hover);
+  cursor: pointer;
+}
+.pill.disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.pill.small {
+  height: 24px;
+  padding: 0 8px;
+}
+.pill.clickable:not(.disabled):active {
+  background-color: var(--control-secondary-background-active);
+  cursor: pointer;
+}
+.pill.selected {
+  background-color: var(--reaction-background-reacted-default);
+  color: var(--reaction-text-reacted-default);
+}
+.pill.selected:not(.disabled):hover {
+  background-color: var(--opacity-blurple-32);
+}
+.pill.selected:not(.disabled):active {
+  background-color: var(--opacity-blurple-12);
+}
+.pill.danger {
+  background-color: var(--background-feedback-mod-critical);
+  border-color: var(--border-feedback-critical);
+  color: var(--text-feedback-critical);
+}
+.pill.success {
+  background-color: var(--background-feedback-mod-positive);
+  color: var(--text-feedback-positive);
+}
+.pill.success,
+.pill.warning {
+  border-color: var(--border-subtle);
+}
+.pill.warning {
+  background-color: var(--background-feedback-mod-warning);
+  color: var(--text-feedback-warning);
+}
+.manaFilterTag {
+  border-color: var(--control-secondary-border-default);
+  border-radius: var(--radius-round);
+  min-height: 24px;
+  padding: 0 var(--space-8);
+}
+:global(.theme-light) .pill.selected {
+  background-color: var(--brand-160);
+  border-color: var(--brand-500);
+}
+:global(.theme-dark) .pill.selected {
+  background-color: var(--brand-15a);
+  border-color: var(--brand-500);
+}
+.emoji {
+  height: 14px;
+  margin-inline-end: 6px;
+  width: 14px;
+}
+.emoji.small {
+  height: 12px;
+  width: 12px;
+}
+.closeCircle {
+  align-items: center;
+  background-color: var(--background-surface-high);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+.close {
+  color: var(--text-strong);
+  height: 12px;
+  width: 12px;
+}
+.tooltipPill {
+  margin: 4px 2px;
+}
+:global(.full-motion) .pill {
+  transition: background-color 0.2s ease;
+}

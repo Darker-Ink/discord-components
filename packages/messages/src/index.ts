@@ -21,6 +21,7 @@ export * from './UserProfile';
 export * from './GuildProfile';
 export * from './MemberList';
 export * from './Roles';
+export * from './ForumPost';
 export * from './CodedLinks';
 export * from './InviteEmbed';
 export * from './GuildTemplateEmbed';

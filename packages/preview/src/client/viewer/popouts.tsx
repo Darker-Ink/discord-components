@@ -50,6 +50,8 @@ const PRESETS = {
   'text-display': 'textDisplay',
   'reply-preview': 'reply',
   'profile-bio': 'profileBio',
+  'forum-post': 'forumPost',
+  'forum-post-grid': 'forumPostGrid',
 } as const;
 
 /** Text stays as written, except for user and role mentions, which render (and open popouts) like the client's. */

@@ -58,6 +58,8 @@ const PRESET_BY_KIND = {
   'text-display': 'textDisplay',
   'reply-preview': 'reply',
   'profile-bio': 'profileBio',
+  'forum-post': 'forumPost',
+  'forum-post-grid': 'forumPostGrid',
 } as const satisfies Record<MessageMarkdownContext['kind'], MarkdownOptions['preset']>;
 
 /** `<Message renderMarkdown={renderMessageMarkdown}>`: message content, replies and Text Displays as the client renders them. */

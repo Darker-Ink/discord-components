@@ -1,0 +1,9 @@
+.author {
+  flex-shrink: 0;
+}
+.author a {
+  color: var(--text-muted);
+}
+.author.hasUnreads a {
+  color: var(--text-strong);
+}

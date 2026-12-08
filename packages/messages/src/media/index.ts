@@ -23,6 +23,7 @@ export {
   type ObscuredContentProps,
   type ObscuredContentType,
 } from './ObscuredContent/ObscuredContent';
+export { FocusBlock, useBlockFocus, type FocusBlockProps } from './FocusBlock/FocusBlock';
 export { DownloadLink, type DownloadLinkProps } from './DownloadLink/DownloadLink';
 export {
   MediaPlayer,

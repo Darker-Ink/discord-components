@@ -56,6 +56,7 @@ const MESSAGE_GROUP_ORDER = [
   'User Profile',
   'Server Profile',
   'Member List',
+  'Forum Posts',
   'Emoji',
 ];
 

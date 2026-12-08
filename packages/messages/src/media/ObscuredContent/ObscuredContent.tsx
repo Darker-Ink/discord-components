@@ -4,7 +4,6 @@ import {
   isValidElement,
   useCallback,
   useContext,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -12,12 +11,12 @@ import {
   type MouseEventHandler,
   type ReactElement,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import clsx from 'clsx';
 import { Clickable, IconButton, Text, tokens } from '@discord-mana/components';
 import { EyeIcon, EyeSlashIcon, ImageWarningIcon } from '@discord-mana/icons';
 import { ObscureReason, SENSITIVE_OBSCURE_REASONS } from '../constants';
+import { useBlockFocus } from '../FocusBlock/FocusBlock';
 import { useMediaContext } from '../MediaContext';
 import styles from './ObscuredContent.module.css';
 
@@ -59,41 +58,6 @@ export interface ObscuredContentProps {
   /** Verified teens can't reveal sensitive media, so the reveal toggle is hidden. */
   isVerifiedTeen?: boolean;
 }
-
-let nextFocusBlockId = 0;
-
-// Tab stops inside hidden text are taken out of the tab order until it is revealed. Like the client, each
-// instance takes the next number of a page-wide counter for its attribute.
-const useBlockFocus = (ref: RefObject<HTMLElement | null>, blocked: boolean) => {
-  const [id] = useState(() => nextFocusBlockId++);
-  const attribute = `data-focus-blocked-${id}`;
-  useLayoutEffect(() => {
-    const node = ref.current;
-    if (!blocked || node == null) return;
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT, {
-      acceptNode: (element) =>
-        (element as HTMLElement).tabIndex >= 0 && !(element as HTMLButtonElement).disabled
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_SKIP,
-    });
-    let current: Node | null = walker.currentNode;
-    while (current != null) {
-      const element = current as HTMLElement;
-      element.setAttribute(attribute, String(element.tabIndex));
-      element.tabIndex = -1;
-      current = walker.nextNode();
-    }
-    return () => {
-      node.querySelectorAll<HTMLElement>(`[${attribute}]`).forEach((element) => {
-        const tabIndex = element.getAttribute(attribute);
-        if (tabIndex != null) {
-          element.tabIndex = parseInt(tabIndex, 10);
-          element.removeAttribute(attribute);
-        }
-      });
-    };
-  }, [ref, blocked, attribute]);
-};
 
 const ObscuredTextInner = ({ hidden, children }: { hidden: boolean; children: ReactNode }) => {
   const ref = useRef<HTMLSpanElement>(null);

@@ -309,6 +309,8 @@ const PRESET_LABELS: Record<MarkdownPreset, string> = {
   guildEventLocation: 'Event location',
   profileBio: 'Profile bio',
   autoModerationMessage: 'AutoMod alert',
+  forumPost: 'Forum post preview (list)',
+  forumPostGrid: 'Forum post preview (gallery)',
   forumPostGuidelines: 'Forum post guidelines',
   poll: 'Poll',
 };

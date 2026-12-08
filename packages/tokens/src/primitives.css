@@ -610,10 +610,13 @@
   --opacity-blurple-4-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-8: hsl(var(--opacity-blurple-8-hsl)/0.0784313725490196);
   --opacity-blurple-8-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
+  --opacity-blurple-12: hsl(var(--opacity-blurple-12-hsl)/0.12156862745098039);
   --opacity-blurple-12-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-16-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-20-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-24-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
+  --opacity-blurple-32: hsl(var(--opacity-blurple-32-hsl)/0.3215686274509804);
+  --opacity-blurple-32-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-40-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-60-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
   --opacity-blurple-84-hsl: 234.935 calc(var(--saturation-factor, 1) * 85.556%) 64.706%;
@@ -1023,6 +1026,8 @@
     var(--premium-tier-2-pink-for-gradients)
   );
   --custom-gif-picker-gutter-size: 0 16px 12px 16px;
+  --custom-forum-post-obscured-blur-radius: 20px;
+  --custom-forum-post-grid-view-obscured-blur-radius: 20px;
   --custom-expression-picker-constants-expression-picker-list-section-heading-height: 32px;
   --custom-expression-picker-constants-expression-picker-inspector-bar-graphic-primary-dimensions: 28px;
   --custom-expression-picker-constants-expression-picker-inspector-bar-graphic-secondary-dimensions: 32px;
@@ -1050,6 +1055,7 @@
   --custom-emoji-picker-constants-emoji-premium-upsell-height: 54px;
   --custom-emoji-picker-constants-emoji-premium-upsell-margin-top: 16px;
   --custom-emoji-picker-constants-newly-added-emoji-badge-height: 16px;
+  --custom-aspect-stable-image-container-padding: 20px;
   --custom-channel-attachment-upload-spoiler-blur-radius: 44px;
   --custom-channel-attachment-upload-mini-attachment-size: 78px;
   --custom-channel-textarea-text-area-height: 56px;
