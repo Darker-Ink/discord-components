@@ -16,6 +16,7 @@
 //   "collection": "<id>"   the playground collection of our story (default "messages")
 //   "capture": "viewport"   screenshot the whole viewport instead of the story's box
 //   "dom": "<selector>"     compare the DOM of this element (document-wide) instead of the story root
+//   "viewport": [w, h]      the page size (default 1000x700), e.g. for layouts that need a tall window
 //   "now": "<ISO date>"     freezes the clock there on both sides (message timestamps, interaction timeouts)
 //   "actions": [{ "click": sel } | { "hover": sel } | { "key": "ArrowRight" } | { "wheel": [dx, dy] } | { "wait": ms }
 //               | { "blur": true } | { "animations": ms }]
@@ -248,7 +249,8 @@ const userAgent = (
 ).replace('HeadlessChrome', 'Chrome');
 
 const newPage = async (fixture) => {
-  const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1, userAgent });
+  const [width, height] = fixture?.viewport ?? [1000, 700];
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, userAgent });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   for (const [pattern, file] of Object.entries(fixture?.routes ?? {})) {

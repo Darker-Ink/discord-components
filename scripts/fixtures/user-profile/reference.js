@@ -159,6 +159,52 @@ async (ref, data) => {
       endedAt: Date.now(),
     });
   }
+  // The profile names its frame by SKU; the client fetches the product for its layers.
+  if (data.profile_frame != null) {
+    // Frames draw in the app's theme (the theme store), which the harness otherwise leaves on light.
+    const classes = document.documentElement.classList;
+    const appTheme = ['midnight', 'darker', 'dark', 'light'].find((theme) => classes.contains(`theme-${theme}`));
+    Object.defineProperty(req('413599').A, 'theme', { get: () => appTheme, configurable: true });
+    const Product = req('986630').A;
+    const skuId = data.profile_frame.sku_id;
+    dispatch({
+      type: 'COLLECTIBLES_PRODUCT_FETCH_SUCCESS',
+      skuId,
+      product: Product.fromServer({
+        sku_id: skuId,
+        name: '',
+        summary: '',
+        type: 3,
+        prices: {},
+        items: [{ ...data.profile_frame, type: 3 }],
+      }),
+      endedAt: Date.now(),
+    });
+  }
+  // Widgets read their games and apps from the client's stores, which fetch them separately.
+  if (data.widget_games != null) {
+    req('311043');
+    dispatch({ type: 'GAME_FETCH_SUCCESS', gameIds: data.widget_games.map(({ id }) => id), games: data.widget_games });
+  }
+  const widgetApplications = Object.values(data.widget_applications ?? {});
+  if (widgetApplications.length > 0) {
+    for (const store of ['587895', '385113', '29496', '339580']) req(store);
+    const applications = widgetApplications.map(({ application }) => application).filter((app) => app != null);
+    dispatch({ type: 'APPLICATIONS_FETCH_SUCCESS', applications, isHydrated: true });
+    for (const { config } of widgetApplications)
+      if (config != null)
+        dispatch({
+          type: 'APPLICATION_WIDGET_CONFIG_FETCH_SUCCESS',
+          applicationId: config.application_id,
+          configs: [config],
+          applications: [],
+        });
+    dispatch({
+      type: 'USER_APPLICATION_IDENTITY_FETCH_USER_SUCCESS',
+      userId: data.user.id,
+      identities: widgetApplications.map(({ identity }) => identity).filter((identity) => identity != null),
+    });
+  }
   // The modal refetches the profile, which can't reach the API here: keep the store's profile as loaded.
   const dispatchAction = dispatcher.dispatch.bind(dispatcher);
   const FETCHES = new Set([
@@ -166,6 +212,11 @@ async (ref, data) => {
     'USER_PROFILE_FETCH_FAILURE',
     'MUTUAL_FRIENDS_FETCH_START',
     'MUTUAL_FRIENDS_FETCH_FAILURE',
+    'USER_APPLICATION_IDENTITY_FETCH_USER_START',
+    'USER_APPLICATION_IDENTITY_FETCH_USER_FAILURE',
+    'APPLICATION_WIDGET_CONFIG_FETCH_START',
+    'APPLICATION_WIDGET_CONFIG_FETCH_FAILURE',
+    'GAME_FETCH_FAILURE',
   ]);
   dispatcher.dispatch = (action) => (FETCHES.has(action.type) ? Promise.resolve() : dispatchAction(action));
   if (data.variant === 'badges') {
@@ -199,17 +250,24 @@ async (ref, data) => {
   }
   if (data.variant === 'modal') {
     const Modal = req(MODAL).default;
-    return h(Modal, {
-      user,
-      currentUser: users.get(me.id),
-      guildId: data.guild?.id,
-      originGuildId: data.guild?.id,
-      channelId: data.channel_id,
-      transitionState: 1,
-      onClose: () => {},
-      initialTabSection: data.tab,
-      ...data.props,
-    });
+    // The app's drag and drop context, which the Board tab's widgets need.
+    await ref.boot(['353680']);
+    const DndProvider = req('353680').W;
+    return h(
+      DndProvider,
+      null,
+      h(Modal, {
+        user,
+        currentUser: users.get(me.id),
+        guildId: data.guild?.id,
+        originGuildId: data.guild?.id,
+        channelId: data.channel_id,
+        transitionState: 1,
+        onClose: () => {},
+        initialTabSection: data.tab,
+        ...data.props,
+      }),
+    );
   }
   const Popout = req(user.isNonUserBot() ? WEBHOOK_POPOUT : user.bot ? BOT_POPOUT : POPOUT).default;
   return h(Popout, {

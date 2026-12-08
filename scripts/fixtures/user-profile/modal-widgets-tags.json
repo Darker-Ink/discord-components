@@ -1,0 +1,944 @@
+{
+  "story": "user-modal-fixture",
+  "data": {
+    "user": {
+      "id": "300000000000000001",
+      "username": "wumpus",
+      "global_name": "Wumpus",
+      "discriminator": "0",
+      "avatar": null,
+      "avatar_url": "{{assets}}/avatar.png",
+      "public_flags": 576,
+      "primary_guild": {
+        "identity_guild_id": "1100000000000000000",
+        "identity_enabled": true,
+        "tag": "WUMP",
+        "badge": "7060786766c9c840eb3019e725d2b358"
+      }
+    },
+    "profile": {
+      "user_profile": {
+        "bio": "Building blocks all day.",
+        "pronouns": "they/them",
+        "accent_color": 5793266
+      },
+      "badges": [
+        {
+          "id": "hypesquad_house_1",
+          "description": "HypeSquad Bravery",
+          "icon": "8a88d63823d8a71cd5e390baa45efa02",
+          "link": "https://discord.com/settings/hypesquad-online"
+        },
+        {
+          "id": "early_supporter",
+          "description": "Early Supporter",
+          "icon": "7060786766c9c840eb3019e725d2b358",
+          "link": "https://discord.com/settings/premium"
+        }
+      ],
+      "connected_accounts": [
+        {
+          "type": "github",
+          "id": "1",
+          "name": "wumpus",
+          "verified": true
+        }
+      ],
+      "premium_type": 0,
+      "mutual_guilds": [
+        {
+          "id": "1100000000000000000",
+          "nick": null
+        }
+      ],
+      "mutual_friends_count": 0,
+      "guild_member": {
+        "user": {
+          "id": "300000000000000001"
+        },
+        "nick": "Wumpy",
+        "roles": ["1100000000000000010", "1100000000000000011"],
+        "joined_at": "2021-05-01T00:00:00.000Z",
+        "avatar": null,
+        "banner": null,
+        "bio": null,
+        "flags": 0,
+        "mute": false,
+        "deaf": false
+      },
+      "widgets": [
+        {
+          "id": "1300000000000000700",
+          "updated_at": "2026-01-01T00:00:00.000000+00:00",
+          "data": {
+            "type": "application",
+            "application_id": "1300000000000000500"
+          }
+        },
+        {
+          "id": "1300000000000000701",
+          "data": {
+            "type": "favorite_games",
+            "games": [
+              {
+                "game_id": "1300000000000000600",
+                "comment": "I could build here forever. The caves are the best part.",
+                "tags": ["obsessed", "love_it", "expert"]
+              }
+            ]
+          }
+        },
+        {
+          "id": "1300000000000000702",
+          "data": {
+            "type": "current_games",
+            "games": [
+              {
+                "game_id": "1300000000000000601",
+                "comment": null,
+                "tags": ["casual", "obsessed", "love_it"]
+              },
+              {
+                "game_id": "1300000000000000602",
+                "comment": null,
+                "tags": [
+                  "better_than_you",
+                  "kind_of_hate_it",
+                  "rage_quitting",
+                  "looking_for_group",
+                  "open_to_play",
+                  "looking_for_tips",
+                  "open_to_teach",
+                  "looking_to_discuss",
+                  "kind_of_love_it"
+                ]
+              },
+              {
+                "game_id": "1300000000000000603",
+                "comment": null,
+                "tags": ["intermediate"]
+              }
+            ]
+          }
+        },
+        {
+          "id": "1300000000000000703",
+          "data": {
+            "type": "want_to_play_games",
+            "games": [
+              {
+                "game_id": "1300000000000000604",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000605",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000606",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000607",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000608",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000609",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000610",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000601",
+                "comment": null,
+                "tags": []
+              },
+              {
+                "game_id": "1300000000000000602",
+                "comment": null,
+                "tags": []
+              }
+            ]
+          }
+        },
+        {
+          "id": "1300000000000000704",
+          "data": {
+            "type": "application",
+            "application_id": "1300000000000000501"
+          }
+        },
+        {
+          "id": "1300000000000000705",
+          "data": {
+            "type": "played_games",
+            "games": [
+              {
+                "game_id": "1300000000000000609",
+                "comment": null,
+                "tags": null
+              },
+              {
+                "game_id": "1300000000000000610",
+                "comment": null,
+                "tags": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "1300000000000000706",
+          "data": {
+            "type": "application",
+            "application_id": "1300000000000000502"
+          }
+        },
+        {
+          "id": "1300000000000000707",
+          "data": {
+            "type": "personal"
+          }
+        }
+      ]
+    },
+    "presence": {
+      "status": "online",
+      "client_status": {
+        "desktop": "online"
+      },
+      "activities": [
+        {
+          "id": "custom",
+          "type": 4,
+          "name": "Custom Status",
+          "state": "Building things",
+          "emoji": {
+            "name": "🔥"
+          }
+        }
+      ]
+    },
+    "guild": {
+      "id": "1100000000000000000",
+      "name": "Wumpus Club",
+      "roles": [
+        {
+          "id": "1100000000000000000",
+          "name": "@everyone",
+          "color": 0,
+          "position": 0,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000010",
+          "name": "Moderator",
+          "color": 3447003,
+          "position": 2,
+          "permissions": "0",
+          "hoist": true,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        },
+        {
+          "id": "1100000000000000011",
+          "name": "Member",
+          "color": 15277667,
+          "position": 1,
+          "permissions": "0",
+          "hoist": false,
+          "managed": false,
+          "mentionable": false,
+          "flags": 0
+        }
+      ]
+    },
+    "emoji_urls": {
+      "🔥": "{{assets}}/emoji/1f525.svg"
+    },
+    "emoji_names": {
+      "🔥": "fire"
+    },
+    "widget_games": [
+      {
+        "id": "1300000000000000600",
+        "name": "Block Builder",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover0"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon0"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000601",
+        "name": "Cave Crawler",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover1"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon1"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000602",
+        "name": "Sky Racers",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover2"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon2"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000603",
+        "name": "Pixel Farm",
+        "media": {
+          "icon": {
+            "type": "hash",
+            "value": "icon3"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000604",
+        "name": "Star Forge",
+        "media": {}
+      },
+      {
+        "id": "1300000000000000605",
+        "name": "Deep Dive",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover5"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon5"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000606",
+        "name": "Wumpus Kart",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover6"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon6"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000607",
+        "name": "Night Shift",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover7"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon7"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000608",
+        "name": "Puzzle Peaks",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover8"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon8"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000609",
+        "name": "Drift King",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover9"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon9"
+          }
+        }
+      },
+      {
+        "id": "1300000000000000610",
+        "name": "Echo Valley",
+        "media": {
+          "cover": {
+            "type": "hash",
+            "value": "cover10"
+          },
+          "icon": {
+            "type": "hash",
+            "value": "icon10"
+          }
+        }
+      }
+    ],
+    "widget_applications": {
+      "1300000000000000500": {
+        "application": {
+          "id": "1300000000000000500",
+          "name": "Block Stats",
+          "icon": "appicon",
+          "description": "",
+          "flags": 0
+        },
+        "config": {
+          "config_id": "1300000000000000520",
+          "application_id": "1300000000000000500",
+          "surfaces": {
+            "widget_top": {
+              "layout": "widget_top_hero",
+              "components": {
+                "title": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "rank"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Rank"
+                    }
+                  }
+                },
+                "subtitle_1": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "season"
+                    }
+                  }
+                },
+                "subtitle_2": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "wins"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Wins"
+                    }
+                  }
+                },
+                "hero_image": {
+                  "fields": {
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "hero"
+                    }
+                  }
+                }
+              }
+            },
+            "widget_bottom": {
+              "layout": "widget_bottom_stats",
+              "components": {
+                "stat_1": {
+                  "fields": {
+                    "value": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "wins"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Wins"
+                    }
+                  }
+                },
+                "stat_2": {
+                  "fields": {
+                    "value": {
+                      "value_type": "data",
+                      "presentation_type": "duration",
+                      "value": "playtime_hours"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Playtime"
+                    }
+                  }
+                },
+                "stat_3": {
+                  "fields": {
+                    "value": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "level"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Level"
+                    }
+                  }
+                },
+                "stat_4": {
+                  "fields": {
+                    "value": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "rank"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Rank"
+                    },
+                    "icon": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "badge"
+                    }
+                  }
+                },
+                "stat_5": {
+                  "fields": {
+                    "value": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "missing",
+                      "fallback": {
+                        "value_type": "custom_string",
+                        "presentation_type": "text",
+                        "value": "None yet"
+                      }
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Trophies"
+                    }
+                  }
+                },
+                "stat_6": {
+                  "fields": {
+                    "value": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "blocks"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Blocks placed"
+                    }
+                  }
+                }
+              }
+            },
+            "mini_profile": {
+              "layout": "mini_profile_hero_stat",
+              "components": {
+                "stat": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "rank"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Rank"
+                    }
+                  }
+                },
+                "hero_image": {
+                  "fields": {
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "hero"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "resolved_assets": [
+            {
+              "key": "hero",
+              "asset_id": "1300000000000000530",
+              "metadata": {
+                "width": 600,
+                "height": 900
+              },
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            },
+            {
+              "key": "badge",
+              "asset_id": "1300000000000000531",
+              "metadata": {
+                "width": 512,
+                "height": 512
+              },
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        },
+        "identity": {
+          "application_id": "1300000000000000500",
+          "profile": {
+            "username": "wumpus_builds",
+            "data": {
+              "primary": {
+                "rank": "Diamond",
+                "wins": 1234,
+                "playtime_hours": 52.5,
+                "level": 42,
+                "blocks": 2500000
+              },
+              "dynamic": [
+                {
+                  "type": 1,
+                  "name": "season",
+                  "value": "Season 3"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "1300000000000000501": {
+        "application": {
+          "id": "1300000000000000501",
+          "name": "Quest Log",
+          "icon": null,
+          "description": "",
+          "flags": 0
+        },
+        "config": {
+          "config_id": "1300000000000000521",
+          "application_id": "1300000000000000501",
+          "surfaces": {
+            "widget_top": {
+              "layout": "widget_top_contained",
+              "components": {
+                "title": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "quest"
+                    }
+                  }
+                },
+                "subtitle_1": {
+                  "fields": {
+                    "text": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Current quest"
+                    }
+                  }
+                },
+                "contained_image": {
+                  "fields": {
+                    "image": {
+                      "value_type": "data",
+                      "presentation_type": "image",
+                      "value": "portrait"
+                    }
+                  }
+                }
+              }
+            },
+            "widget_bottom": {
+              "layout": "widget_bottom_progress",
+              "components": {
+                "objective": {
+                  "fields": {
+                    "name": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "objective"
+                    },
+                    "description": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Collect them all"
+                    },
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "gem"
+                    }
+                  }
+                },
+                "progress": {
+                  "fields": {
+                    "current": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "found"
+                    },
+                    "max": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "total"
+                    }
+                  }
+                }
+              }
+            },
+            "mini_profile": {
+              "layout": "mini_profile_contained_stat",
+              "components": {
+                "stat": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "found"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Gems"
+                    }
+                  }
+                },
+                "contained_image": {
+                  "fields": {
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "gem"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "resolved_assets": [
+            {
+              "key": "gem",
+              "asset_id": "1300000000000000532",
+              "metadata": {
+                "width": 512,
+                "height": 512
+              },
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        },
+        "identity": {
+          "application_id": "1300000000000000501",
+          "profile": {
+            "data": {
+              "primary": {
+                "quest": "The Crystal Caves",
+                "objective": "Find the gems",
+                "found": 7,
+                "total": 12,
+                "portrait": {
+                  "url": "{{assets}}/square.png",
+                  "proxy_url": "{{assets}}/square.png",
+                  "width": 512,
+                  "height": 512,
+                  "loading_state": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "1300000000000000502": {
+        "application": {
+          "id": "1300000000000000502",
+          "name": "Card Vault",
+          "icon": "appicon",
+          "description": "",
+          "flags": 0
+        },
+        "config": {
+          "config_id": "1300000000000000522",
+          "application_id": "1300000000000000502",
+          "surfaces": {
+            "widget_top": {
+              "layout": "widget_top_contained",
+              "components": {
+                "title": {
+                  "fields": {
+                    "text": {
+                      "value_type": "data",
+                      "presentation_type": "number",
+                      "value": "cards"
+                    },
+                    "label": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Cards"
+                    }
+                  }
+                },
+                "contained_image": {
+                  "fields": {
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "gem"
+                    }
+                  }
+                }
+              }
+            },
+            "widget_bottom": {
+              "layout": "widget_bottom_collection",
+              "components": {
+                "item_1": {
+                  "fields": {
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "gem"
+                    },
+                    "name": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Ruby Dragon"
+                    },
+                    "description": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Legendary"
+                    }
+                  }
+                },
+                "item_2": {
+                  "fields": {
+                    "name": {
+                      "value_type": "data",
+                      "presentation_type": "text",
+                      "value": "second"
+                    },
+                    "description": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Rare"
+                    }
+                  }
+                },
+                "item_3": {
+                  "fields": {
+                    "image": {
+                      "value_type": "application_asset",
+                      "presentation_type": "image",
+                      "value": "gem"
+                    },
+                    "name": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Stone Golem"
+                    },
+                    "description": {
+                      "value_type": "custom_string",
+                      "presentation_type": "text",
+                      "value": "Common"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "resolved_assets": [
+            {
+              "key": "gem",
+              "asset_id": "1300000000000000532",
+              "metadata": {
+                "width": 512,
+                "height": 512
+              },
+              "updated_at": "2026-01-01T00:00:00.000Z"
+            }
+          ]
+        },
+        "identity": {
+          "application_id": "1300000000000000502",
+          "profile": {
+            "data": {
+              "primary": {
+                "cards": 318,
+                "second": "Sky Whale"
+              }
+            }
+          }
+        }
+      }
+    },
+    "variant": "modal",
+    "pick_first": true
+  },
+  "routes": {
+    "cdn\\.discordapp\\.com/app-icons/\\d+/cover\\d+\\.webp": "packages/playground/public/messages/portrait.png",
+    "cdn\\.discordapp\\.com/app-icons/\\d+/icon\\d+\\.png": "packages/playground/public/messages/square.png",
+    "cdn\\.discordapp\\.com/app-icons/\\d+/appicon\\.png": "packages/playground/public/messages/icon.png",
+    "cdn\\.discordapp\\.com/app-assets/\\d+/1300000000000000530\\.webp": "packages/playground/public/messages/portrait.png",
+    "cdn\\.discordapp\\.com/app-assets/\\d+/13000000000000005(31|32)\\.webp": "packages/playground/public/messages/square.png"
+  },
+  "viewport": [1000, 1400],
+  "actions": [
+    {
+      "click": "[aria-label='+5 more']"
+    },
+    {
+      "wait": 500
+    }
+  ]
+}

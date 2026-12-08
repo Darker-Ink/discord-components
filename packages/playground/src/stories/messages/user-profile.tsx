@@ -14,6 +14,10 @@ import {
   UserProfileActionsContext,
   UserProfileI18nContext,
   UserProfileModal,
+  ProfileFrame,
+  UserProfileStackedWidgetPreviews,
+  UserProfileThemeContainer,
+  UserProfileWidgetsTab,
   ActivityFlags,
   ActivityTypes,
   useOpenUserProfileModal,
@@ -21,7 +25,11 @@ import {
   type APIActivity,
   type APIMessage,
   type APIPresence,
+  type APIProfileFrame,
   type APIProfileGuild,
+  type APIProfileWidget,
+  type APIWidgetGame,
+  type ProfileApplicationWidgetData,
   type APIProfileUser,
   type APIUserPrimaryGuild,
   type APIUserProfile,
@@ -68,6 +76,12 @@ interface UserProfileFixtureData {
   spotify_buttons?: Partial<Record<SpotifyButton, { label?: string; tooltip?: string; disabled?: boolean }>>;
   /** The layers of the profile's effect (the client fetches them by SKU). */
   profile_effect?: ProfileEffectConfig & { sku_id: string };
+  /** The profile frame's layers (the client fetches them by SKU). */
+  profile_frame?: APIProfileFrame;
+  /** The widgets' games (the client fetches them by id). */
+  widget_games?: APIWidgetGame[];
+  /** Application widgets' apps, layouts and the user's data in them, by app id. */
+  widget_applications?: Record<string, ProfileApplicationWidgetData>;
   /** Empty tabs show their first text instead of a random one (the reference harness does the same). */
   pick_first?: boolean;
   relationship_type?: number;
@@ -126,6 +140,12 @@ const createResolvers = (data: UserProfileFixtureData): MessageResolvers => ({
   getConnectedAccountIconURL: (type) => data.connection_icons?.[type],
   getActivityPlatformIconURL: (platform) => data.platform_icons?.[platform],
   getProfileEffect: (skuId) => (data.profile_effect?.sku_id === skuId ? data.profile_effect : null),
+  getProfileFrame: (skuId) => (data.profile_frame?.sku_id === skuId ? data.profile_frame : null),
+  getWidgetGame: (gameId) => data.widget_games?.find((game) => game.id === gameId) ?? null,
+  getWidgetApplication: (applicationId) => data.widget_applications?.[applicationId]?.application,
+  getApplicationWidgetConfig: (applicationId) => data.widget_applications?.[applicationId]?.config,
+  getApplicationIdentity: (userId, applicationId) =>
+    userId === data.user.id ? (data.widget_applications?.[applicationId]?.identity ?? null) : null,
   getCurrentUser: () => data.current_user ?? ME,
   resolveUser: (id) => (id === data.user.id ? data.user : null),
 });
@@ -172,6 +192,8 @@ const STORY_ACTIONS: UserProfileActions = {
   onPlayOnSpotify: () => new Promise((resolve) => setTimeout(resolve, 1000)),
   onListenAlong: () => new Promise((resolve) => setTimeout(resolve, 1000)),
   onReportActivityIssue: () => {},
+  onReportWidget: () => {},
+  onOpenGameProfile: () => {},
   renderMessageInput,
 };
 
@@ -445,6 +467,220 @@ const STORY_EFFECT: ProfileEffectConfig & { sku_id: string } = {
       zIndex: 2,
     },
   ],
+};
+
+const STORY_FRAME_SKU = '1300000000000000300';
+
+// Made-up frame art (packages/playground/public/messages/profile-frame) by layer id.
+const STORY_FRAME_LAYER_FILES: Record<string, string> = {
+  '1300000000000000301': 'rail',
+  '1300000000000000302': 'top',
+  '1300000000000000303': 'bottom',
+  '1300000000000000304': 'top-back',
+  '1300000000000000305': 'bottom-back',
+};
+
+const STORY_FRAME: APIProfileFrame = {
+  sku_id: STORY_FRAME_SKU,
+  label: 'Leafy vines wrap the profile, with golden buds along the top.',
+  layers: [
+    { id: '1300000000000000301', type: 'rail', order: 'front', anchor: 'center', responsive: true },
+    { id: '1300000000000000302', type: 'staple', order: 'front', anchor: 'top' },
+    { id: '1300000000000000303', type: 'staple', order: 'front', anchor: 'bottom' },
+    { id: '1300000000000000304', type: 'staple', order: 'back', anchor: 'top' },
+    { id: '1300000000000000305', type: 'staple', order: 'back', anchor: 'bottom' },
+  ],
+  inner_width: 1200,
+  overflow_top: 300,
+  overflow_bottom: 200,
+  overflow_horizontal: 56,
+};
+
+const STORY_GAME_NAMES = ['Block Builder', 'Cave Crawler', 'Sky Racers', 'Pixel Farm', 'Star Forge', 'Deep Dive'];
+
+const STORY_GAMES: APIWidgetGame[] = STORY_GAME_NAMES.map((name, index) => ({
+  id: `13000000000000006${String(index).padStart(2, '0')}`,
+  name,
+  // One game with only an icon, one with no art.
+  media:
+    index === 3
+      ? { icon: { type: 'hash', value: 'icon' } }
+      : index === 4
+        ? {}
+        : { cover: { type: 'hash', value: 'cover' }, icon: { type: 'hash', value: 'icon' } },
+}));
+
+const STORY_APP_ID = '1300000000000000500';
+
+const STORY_APPLICATIONS: Record<string, ProfileApplicationWidgetData> = {
+  [STORY_APP_ID]: {
+    application: { id: STORY_APP_ID, name: 'Block Stats', icon: null },
+    config: {
+      application_id: STORY_APP_ID,
+      surfaces: {
+        widget_top: {
+          layout: 'widget_top_hero',
+          components: {
+            title: {
+              fields: {
+                text: { value_type: 'data', presentation_type: 'text', value: 'rank' },
+                label: { value_type: 'custom_string', presentation_type: 'text', value: 'Rank' },
+              },
+            },
+            subtitle_1: { fields: { text: { value_type: 'data', presentation_type: 'text', value: 'season' } } },
+            hero_image: {
+              fields: { image: { value_type: 'application_asset', presentation_type: 'image', value: 'hero' } },
+            },
+          },
+        },
+        widget_bottom: {
+          layout: 'widget_bottom_stats',
+          components: Object.fromEntries(
+            (
+              [
+                ['wins', 'Wins', 'number'],
+                ['playtime_hours', 'Playtime', 'duration'],
+                ['level', 'Level', 'number'],
+                ['rank', 'Rank', 'text'],
+                ['blocks', 'Blocks placed', 'number'],
+                ['streak', 'Best streak', 'number'],
+              ] as const
+            ).map(([value, label, presentation], index) => [
+              `stat_${index + 1}`,
+              {
+                fields: {
+                  value: { value_type: 'data', presentation_type: presentation, value },
+                  label: { value_type: 'custom_string', presentation_type: 'text', value: label },
+                },
+              },
+            ]),
+          ),
+        },
+        mini_profile: {
+          layout: 'mini_profile_hero_stat',
+          components: {
+            stat: {
+              fields: {
+                text: { value_type: 'data', presentation_type: 'text', value: 'rank' },
+                label: { value_type: 'custom_string', presentation_type: 'text', value: 'Rank' },
+              },
+            },
+            hero_image: {
+              fields: { image: { value_type: 'application_asset', presentation_type: 'image', value: 'hero' } },
+            },
+          },
+        },
+      },
+      resolved_assets: [{ key: 'hero', asset_id: 'hero', metadata: { width: 600, height: 900 } }],
+    },
+    identity: {
+      application_id: STORY_APP_ID,
+      profile: {
+        data: {
+          primary: {
+            rank: 'Diamond',
+            season: 'Season 3',
+            wins: 1234,
+            playtime_hours: 52.5,
+            level: 42,
+            blocks: 2500000,
+          },
+          dynamic: [{ type: 2, name: 'streak', value: 9 }],
+        },
+      },
+    },
+  },
+};
+
+const gameId = (index: number) => STORY_GAMES[index]!.id;
+
+const STORY_WIDGETS: Record<string, APIProfileWidget> = {
+  application: { id: '1300000000000000700', data: { type: 'application', application_id: STORY_APP_ID } },
+  favorite: {
+    id: '1300000000000000701',
+    data: {
+      type: 'favorite_games',
+      games: [{ game_id: gameId(0), comment: 'I could build here forever.', tags: ['obsessed', 'love_it', 'expert'] }],
+    },
+  },
+  current: {
+    id: '1300000000000000702',
+    data: {
+      type: 'current_games',
+      games: [
+        { game_id: gameId(1), tags: ['casual', 'obsessed', 'love_it'] },
+        {
+          game_id: gameId(2),
+          tags: [
+            'better_than_you',
+            'kind_of_hate_it',
+            'rage_quitting',
+            'looking_for_group',
+            'open_to_play',
+            'open_to_teach',
+          ],
+        },
+        { game_id: gameId(3), tags: ['intermediate'] },
+      ],
+    },
+  },
+  wantToPlay: {
+    id: '1300000000000000703',
+    data: { type: 'want_to_play_games', games: STORY_GAMES.map(({ id }) => ({ game_id: id })) },
+  },
+  played: {
+    id: '1300000000000000704',
+    data: { type: 'played_games', games: [{ game_id: gameId(4) }, { game_id: gameId(5) }] },
+  },
+};
+
+const WIDGET_OPTIONS = [
+  { label: 'None', value: 'none' },
+  { label: 'Every type', value: 'all' },
+  { label: 'App', value: 'application' },
+  { label: 'Favorite game', value: 'favorite' },
+  { label: 'Games in rotation', value: 'current' },
+  { label: 'Want to play', value: 'wantToPlay' },
+  { label: 'Games I like', value: 'played' },
+];
+
+const DECORATION_CONTROLS: Controls = {
+  frame: { label: 'Profile frame', type: 'boolean', defaultValue: false },
+  widgets: { label: 'Widgets', type: 'select', defaultValue: 'none', options: WIDGET_OPTIONS },
+};
+
+interface DecorationProps {
+  frame: boolean;
+  widgets: string;
+}
+
+/** Adds the story's frame and widgets to a profile. */
+const withDecorations = (data: UserProfileFixtureData, { frame, widgets }: DecorationProps): UserProfileFixtureData => {
+  if (!frame && widgets === 'none') return data;
+  const userProfile = data.profile.user_profile ?? {};
+  return {
+    ...data,
+    profile: {
+      ...data.profile,
+      user_profile: frame
+        ? {
+            ...userProfile,
+            collectibles: [...(userProfile.collectibles ?? []), { type: 3, sku_id: STORY_FRAME_SKU }],
+          }
+        : userProfile,
+      widgets: widgets === 'none' ? [] : widgets === 'all' ? Object.values(STORY_WIDGETS) : [STORY_WIDGETS[widgets]!],
+    },
+    profile_frame: STORY_FRAME,
+    widget_games: STORY_GAMES,
+    widget_applications: STORY_APPLICATIONS,
+  };
+};
+
+/** Frame layers, game art and app images come from the story's assets. */
+const DECORATION_RESOLVERS: MessageResolvers = {
+  getProfileFrameLayerURL: ({ layerId }) => `${ASSETS}/profile-frame/${STORY_FRAME_LAYER_FILES[layerId]}.png`,
+  getGameAssetURL: ({ kind }) => (kind === 'cover' ? `${ASSETS}/portrait.png` : `${ASSETS}/square.png`),
+  getApplicationAssetURL: () => `${ASSETS}/portrait.png`,
 };
 
 const ACTIVITY_KINDS = {
@@ -749,6 +985,8 @@ const useLoggedActions = () => {
       onPlayOnSpotify: record('onPlayOnSpotify', wait),
       onListenAlong: record('onListenAlong', wait),
       onReportActivityIssue: record('onReportActivityIssue'),
+      onReportWidget: record('onReportWidget'),
+      onOpenGameProfile: record('onOpenGameProfile'),
       onOpenGuildProfile: record('onOpenGuildProfile'),
       onOpenMutualGuild: record('onOpenMutualGuild'),
       renderMessageInput,
@@ -773,6 +1011,7 @@ const VariantProviders = ({
   const resolvers = useMemo(
     (): MessageResolvers => ({
       ...createResolvers(data),
+      ...DECORATION_RESOLVERS,
       getBannerURL: () => STORY_BANNER,
       getActivityAssetURL: storyActivityAssetURL,
       getApplicationIconURL: () => `${ASSETS}/icon.png`,
@@ -805,9 +1044,13 @@ const UserPopoutStory = ({
   showNote,
   showStatus,
   actions,
+  frame,
+  widgets,
   ...variantProps
-}: { inGuild: boolean; showNote: boolean; showStatus: boolean; actions: boolean } & VariantControlProps) => {
-  const data = useVariantData(variantProps);
+}: { inGuild: boolean; showNote: boolean; showStatus: boolean; actions: boolean } & DecorationProps &
+  VariantControlProps) => {
+  const variantData = useVariantData(variantProps);
+  const data = useMemo(() => withDecorations(variantData, { frame, widgets }), [variantData, frame, widgets]);
   const logged = useLoggedActions();
   const displayNameStyles = displayNameStylesFromProps(variantProps as Record<string, unknown>);
   return (
@@ -835,14 +1078,18 @@ const UserModalStory = ({
   showNote,
   showStatus,
   actions,
+  frame,
+  widgets,
   ...variantProps
 }: {
-  tab: UserProfileModalTabSection;
+  tab: UserProfileModalTabSection | 'FIRST';
   showNote: boolean;
   showStatus: boolean;
   actions: boolean;
-} & VariantControlProps) => {
-  const data = useVariantData(variantProps);
+} & DecorationProps &
+  VariantControlProps) => {
+  const variantData = useVariantData(variantProps);
+  const data = useMemo(() => withDecorations(variantData, { frame, widgets }), [variantData, frame, widgets]);
   const logged = useLoggedActions();
   // Rendered in place: closing hides it until you bring it back.
   const [open, setOpen] = useState(true);
@@ -857,7 +1104,7 @@ const UserModalStory = ({
               user={displayNameStyles != null ? { ...data.user, display_name_styles: displayNameStyles } : data.user}
               currentUser={ME}
               guildId={GUILD.id}
-              initialTabSection={tab}
+              initialTabSection={tab === 'FIRST' ? undefined : tab}
               showNote={showNote}
               showStatus={showStatus}
               transitionState={ModalTransitionState.ENTERED}
@@ -961,6 +1208,7 @@ const DIRECT_PROFILE: APIUserProfile = {
 
 /** The assets stay local; every other piece of data is a prop. */
 const ASSET_RESOLVERS: MessageResolvers = {
+  ...DECORATION_RESOLVERS,
   getBannerURL: () => STORY_BANNER,
   getActivityAssetURL: storyActivityAssetURL,
   getApplicationIconURL: () => `${ASSETS}/icon.png`,
@@ -984,6 +1232,8 @@ const DirectPropsStory = ({
   showNote,
   showStatus,
   actions,
+  frame,
+  widgets,
 }: {
   showNote: boolean;
   showStatus: boolean;
@@ -994,7 +1244,7 @@ const DirectPropsStory = ({
   relationshipType: string;
   effect: boolean;
   decoration: boolean;
-}) => {
+} & DecorationProps) => {
   const [now] = useState(() => Date.now());
   const activities = useMemo((): APIActivity[] => {
     const custom: APIActivity = {
@@ -1025,6 +1275,10 @@ const DirectPropsStory = ({
     memberSince: new Date('2017-04-07T00:00:00.000Z'),
     profileEffect: effect ? STORY_EFFECT : null,
     avatarDecoration: decoration ? { asset: 'a_decoration', sku_id: '1144308439720394944' } : null,
+    profileFrame: frame ? STORY_FRAME : null,
+    widgets: widgets === 'none' ? [] : widgets === 'all' ? Object.values(STORY_WIDGETS) : [STORY_WIDGETS[widgets]!],
+    widgetGames: Object.fromEntries(STORY_GAMES.map((game) => [game.id, game])),
+    widgetApplications: STORY_APPLICATIONS,
   };
   const logged = useLoggedActions();
   return (
@@ -1100,7 +1354,57 @@ const GuildTagBadgesStory = ({ badgeColors, size }: { badgeColors: string; size:
 
 GuildTagBadgesStory.displayName = 'GuildTagBadgesStory';
 
+const WIDGET_STORY_DATA = withDecorations(buildVariant('regular', null), { frame: true, widgets: 'all' });
+
+/** The widgets on their own: the Board tab's cards and the popout's previews, in profile surfaces. */
+const ProfileWidgetsStory = ({ widgets, actions }: { widgets: string; actions: boolean }) => {
+  const logged = useLoggedActions();
+  const list = widgets === 'all' ? Object.values(STORY_WIDGETS) : [STORY_WIDGETS[widgets]!];
+  const user = WIDGET_STORY_DATA.user;
+  return (
+    <VariantProviders data={WIDGET_STORY_DATA} actions={actions ? logged.actions : NO_ACTIONS}>
+      <WithLog log={logged.log}>
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <UserProfileThemeContainer userId={user.id} displayProfile={null} themeType="MODAL_V2">
+            <div style={{ width: 432, height: 640, display: 'flex' }}>
+              <UserProfileWidgetsTab widgets={list} user={user} userName="Wumpus" />
+            </div>
+          </UserProfileThemeContainer>
+          <UserProfileThemeContainer userId={user.id} displayProfile={null} themeType="POPOUT">
+            <div style={{ width: 268, padding: 16 }}>
+              <UserProfileStackedWidgetPreviews widgets={list} user={user} onOpenWidgets={() => {}} />
+            </div>
+          </UserProfileThemeContainer>
+        </div>
+      </WithLog>
+    </VariantProviders>
+  );
+};
+
+ProfileWidgetsStory.displayName = 'ProfileWidgetsStory';
+
+/** A frame around a popout-sized box. */
+const ProfileFrameStory = ({ modal }: { modal: boolean }) => (
+  <VariantProviders data={WIDGET_STORY_DATA} actions={NO_ACTIONS}>
+    <div style={{ padding: '80px 60px' }}>
+      <UserProfileThemeContainer
+        userId={WIDGET_STORY_DATA.user.id}
+        displayProfile={null}
+        themeType={modal ? 'MODAL_V2' : 'POPOUT'}
+        profileFrame={STORY_FRAME}
+      >
+        <div style={{ width: modal ? 400 : 300, height: modal ? 720 : 440 }} />
+        <ProfileFrame frame={STORY_FRAME} fadeIn={false} isPreview />
+      </UserProfileThemeContainer>
+    </div>
+  </VariantProviders>
+);
+
+ProfileFrameStory.displayName = 'ProfileFrameStory';
+
 const MODAL_TABS = [
+  { label: 'First tab', value: 'FIRST' },
+  { label: 'Board (widgets)', value: 'WIDGETS' },
   { label: 'Activity', value: 'ACTIVITY' },
   { label: 'Mutual Friends', value: 'MUTUAL_FRIENDS' },
   { label: 'Mutual Servers', value: 'MUTUAL_GUILDS' },
@@ -1145,6 +1449,7 @@ const userProfile: StoryGroup = {
           isVisible: ({ variant }) => variant !== 'webhook',
         },
         ...getDisplayNameStylesControls(),
+        ...DECORATION_CONTROLS,
       },
     },
     {
@@ -1164,17 +1469,21 @@ const userProfile: StoryGroup = {
       name: 'User Profile Modal',
       id: 'user-modal',
       component: UserModalStory,
-      docs: 'The full profile. Apps open it with openUserProfileModal; it’s rendered in place here.',
+      docs: 'The full profile. Apps open it with openUserProfileModal; it’s rendered in place here. Widgets get a Board tab, which the profile opens on.',
       controls: {
         ...variantControls('regular', false),
         tab: {
           label: 'Tab',
           type: 'select',
-          defaultValue: 'ACTIVITY',
+          defaultValue: 'FIRST',
           options: MODAL_TABS,
-          // Apps and webhooks have no friends tab.
-          getOptions: ({ variant }) =>
-            canWearServerTag(variant) ? MODAL_TABS : MODAL_TABS.filter(({ value }) => value !== 'MUTUAL_FRIENDS'),
+          // Apps and webhooks have no friends tab; the Board tab needs widgets.
+          getOptions: ({ variant, widgets }) =>
+            MODAL_TABS.filter(
+              ({ value }) =>
+                (canWearServerTag(variant) || value !== 'MUTUAL_FRIENDS') &&
+                (value !== 'WIDGETS' || (widgets !== 'none' && canWearServerTag(variant))),
+            ),
         },
         actions: { label: 'Actions', type: 'boolean', defaultValue: false },
         showNote: {
@@ -1185,13 +1494,14 @@ const userProfile: StoryGroup = {
         },
         showStatus: { label: 'Online status', type: 'boolean', defaultValue: true },
         ...getDisplayNameStylesControls(),
+        ...DECORATION_CONTROLS,
       },
     },
     {
       name: 'Data From Props',
       id: 'user-profile-props',
       component: DirectPropsStory,
-      docs: 'UserPopout, UserProfileModal and openUserProfileModal (useOpenUserProfileModal here) take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect and avatar decoration as props; a prop left out falls back to its resolver. showNote hides the note and showStatus the online status. Only the image URLs come from resolvers here.',
+      docs: 'UserPopout, UserProfileModal and openUserProfileModal (useOpenUserProfileModal here) take the profile, presence, activities, note, relationship, server, roles, mutuals, Member Since, profile effect, avatar decoration, profile frame and widgets (with their games and apps) as props; a prop left out falls back to its resolver. showNote hides the note and showStatus the online status. Only the image URLs come from resolvers here.',
       controls: {
         activity: {
           label: 'Activity',
@@ -1228,6 +1538,7 @@ const userProfile: StoryGroup = {
         },
         effect: { label: 'Profile effect', type: 'boolean', defaultValue: true },
         decoration: { label: 'Avatar decoration', type: 'boolean', defaultValue: true },
+        ...DECORATION_CONTROLS,
         showNote: { label: 'Note', type: 'boolean', defaultValue: true },
         note: {
           label: 'Note text',
@@ -1237,6 +1548,23 @@ const userProfile: StoryGroup = {
         },
         actions: { label: 'Actions', type: 'boolean', defaultValue: false },
       },
+    },
+    {
+      name: 'Profile Widgets',
+      id: 'user-profile-widgets',
+      component: ProfileWidgetsStory,
+      docs: 'Profile widgets: the Board tab (UserProfileWidgetsTab, a ProfileWidget each) and the popout’s previews (UserProfileStackedWidgetPreviews). Games come from getWidgetGame or the widgetGames prop, apps from getWidgetApplication, getApplicationWidgetConfig and getApplicationIdentity or widgetApplications. With actions, covers and names open onOpenGameProfile and widgets get a Report Widget menu.',
+      controls: {
+        widgets: { label: 'Widgets', type: 'select', defaultValue: 'all', options: WIDGET_OPTIONS.slice(1) },
+        actions: { label: 'Actions', type: 'boolean', defaultValue: true },
+      },
+    },
+    {
+      name: 'Profile Frame',
+      id: 'user-profile-frame',
+      component: ProfileFrameStory,
+      docs: 'ProfileFrame: a frame collectible’s layers (getProfileFrame or the profileFrame prop) around a profile surface. Profiles hide it on short windows (under 481px for popouts, 786px for the modal).',
+      controls: { modal: { label: 'Modal size', type: 'boolean', defaultValue: false } },
     },
     {
       name: 'Server Tag',
