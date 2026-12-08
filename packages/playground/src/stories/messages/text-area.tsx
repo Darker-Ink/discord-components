@@ -214,7 +214,7 @@ const ChatInputStory = ({
   const [sent, setSent] = useState<string[]>([]);
   const buttons = useStoryInputButtons(type, disabled);
   return (
-    <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 440 }}>
+    <div style={{ width: '100%', maxWidth: 640, display: 'flex', flexDirection: 'column', gap: 16, paddingTop: 500 }}>
       <ChannelTextArea
         {...buttons}
         key={value}

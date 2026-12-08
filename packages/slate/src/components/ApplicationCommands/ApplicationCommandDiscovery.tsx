@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
@@ -34,7 +35,7 @@ import {
   type ApplicationCommandSectionResult,
 } from '../../core/applicationCommands';
 import type { ApplicationCommandContext } from '../../core/context';
-import { AutocompleteRow } from '../Autocomplete/Autocomplete';
+import { AutocompleteRow, rowId } from '../Autocomplete/Autocomplete';
 import { ApplicationCommandItem, ApplicationCommandItemPlaceholder } from './ApplicationCommandItem';
 import { ApplicationCommandSectionIcon } from './ApplicationCommandSectionIcon';
 import rowStyles from '../Autocomplete/AutocompleteRow.module.css';
@@ -145,10 +146,16 @@ ApplicationCommandDiscoverySectionList.displayName = 'ApplicationCommandDiscover
 export interface ApplicationCommandDiscoveryProps {
   ref?: Ref<ApplicationCommandDiscoveryHandle>;
   commands: ApplicationCommandContext;
+  /** The selected row, for the input's `aria-activedescendant`. */
+  onPopupChange?: (popup: { id: string | null; activeDescendant: string | null }) => void;
 }
 
 /** The command picker. Picking a command makes it the input's command. */
-export const ApplicationCommandDiscovery = ({ ref, commands: context }: ApplicationCommandDiscoveryProps) => {
+export const ApplicationCommandDiscovery = ({
+  ref,
+  commands: context,
+  onPopupChange,
+}: ApplicationCommandDiscoveryProps) => {
   const isScrolling = useRef(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(0);
   const listRef = useRef<ExpressionPickerListHandle>(null);
@@ -269,6 +276,17 @@ export const ApplicationCommandDiscovery = ({ ref, commands: context }: Applicat
     }),
     [commandList.length, commandsByActiveSection, sectionDescriptors, selectCommand, selectedIndex],
   );
+
+  // The input points at the selected row once the selection moves (on open, the chat's autocomplete, which has
+  // nothing to show, has the last word, like in the client).
+  const id = `uid_${useId().replace(/[^a-z0-9]/gi, '')}`;
+  const reportedIndexRef = useRef(selectedIndex);
+  useEffect(() => {
+    if (selectedIndex === reportedIndexRef.current) return;
+    reportedIndexRef.current = selectedIndex;
+    onPopupChange?.({ id, activeDescendant: rowId(selectedIndex) });
+  }, [id, onPopupChange, selectedIndex]);
+  useEffect(() => () => onPopupChange?.({ id: null, activeDescendant: null }), [onPopupChange]);
 
   const renderSectionHeader = useCallback(
     (index: number) => {

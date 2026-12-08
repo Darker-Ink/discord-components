@@ -456,7 +456,7 @@ export const withApplicationCommands = (editor: Editor) => {
       }
     }
     if (active != null && blockCommand != null) {
-      if (convertTypedOptions(editor, active)) inlineSingleOption(editor, active);
+      if (!convertTypedOptions(editor, active)) inlineSingleOption(editor, active);
       const values = getCommandOptionValues(editor, active);
       const selected = EditorUtils.above<ApplicationCommandOptionElement>(editor, {
         match: (node) => NodeUtils.isType(node, 'applicationCommandOption'),
@@ -492,7 +492,7 @@ export const withApplicationCommands = (editor: Editor) => {
         previousValues = HistoryUtils.withMergedEntry(editor, () => update(store, commandChanged));
         lastValue = EditorUtils.richValue(editor);
         lastSelection = editor.selection;
-        lastCommand = store.getActiveCommand();
+        lastCommand = active;
         lastCommands = commands.commands;
       }
     }

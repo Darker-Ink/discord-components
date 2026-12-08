@@ -520,7 +520,9 @@ export const ChannelTextArea = ({
               <div className={styles.hiddenAppLauncherAnchor} />
             </div>
           </div>
-          {showDiscovery ? <ApplicationCommandDiscovery ref={discoveryRef} commands={applicationCommands} /> : null}
+          {showDiscovery ? (
+            <ApplicationCommandDiscovery ref={discoveryRef} commands={applicationCommands} onPopupChange={setPopup} />
+          ) : null}
           <Autocomplete
             ref={autocompleteRef}
             editorRef={editorRef}
