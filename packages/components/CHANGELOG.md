@@ -1,5 +1,31 @@
 # @discord-mana/components
 
+## 1.2.0
+
+### Minor Changes
+
+- 3ed665d: Add Discord's permission settings pieces: `PermissionsForm` (a section), `PermissionRow` (a role's switch or a channel override's deny / passthrough / allow toggle, with disabled reasons), `PermissionOverwriteToggle`, `PermissionOverwriteField`, `PermissionsSearch`, `ClearPermissionsButton`, `PermissionsEmptyState`, `PermissionWarning` and `PermissionsList`. They take permissions as data (`{ id, title, description, section, disabled }`) with values by id. `getDiscordPermissionSections()` lists Discord's own permissions, titles, descriptions and sections for roles and for each channel type, `DiscordPermissionFlags` has their bits, and `permissionsToValues`, `valuesToPermissions`, `overwriteToValues` and `valuesToOverwrite` convert between bitfields and values. `@discord-mana/icons` ships the client's empty search artwork.
+
+### Patch Changes
+
+- 7071109: Load Discord's artwork from `@discord-mana/icons` instead of shipping copies: images, the icons and illustrations drawn inline in components, the server tag badges, the chat input's Lottie animations and the CDN URLs of artwork such as the Rive animations. Exports such as `CONNECTED_ACCOUNT_ICONS`, `getDefaultConnectedAccountIconURL`, `GUILD_TAG_BADGES` and `WELCOME_STICKERS` stay where they were. Images are now separate files that your bundler emits, instead of data URLs inside the JavaScript and CSS, and the chat input loads its Lottie animations on demand. `LottieIcon` also accepts a function that loads the animation data.
+- 61c670a: Draw the status backdrop behind the typing indicator as a pill around it, at every size, on `Avatar` and `AnimatedAvatar`. Discord's client draws a circle centered on the pill's left edge, which shows as a dark blob over the avatar at small sizes; this intentionally differs from the client. `AnimatedAvatar` now also moves its backdrop with the status while it morphs. Every other backdrop is unchanged.
+- de3f850: Put Discord's full theme classes on the root. `themeClassName` (and so `AppRoot` and `getThemeClassName`) now returns `theme-dark theme-darker images-dark` for Dark, `theme-dark theme-midnight images-dark` for Onyx, `theme-dark images-dark` for Ash and `theme-light images-light` for Light, as the client does, so styles keyed off `.theme-dark` (message hover and selected backgrounds, for one) apply in Dark and Onyx. `ThemeProvider` also passes a gradient's theme to the theme context, like the client.
+- 779fbb3: Fix the loading dots (and the typing dots on avatars) never animating. `AppRoot` now provides the root element context with the window's focus, as the client does, and the dots keep animating under React StrictMode.
+- Updated dependencies [408d50e]
+- Updated dependencies [de3f850]
+- Updated dependencies [1eadadb]
+- Updated dependencies [d9604d2]
+- Updated dependencies [f25fa28]
+- Updated dependencies [34e227c]
+- Updated dependencies [77f6123]
+- Updated dependencies [3ed665d]
+- Updated dependencies [17ae267]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [2952ab1]
+  - @discord-mana/icons@1.2.0
+  - @discord-mana/tokens@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes

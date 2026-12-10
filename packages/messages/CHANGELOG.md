@@ -1,5 +1,65 @@
 # @discord-mana/messages
 
+## 1.2.0
+
+### Minor Changes
+
+- 1eadadb: Add display name styles: `UserNameWithEffects` draws a user's or member's `display_name_styles` (font, effect and colors) like the client, in message authors and replies (the effect in DMs, the font everywhere), member list rows (the effect outside servers, the font in them), system message names and the user popout and profile modal. `DisplayNameStylesContext` turns them off. The fonts ship in `@discord-mana/icons` (`DISPLAY_NAME_FONTS`).
+- 8ff5e8f: Add `EmojiPicker`, Discord's emoji picker: search, the category rail, sticky category headings, the hovered emoji's names, the skin tone selector, frequently used emoji and server emoji sections. The chat input's emoji button opens it (`emojiPickerProps` passes servers and frequently used emoji).
+
+  Unicode emoji can be drawn from sprite sheets through the new `getEmojiSprite` resolver (which `@discord-mana/emoji` provides), in messages, markdown, reactions, the chat input and its autocomplete. `Emoji` gains the client's `surrogate` and `canSelect` props. The unicode emoji table and its helpers now live in `@discord-mana/messages` (markdown re-exports them), with categories and skin tone variants. `ChannelTextArea` and `InlineEditor` add their `resolvers` to the surrounding ones. In `discord-mana`, `EmojiPicker` is now the picker; the builder's emoji field is `BuilderEmojiPicker`.
+
+- d9604d2: Add the forum post cards from Discord's client. `ForumPost` is a post in a forum's list layout and `ForumPostGridCard` is a post in the gallery layout and in media channels. Their pieces are exported on their own: `ForumTag` and `ForumTagOverflow` (the tag pills), `ForumPostTags`, `ForumPostAuthor`, `ForumPostMessagePreview`, `ForumPostMessageCount`, `ForumPostActivity`, `ForumPostDefaultReaction`, `ForumPostTopReaction`, `ForumPostMediaPreview`, `ForumPostMediaMosaic` and `MediaPostThumbnail`. The cards take the post's thread channel, its forum and its first message in the API's shapes as props, falling back to the new `resolveForumChannel`, `getForumPostFirstMessage` and `getForumPostReadState` resolvers. Clicking a card and reacting from it are opt-in handlers.
+
+  `Reaction` (one reaction pill, with `hideCount` and pixel sizing through `useChatFontScaling={false}`), `Reactions` and `FocusBlock` are now exported too. Markdown renderers get two new contexts, `forum-post` and `forum-post-grid`, and `@discord-mana/markdown` has matching `forumPost` and `forumPostGrid` presets.
+
+- f25fa28: Add the server profile popout (`GuildProfilePopout`, `GuildProfilePopoutContainer`, `GuildProfile` and its parts) that server tags open. Its data comes from the new `getGuildProfile` and `getGuildViewerState` resolvers or from props, and its buttons (Go to Server, Join, Apply to Join, View Application Status, Adopt Tag) call the new `GuildProfileActions`. Server tags open it by default when there's profile data; `onOpenGuildProfile` still replaces it. `useGuildProfilePopoutOpen` tells pages when one is open, e.g. to make room for it. Tokens gain the raw colors components set from JavaScript.
+- c4f8697: Render server space updates (message type 69, `GUILD_SPACE_MESSAGE`) like the client: the weekly gaming leaderboard (a competition started, a new leader, the winner with a crown), Popular Music's new top song, artist or listener, and who is using the whiteboard. Their links call the new `onOpenGuildSpace` action. Exports the `APIGuildSpaceData` types for the message's `guild_space_data`.
+- 77f6123: Draw the cards Discord shows for links in a message's content. Invite links (`discord.gg/…`, `discord.com/invite/…`) get the invite card: the server's profile with Join (Go to Server or Accept for members), the compact card for Hubs and voice channels, group DM and friend invites, and the loading, invalid, banned and failed states. Server template links (`discord.new/…`, `discord.com/template/…`) get the template card, and the markdown renderer draws build override links (`discord.com/__development/link?s=…`) as their card. The data comes from the new `getInvite`, `getGuildTemplate`, `getBuildOverride` and `getCurrentBuildOverride` resolvers (links without their resolver stay plain links), and buttons show when their action (`onAcceptInvite`, `onUseGuildTemplate`, `onApplyBuildOverride`…) is given. `<Message renderCodedLinks={false}>` leaves the cards out. The cards are also exported on their own (`InviteEmbed`, `GuildTemplateEmbed`, `BuildOverrideEmbed`, `InviteButton`…), with `getCodedLinks` to find the links. Server profiles get the Accept button for invites that grant roles (`GuildProfileCTATypes.ACCEPT_ROLES`). Adds `ServerTemplateIcon` and `BuildOverrideIllustration` to `@discord-mana/icons`.
+- 5854df0: Add the member list row and role pieces from Discord's client. `MemberListItem` draws a member with their avatar, status, avatar decoration and nameplate, the name in its role color (solid, gradient or holographic), the server tag, the app tag, the owner crown, the boosting gem and the activity or custom status under it, dimmed while offline. It takes the user, member and presence as the API sends them, falls back to the resolvers, and opens the user popout when the resolvers have `getUserProfile`. `Nameplate` draws a nameplate collectible behind a row: its palette's tint and its art, which plays while the row is hovered or selected (the new `getNameplateURL` resolver serves the art; it defaults to the CDN). `MembersGroup` is the section heading above a group of members, with its count, and `MemberListItemPlaceholder` stands in for members that are still loading.
+
+  For roles there are `RolePill` (shared with the profile role list), `RoleRow` and `EveryoneRoleRow` from the server settings role list (with its hover, dragging and drop indicator states), `RoleDot`, `RoleCircle`, `NameWithRole`, `RoleIcon`, `RoleShieldIcon` and `LinkedRoleIcon`. Role icons follow the new `getRoleIconURL` resolver. `ActivityStatus` now also shows screen shares and voice channels, takes the client's `textSize`, `animateEmoji`, `hideEmoji`, `hideTooltip` and `hasQuest` props, and its tooltips show the activity's icon like the client's.
+
+- 7d6e795: Add the compact message display: `Message` takes `compact`, and `MessageDisplayCompactContext` switches every message in a list. Compact messages show the time first, the name with a colon and no avatar, and compact reply bars and "used /command" lines. Follow-up messages now show their time on hover in the gutter, in both displays.
+- 892136c: Add the message hover bar (`HoverBar`, `HoverBarButton`, `HoverBarSeparator`, the quick reactions, Add Reaction, Reply, Edit, Forward, Create Thread, Delete and More buttons, and `MessageHoverBarButtons`), shown through `Message`'s new `hoverBar` prop. `Message` also takes `selected` and `replying`. Add `MessageDivider` for date and "new" dividers, and `ChannelWelcome` and `ThreadWelcome` with their building blocks for the top of a channel.
+- b29da7a: Add the chat's bars: `NewMessagesBar` ("12 new messages since 3:45 PM" with Mark As Read, including the estimated "50+" count), `JumpToPresentBar` (older messages or a reply, with its loading state) and `MessagesErrorBar` ("Messages Failed To Load" with Try Again), plus `MessagesWrapper` to place them over a message list. Buttons only show when their handler is passed. A forwarded message's footer now shows the client's relative date ("Tuesday", "Yesterday at …") and calls `onJumpToMessage` when clicked.
+- 177fa59: Add the thread card under messages that started a thread, like the client's: the thread's name, its message count, its last message and how long ago, or a notice when it's archived or empty, with the thread line from the avatar. `Message` takes the thread through the new `thread` prop (falling back to the API's `message.thread`) and its last message through `threadMostRecentMessage` or the `getThreadMostRecentMessage` resolver; clicking the card calls `onOpenThread`. Exports `ThreadMessageAccessory` and the `APIThreadChannel` and `APIThreadMetadata` types.
+- d2aceb1: Draw profile frames around the user popout and the profile modal's profile column (`ProfileFrame`, with the frame's layers from `getProfileFrame` or the `profileFrame` prop), and show profile widgets: a Board tab in the profile modal with games widgets (favorite game, games in rotation, want to play, games I like) and app widgets, and widget previews in the popout. Games and apps come from the `widgetGames` and `widgetApplications` props or the `getWidgetGame`, `getWidgetApplication`, `getApplicationWidgetConfig` and `getApplicationIdentity` resolvers.
+- 9e2ca90: Add `showStatus` to `UserPopout`, `UserProfileModal`, `UserPopoutContainer` and `openUserProfileModal` to leave the online status off the profile avatar.
+- f3faf03: Add slash commands to `ChannelTextArea`, like Discord's chat input. A lone `/` opens the command picker: commands grouped by application under sticky headings, with the applications' icons in a rail beside them, option hints on the selected row, and placeholder rows while `applicationCommandsLoading` is set. Typing after `/` searches the commands. Picking one turns the line into the command with a pill for each required option, shows the command's (or the active option's) description in a bar above the input, and puts the application's icon in place of the attach button. Options suggest their choices, `true`/`false` for booleans, members, roles and channels for those types, and what `getApplicationCommandAutocomplete` returns for `autocomplete` options. Tab moves between options, `name:` adds one, and values are checked as you type and before sending, with the client's messages.
+
+  Commands come in as API objects through the new `applicationCommands` and `applications` props (or the `getApplicationCommands` and `getApplications` resolvers). `onSubmit` now gets the sent command as a second argument: the command, its section, the values typed into its options and the same values as the API's interaction options.
+
+  The emoji autocomplete now searches the built-in emoji table when `searchEmojis` leaves out unicode emoji, ranks results like the client and shows up to 50 of them. The autocomplete's list is as tall as the client's (up to 490px above the chat bar), shows members' status, and its rows can be tabbed to like the client's. `@discord-mana/messages` exports the expression pickers' list, category rail and section heading.
+
+### Patch Changes
+
+- 7071109: Load Discord's artwork from `@discord-mana/icons` instead of shipping copies: images, the icons and illustrations drawn inline in components, the server tag badges, the chat input's Lottie animations and the CDN URLs of artwork such as the Rive animations. Exports such as `CONNECTED_ACCOUNT_ICONS`, `getDefaultConnectedAccountIconURL`, `GUILD_TAG_BADGES` and `WELCOME_STICKERS` stay where they were. Images are now separate files that your bundler emits, instead of data URLs inside the JavaScript and CSS, and the chat input loads its Lottie animations on demand. `LottieIcon` also accepts a function that loads the animation data.
+- 84dd46b: Fix message components staying disabled after an interaction settles when rendered under React StrictMode.
+- 10718a6: Stop the profile's custom status bubble from clipping its text. It measured its text while the profile modal was still scaling in, so the bubble was cut to a scaled-down height; it now waits for the modal to finish opening, measures layout heights that transforms don't change, and measures again when the text rewraps (fonts or emoji images that load late). The bubble also animates its height like the client's.
+- 70a6082: Draw a display name style with no colors in its effect's default colors, so Gradient, Glow and Prism names don't turn invisible.
+- 233fb81: Stop passing `allowFullSizedIcon` to the DOM in server badges, which logged a React warning.
+- 2d708e8: Stop GIFV embeds from throwing an unhandled "play() request was interrupted" error when their video reloads while starting (React StrictMode).
+- 349f2e7: Fix the server profile failing to load on Windows, where a helper file's name clashed with `GuildProfile.tsx`.
+- 5983e80: Fall back to the user object's `banner` and `accent_color` in profiles when the profile has no `user_profile`, so a plain user payload shows its banner.
+- Updated dependencies [7071109]
+- Updated dependencies [61c670a]
+- Updated dependencies [408d50e]
+- Updated dependencies [de3f850]
+- Updated dependencies [1eadadb]
+- Updated dependencies [d9604d2]
+- Updated dependencies [f25fa28]
+- Updated dependencies [34e227c]
+- Updated dependencies [77f6123]
+- Updated dependencies [779fbb3]
+- Updated dependencies [3ed665d]
+- Updated dependencies [17ae267]
+- Updated dependencies [d2aceb1]
+- Updated dependencies [2952ab1]
+  - @discord-mana/components@1.2.0
+  - @discord-mana/icons@1.2.0
+  - @discord-mana/tokens@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes
